@@ -1,5 +1,6 @@
 import type { PublicProductCardDTO } from "@/lib/catalog/types";
 import type { OrderState, PaymentState } from "@/lib/orders/state-machine";
+import type { ShipmentStatusValue } from "@/lib/shipping/types";
 
 export interface CustomerAddressDTO {
   id: string;
@@ -31,4 +32,7 @@ export interface CustomerOrderSummaryDTO {
   paymentMethod: "prepaid" | "cod";
   paymentStatus: PaymentState;
   itemCount: number;
+  shipmentStatus: ShipmentStatusValue | null;
+  awbNumber: string | null;
+  courierName: string | null;
 }

@@ -12,6 +12,7 @@ export interface ShipmentTrackingCardProps {
   orderStatus: string;
   isPreviewMode: boolean;
   initialTracking: CustomerShipmentTrackingDTO | null;
+  onTrackingRefreshed?: (tracking: CustomerShipmentTrackingDTO | null) => void;
 }
 
 function getSafeTrackingHref(rawUrl: string | null): string | null {
@@ -50,6 +51,7 @@ export function ShipmentTrackingCard({
   orderStatus,
   isPreviewMode,
   initialTracking,
+  onTrackingRefreshed,
 }: ShipmentTrackingCardProps) {
   const [refreshedTracking, setRefreshedTracking] = useState<
     CustomerShipmentTrackingDTO | null | undefined
@@ -80,6 +82,7 @@ export function ShipmentTrackingCard({
         return;
       }
       setRefreshedTracking(json.tracking.shipment);
+      onTrackingRefreshed?.(json.tracking.shipment);
     } catch {
       setErrorMsg("Network error while refreshing shipment tracking.");
     } finally {

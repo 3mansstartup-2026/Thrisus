@@ -189,6 +189,8 @@ describe("@rls live Supabase allow/deny matrix", () => {
 
     const { error: catShipErr } = await catalogMgr.from("shipments").select("id");
     assert.ok(catShipErr, "Catalog Manager cannot read shipments directly");
+    const { data: catOrderRows } = await catalogMgr.from("orders").select("id");
+    assert.deepEqual(catOrderRows, [], "Catalog Manager cannot read customer orders");
     const { error: fulfillShipErr } = await fulfillment.from("shipments").select("id");
     assert.equal(fulfillShipErr, null, "Fulfillment staff can read shipments");
   });

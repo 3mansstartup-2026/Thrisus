@@ -486,6 +486,7 @@ export type Database = {
           created_at: string;
           from_status: OrderStatus | null;
           id: string;
+          is_customer_visible: boolean;
           note: string | null;
           order_id: string;
           reason_code: string | null;
@@ -497,6 +498,7 @@ export type Database = {
           created_at?: string;
           from_status?: OrderStatus | null;
           id?: string;
+          is_customer_visible?: boolean;
           note?: string | null;
           order_id: string;
           reason_code?: string | null;
@@ -508,6 +510,7 @@ export type Database = {
           created_at?: string;
           from_status?: OrderStatus | null;
           id?: string;
+          is_customer_visible?: boolean;
           note?: string | null;
           order_id?: string;
           reason_code?: string | null;
@@ -1512,6 +1515,23 @@ export type Database = {
           reserved_quantity: number;
           stock_quantity: number;
           variant_id: string;
+        }[];
+      };
+      apply_admin_order_action_atomic: {
+        Args: {
+          p_action: string;
+          p_actor_role: StaffRole;
+          p_actor_user_id: string;
+          p_note?: string | null;
+          p_order_id: string;
+        };
+        Returns: {
+          applied: boolean;
+          disposition: string;
+          needs_reconciliation: boolean;
+          new_status: OrderStatus;
+          order_id: string;
+          previous_status: OrderStatus;
         }[];
       };
       apply_payment_outcome_atomic: {

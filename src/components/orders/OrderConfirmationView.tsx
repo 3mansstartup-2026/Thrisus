@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { formatInrFromPaise } from "@/components/catalog/formatters";
 import { Button } from "@/components/ui/Button";
 import { ShipmentTrackingCard } from "@/components/orders/ShipmentTrackingCard";
+import { buildUnifiedCustomerOrderTimeline } from "@/lib/shipping/timeline";
 import {
   ORDER_STATUS_META,
   PAYMENT_STATUS_META,
@@ -567,25 +568,52 @@ export function OrderConfirmationView({
         orderStatus={order.status}
         isPreviewMode={order.isPreviewMode}
         initialTracking={order.shipment ?? null}
+        onTrackingRefreshed={(nextShipment) =>
+          setOrder((prev) => ({ ...prev, shipment: nextShipment }))
+        }
       />
 
-      <section className="auth-card" aria-labelledby="order-history-heading">
-        <h2 id="order-history-heading">Order Timeline</h2>
-        <ol className="thrisus-order-timeline">
-          {order.history.map((entry) => (
-            <li key={entry.id}>
-              <strong>{ORDER_STATUS_META[entry.toStatus].label}</strong>
-              {entry.note ? <span> — {entry.note}</span> : null}
-              <br />
-              <span className="thrisus-address-card__lines">
-                {new Date(entry.createdAt).toLocaleString("en-IN", {
-                  dateStyle: "medium",
-                  timeStyle: "short",
-                })}
-              </span>
-            </li>
-          ))}
-        </ol>
+      <section
+        className="auth-card"
+        aria-labelledby="order-history-heading"
+        data-testid="customer-unified-timeline"
+      >
+        <h2 id="order-history-heading">Order &amp; Delivery Timeline</h2>
+        {(() => {
+          const unifiedEntries = buildUnifiedCustomerOrderTimeline(order);
+          if (unifiedEntries.length === 0) {
+            return (
+              <p className="thrisus-address-card__lines">
+                No order or courier events recorded yet.
+              </p>
+            );
+          }
+          return (
+            <ol className="thrisus-order-timeline thrisus-unified-timeline">
+              {unifiedEntries.map((entry) => (
+                <li key={entry.id} className="thrisus-unified-timeline__item">
+                  <div className="thrisus-unified-timeline__head">
+                    <span
+                      className={`thrisus-status-badge thrisus-status-badge--${entry.statusTone}`}
+                    >
+                      {entry.stageLabel}
+                    </span>
+                    <span className="thrisus-address-card__lines">
+                      {new Date(entry.timestampIso).toLocaleString("en-IN", {
+                        dateStyle: "medium",
+                        timeStyle: "short",
+                      })}
+                    </span>
+                  </div>
+                  <p className="thrisus-address-card__lines" style={{ margin: "0.25rem 0 0" }}>
+                    {entry.detail}
+                    {entry.location ? ` · Location: ${entry.location}` : ""}
+                  </p>
+                </li>
+              ))}
+            </ol>
+          );
+        })()}
       </section>
 
       <div className="thrisus-order-actions">

@@ -34,6 +34,7 @@ describe("@security server-only service-role boundary", () => {
       path.join(SRC_DIR, "lib", "payments", "razorpay.ts"),
       path.join(SRC_DIR, "lib", "shipping", "shiprocket.ts"),
       path.join(SRC_DIR, "lib", "shipping", "service.ts"),
+      path.join(SRC_DIR, "lib", "admin", "order-operations-service.ts"),
     ];
 
     for (const filePath of serverOnlyModules) {
@@ -65,6 +66,7 @@ describe("@security server-only service-role boundary", () => {
       "@/lib/payments/razorpay",
       "@/lib/shipping/shiprocket",
       "@/lib/shipping/service",
+      "@/lib/admin/order-operations-service",
       "createSupabaseAdminClient",
       "createSignedCloudinaryUpload",
       "executeWithShiprocketToken",
