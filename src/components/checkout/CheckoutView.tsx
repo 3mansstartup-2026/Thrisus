@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { formatInrFromPaise } from "@/components/catalog/formatters";
 import { Button } from "@/components/ui/Button";
@@ -15,6 +16,11 @@ import type {
   CheckoutReservationDTO,
 } from "@/lib/checkout/types";
 import type { CustomerAddressDTO } from "@/lib/customer/types";
+import type {
+  OrderDTO,
+  RazorpayClientCheckoutOrderDTO,
+} from "@/lib/orders/types";
+import { loadRazorpayCheckoutScript } from "@/lib/payments/browser-checkout";
 
 export interface CheckoutViewProps {
   initialCart: CartDTO;
@@ -47,6 +53,7 @@ export function CheckoutView({
   isAuthenticated,
   savedAddresses,
 }: CheckoutViewProps) {
+  const router = useRouter();
   const [cart, setCart] = useState<CartDTO>(initialCart);
   const [selectedAddressId, setSelectedAddressId] = useState<string>(
     savedAddresses.find((a) => a.isDefault)?.id ?? savedAddresses[0]?.id ?? "new"
@@ -72,12 +79,30 @@ export function CheckoutView({
   const [reserveIdemKey, setReserveIdemKey] = useState<string | null>(null);
   const [reservation, setReservation] = useState<CheckoutReservationDTO | null>(null);
 
-  const handleBagItemQty = async (variantId: string, nextQty: number) => {
-    setBusy(true);
-    setGeneralError(null);
+  const [orderIdemKey, setOrderIdemKey] = useState<string | null>(null);
+  const [createdOrder, setCreatedOrder] = useState<OrderDTO | null>(null);
+  const [paymentPhase, setPaymentPhase] = useState<
+    "idle" | "creating" | "pending_verification" | "failed"
+  >("idle");
+  const [paymentError, setPaymentError] = useState<string | null>(null);
+  const [previewRzpOrder, setPreviewRzpOrder] =
+    useState<RazorpayClientCheckoutOrderDTO | null>(null);
+
+  const resetQuoteAndOrderState = () => {
     setQuote(null);
     setReservation(null);
     setReserveIdemKey(null);
+    setOrderIdemKey(null);
+    setCreatedOrder(null);
+    setPaymentPhase("idle");
+    setPaymentError(null);
+    setPreviewRzpOrder(null);
+  };
+
+  const handleBagItemQty = async (variantId: string, nextQty: number) => {
+    setBusy(true);
+    setGeneralError(null);
+    resetQuoteAndOrderState();
     try {
       const res = await fetch(`/api/cart/items/${encodeURIComponent(variantId)}`, {
         method: "PATCH",
@@ -116,6 +141,11 @@ export function CheckoutView({
     setGeneralError(null);
     setReservation(null);
     setReserveIdemKey(null);
+    setOrderIdemKey(null);
+    setCreatedOrder(null);
+    setPaymentPhase("idle");
+    setPaymentError(null);
+    setPreviewRzpOrder(null);
 
     const usingSavedAddress = isAuthenticated && selectedAddressId !== "new";
     if (!usingSavedAddress) {
@@ -184,6 +214,7 @@ export function CheckoutView({
 
       setQuote(data.quote);
       setReserveIdemKey(buildCheckoutIdemKey("res"));
+      setOrderIdemKey(buildCheckoutIdemKey("ord"));
     } catch {
       setGeneralError("Network error while calculating verified quote.");
     } finally {
@@ -221,6 +252,303 @@ export function CheckoutView({
       setReservation(data.reservation);
     } catch {
       setGeneralError("Network error while locking stock reservation.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const ensureOrderCreated = async (): Promise<OrderDTO | null> => {
+    if (!quote || !orderIdemKey) return null;
+    if (createdOrder && createdOrder.quoteId === quote.quoteId) {
+      return createdOrder;
+    }
+
+    const res = await fetch("/api/orders", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        quoteId: quote.quoteId,
+        idempotencyKey: orderIdemKey,
+        paymentMethod: quote.paymentMethod,
+        ...(quote.quoteToken ? { quoteToken: quote.quoteToken } : {}),
+      }),
+    });
+
+    const data = (await res.json()) as {
+      ok?: boolean;
+      order?: OrderDTO;
+      error?: { code?: string; message?: string };
+    };
+
+    if (!res.ok || !data.ok || !data.order) {
+      const msg = data.error?.message ?? "Unable to create order.";
+      if (
+        data.error?.code === "STALE_QUOTE" ||
+        data.error?.code === "PRICE_CHANGED"
+      ) {
+        resetQuoteAndOrderState();
+        setGeneralError(msg);
+      } else {
+        setPaymentError(msg);
+        setPaymentPhase("failed");
+      }
+      return null;
+    }
+
+    setCreatedOrder(data.order);
+    return data.order;
+  };
+
+  const handleConfirmCodOrder = async () => {
+    if (!quote || quote.paymentMethod !== "cod") return;
+    setBusy(true);
+    setGeneralError(null);
+    setPaymentError(null);
+    setPaymentPhase("creating");
+
+    try {
+      const order = await ensureOrderCreated();
+      if (!order) return;
+
+      window.dispatchEvent(
+        new CustomEvent("thrisus:cart-updated", { detail: { totalQuantity: 0 } })
+      );
+      router.push(`/orders/${encodeURIComponent(order.id)}`);
+    } catch {
+      setPaymentError("Network error while confirming Cash on Delivery order.");
+      setPaymentPhase("failed");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const verifyRazorpayPayload = async (
+    orderId: string,
+    payload: {
+      razorpayOrderId: string;
+      razorpayPaymentId: string;
+      razorpaySignature: string;
+    }
+  ) => {
+    setPaymentPhase("pending_verification");
+    setPaymentError(null);
+    try {
+      const res = await fetch("/api/payments/razorpay/verify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          orderId,
+          razorpayOrderId: payload.razorpayOrderId,
+          razorpayPaymentId: payload.razorpayPaymentId,
+          razorpaySignature: payload.razorpaySignature,
+        }),
+      });
+      const data = (await res.json()) as {
+        ok?: boolean;
+        order?: OrderDTO;
+        error?: { message?: string };
+      };
+      if (!res.ok || !data.ok || !data.order) {
+        setPaymentError(
+          data.error?.message ?? "Razorpay signature verification failed."
+        );
+        setPaymentPhase("failed");
+        return;
+      }
+
+      setCreatedOrder(data.order);
+      setPreviewRzpOrder(null);
+      window.dispatchEvent(
+        new CustomEvent("thrisus:cart-updated", { detail: { totalQuantity: 0 } })
+      );
+      router.push(`/orders/${encodeURIComponent(data.order.id)}`);
+    } catch {
+      setPaymentError("Network error while verifying Razorpay payment.");
+      setPaymentPhase("failed");
+    }
+  };
+
+  const handleRazorpayFailureReport = async (
+    orderId: string,
+    params: {
+      razorpayOrderId?: string;
+      reason: "cancelled" | "failed" | "timeout";
+      errorCode?: string;
+      errorDescription?: string;
+    }
+  ) => {
+    setBusy(true);
+    try {
+      const res = await fetch("/api/payments/razorpay/fail", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ orderId, ...params }),
+      });
+      const data = (await res.json()) as {
+        ok?: boolean;
+        order?: OrderDTO;
+      };
+      if (res.ok && data.ok && data.order) {
+        setCreatedOrder(data.order);
+        if (data.order.status === "confirmed") {
+          router.push(`/orders/${encodeURIComponent(data.order.id)}`);
+          return;
+        }
+      }
+    } catch {
+      // Keep error state visible even if failure report fails transiently
+    } finally {
+      setBusy(false);
+    }
+
+    setPreviewRzpOrder(null);
+    setPaymentPhase("failed");
+    setPaymentError(
+      params.errorDescription ??
+        (params.reason === "cancelled"
+          ? "Razorpay checkout was cancelled before payment completed. You can retry safely."
+          : "Payment failed; no amount was captured. You can retry safely.")
+    );
+  };
+
+  const handleLaunchRazorpay = async () => {
+    if (!quote || quote.paymentMethod !== "prepaid") return;
+    setBusy(true);
+    setGeneralError(null);
+    setPaymentError(null);
+    setPaymentPhase("creating");
+
+    try {
+      const order = await ensureOrderCreated();
+      if (!order) {
+        setBusy(false);
+        return;
+      }
+
+      const rzpRes = await fetch("/api/payments/razorpay/order", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ orderId: order.id }),
+      });
+      const rzpData = (await rzpRes.json()) as {
+        ok?: boolean;
+        razorpayOrder?: RazorpayClientCheckoutOrderDTO;
+        error?: { message?: string };
+      };
+
+      if (!rzpRes.ok || !rzpData.ok || !rzpData.razorpayOrder) {
+        setPaymentError(
+          rzpData.error?.message ?? "Unable to create Razorpay payment order."
+        );
+        setPaymentPhase("failed");
+        setBusy(false);
+        return;
+      }
+
+      const rzpOrder = rzpData.razorpayOrder;
+      if (rzpOrder.isPreviewMode) {
+        setPreviewRzpOrder(rzpOrder);
+        setPaymentPhase("idle");
+        setBusy(false);
+        return;
+      }
+
+      const loaded = await loadRazorpayCheckoutScript();
+      if (!loaded || !window.Razorpay) {
+        setPaymentError(
+          "Unable to load Razorpay Checkout script. Check connectivity or open your order status page to retry."
+        );
+        setPaymentPhase("failed");
+        setBusy(false);
+        return;
+      }
+
+      const instance = new window.Razorpay({
+        key: rzpOrder.keyId,
+        amount: rzpOrder.amountPaise,
+        currency: rzpOrder.currency,
+        name: "THRISUS Royal Adornments",
+        description: `Order ${rzpOrder.orderNumber}`,
+        order_id: rzpOrder.razorpayOrderId,
+        prefill: {
+          name: rzpOrder.prefillName,
+          contact: rzpOrder.prefillContact,
+        },
+        theme: { color: "#431866" },
+        handler: (response) => {
+          void verifyRazorpayPayload(order.id, {
+            razorpayOrderId: response.razorpay_order_id,
+            razorpayPaymentId: response.razorpay_payment_id,
+            razorpaySignature: response.razorpay_signature,
+          });
+        },
+        modal: {
+          ondismiss: () => {
+            void handleRazorpayFailureReport(order.id, {
+              razorpayOrderId: rzpOrder.razorpayOrderId,
+              reason: "cancelled",
+            });
+          },
+        },
+      });
+
+      instance.on("payment.failed", (resp) => {
+        void handleRazorpayFailureReport(order.id, {
+          razorpayOrderId: rzpOrder.razorpayOrderId,
+          reason: "failed",
+          errorCode: resp.error?.code ?? "payment_failed",
+          errorDescription: resp.error?.description,
+        });
+      });
+
+      setPaymentPhase("idle");
+      setBusy(false);
+      instance.open();
+    } catch {
+      setPaymentError("Network error while starting Razorpay checkout.");
+      setPaymentPhase("failed");
+      setBusy(false);
+    }
+  };
+
+  const handlePreviewRazorpaySuccess = async () => {
+    if (!previewRzpOrder) return;
+    setBusy(true);
+    setPaymentPhase("pending_verification");
+    setPaymentError(null);
+    try {
+      const paymentId = `pay_preview_${globalThis.crypto.randomUUID().replace(/-/g, "").slice(0, 14)}`;
+      const signRes = await fetch("/api/payments/razorpay/preview-sign", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          orderId: previewRzpOrder.orderId,
+          razorpayOrderId: previewRzpOrder.razorpayOrderId,
+          razorpayPaymentId: paymentId,
+        }),
+      });
+      const signData = (await signRes.json()) as {
+        ok?: boolean;
+        razorpaySignature?: string;
+        error?: { message?: string };
+      };
+      if (!signRes.ok || !signData.ok || !signData.razorpaySignature) {
+        setPaymentError(
+          signData.error?.message ?? "Unable to sign preview test payment."
+        );
+        setPaymentPhase("failed");
+        setBusy(false);
+        return;
+      }
+
+      await verifyRazorpayPayload(previewRzpOrder.orderId, {
+        razorpayOrderId: previewRzpOrder.razorpayOrderId,
+        razorpayPaymentId: paymentId,
+        razorpaySignature: signData.razorpaySignature,
+      });
+    } catch {
+      setPaymentError("Network error during preview payment verification.");
+      setPaymentPhase("failed");
     } finally {
       setBusy(false);
     }
@@ -264,18 +592,19 @@ export function CheckoutView({
         </li>
         <li
           className={`thrisus-checkout-progress__step ${
-            reservation ? "thrisus-checkout-progress__step--done" : "thrisus-checkout-progress__step--active"
+            quote ? "thrisus-checkout-progress__step--done" : "thrisus-checkout-progress__step--active"
           }`}
-          aria-current={reservation ? undefined : "step"}
+          aria-current={quote ? undefined : "step"}
         >
           2. Delivery &amp; Quote
         </li>
         <li
           className={`thrisus-checkout-progress__step ${
-            reservation ? "thrisus-checkout-progress__step--active" : ""
+            quote ? "thrisus-checkout-progress__step--active" : ""
           }`}
+          aria-current={quote ? "step" : undefined}
         >
-          3. Payment &amp; Order (T3.2)
+          3. Payment &amp; Order
         </li>
       </ol>
 
@@ -366,7 +695,7 @@ export function CheckoutView({
                   checked={selectedAddressId === addr.id}
                   onChange={() => {
                     setSelectedAddressId(addr.id);
-                    setQuote(null);
+                    resetQuoteAndOrderState();
                   }}
                 />
                 <span>
@@ -385,7 +714,7 @@ export function CheckoutView({
                 checked={selectedAddressId === "new"}
                 onChange={() => {
                   setSelectedAddressId("new");
-                  setQuote(null);
+                  resetQuoteAndOrderState();
                 }}
               />
               <span>
@@ -599,7 +928,10 @@ export function CheckoutView({
                 name="paymentMethod"
                 value="prepaid"
                 checked={paymentMethod === "prepaid"}
-                onChange={() => setPaymentMethod("prepaid")}
+                onChange={() => {
+                  setPaymentMethod("prepaid");
+                  resetQuoteAndOrderState();
+                }}
                 data-testid="checkout-method-prepaid"
               />
               <span>
@@ -617,7 +949,10 @@ export function CheckoutView({
                 name="paymentMethod"
                 value="cod"
                 checked={paymentMethod === "cod"}
-                onChange={() => setPaymentMethod("cod")}
+                onChange={() => {
+                  setPaymentMethod("cod");
+                  resetQuoteAndOrderState();
+                }}
                 data-testid="checkout-method-cod"
               />
               <span>
@@ -725,11 +1060,148 @@ export function CheckoutView({
                 })}
               </strong>
               <p style={{ margin: "0.375rem 0 0" }}>
-                Quote <code>{reservation.quoteId}</code> is locked cleanly with idempotency protection
-                (no payment gateway call is executed in T3.1; payment confirmation completes in T3.2).
+                Quote <code>{reservation.quoteId}</code> is locked cleanly with idempotency protection.
               </p>
             </div>
           )}
+
+          {/* Step 3: Order Creation & Payment Execution */}
+          <div className="thrisus-checkout-payment-panel" data-testid="checkout-payment-panel">
+            <h3 style={{ margin: "1rem 0 0.375rem" }}>
+              {quote.paymentMethod === "cod"
+                ? "Confirm Cash on Delivery Order"
+                : "Complete Prepaid Payment (Razorpay Test Mode)"}
+            </h3>
+
+            {paymentPhase === "pending_verification" ? (
+              <div
+                className="auth-card thrisus-status-panel thrisus-status-panel--pending"
+                role="status"
+                aria-live="polite"
+                data-testid="checkout-payment-pending"
+              >
+                <strong>Verifying payment with server...</strong>
+                <p style={{ margin: "0.25rem 0 0" }}>
+                  Do not close this screen. Order status updates only after server-side Razorpay signature verification completes.
+                </p>
+              </div>
+            ) : null}
+
+            {paymentError ? (
+              <div
+                className="auth-alert auth-alert-error"
+                role="alert"
+                data-testid="checkout-payment-failed"
+              >
+                <p style={{ margin: 0 }}>{paymentError}</p>
+                {createdOrder ? (
+                  <p style={{ margin: "0.5rem 0 0" }}>
+                    Order reference: <strong>{createdOrder.orderNumber}</strong> •{" "}
+                    <Link href={`/orders/${encodeURIComponent(createdOrder.id)}`}>
+                      View order &amp; status timeline
+                    </Link>
+                  </p>
+                ) : null}
+              </div>
+            ) : null}
+
+            {previewRzpOrder ? (
+              <div
+                className="auth-card thrisus-razorpay-sheet"
+                data-testid="razorpay-preview-modal"
+              >
+                <strong>Razorpay Test-Mode Preview Checkout</strong>
+                <p className="thrisus-address-card__lines" style={{ margin: "0.25rem 0 0.75rem" }}>
+                  Order <code>{previewRzpOrder.orderNumber}</code> •{" "}
+                  {formatInrFromPaise(previewRzpOrder.amountPaise)}
+                </p>
+                <div className="thrisus-order-actions">
+                  <Button
+                    type="button"
+                    variant="primary"
+                    disabled={busy}
+                    onClick={handlePreviewRazorpaySuccess}
+                    data-testid="razorpay-preview-success"
+                  >
+                    Simulate Test Payment Success
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    disabled={busy}
+                    onClick={() =>
+                      handleRazorpayFailureReport(previewRzpOrder.orderId, {
+                        razorpayOrderId: previewRzpOrder.razorpayOrderId,
+                        reason: "failed",
+                        errorCode: "BAD_REQUEST_ERROR",
+                        errorDescription: "Simulated test-mode payment failure.",
+                      })
+                    }
+                    data-testid="razorpay-preview-fail"
+                  >
+                    Simulate Failed Payment
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    disabled={busy}
+                    onClick={() =>
+                      handleRazorpayFailureReport(previewRzpOrder.orderId, {
+                        razorpayOrderId: previewRzpOrder.razorpayOrderId,
+                        reason: "cancelled",
+                      })
+                    }
+                    data-testid="razorpay-preview-cancel"
+                  >
+                    Cancel Checkout
+                  </Button>
+                </div>
+              </div>
+            ) : null}
+
+            {quote.paymentMethod === "cod" ? (
+              <>
+                <p className="thrisus-address-card__lines" style={{ marginBottom: "0.75rem" }}>
+                  Server-verified COD total: <strong>{formatInrFromPaise(quote.totalPaise)}</strong>{" "}
+                  (includes {formatInrFromPaise(quote.codFeePaise)} COD handling fee). Pay by cash or UPI upon delivery.
+                </p>
+                <Button
+                  type="button"
+                  variant="primary"
+                  fullWidth
+                  disabled={busy || paymentPhase === "creating"}
+                  onClick={handleConfirmCodOrder}
+                  data-testid="checkout-confirm-cod-btn"
+                >
+                  {busy ? "Confirming COD Order..." : `Confirm COD Order (${formatInrFromPaise(quote.totalPaise)})`}
+                </Button>
+              </>
+            ) : !previewRzpOrder ? (
+              <>
+                <p className="thrisus-address-card__lines" style={{ marginBottom: "0.75rem" }}>
+                  Total payable via Razorpay: <strong>{formatInrFromPaise(quote.totalPaise)}</strong>. No card data is stored by THRISUS.
+                </p>
+                <Button
+                  type="button"
+                  variant="primary"
+                  fullWidth
+                  disabled={busy || paymentPhase === "pending_verification"}
+                  onClick={handleLaunchRazorpay}
+                  data-testid={
+                    paymentPhase === "failed"
+                      ? "checkout-retry-payment-btn"
+                      : "checkout-pay-razorpay-btn"
+                  }
+                >
+                  {busy
+                    ? "Preparing Payment..."
+                    : paymentPhase === "failed"
+                    ? `Retry Razorpay Payment (${formatInrFromPaise(quote.totalPaise)})`
+                    : `Pay ${formatInrFromPaise(quote.totalPaise)} with Razorpay`}
+                </Button>
+              </>
+            ) : null}
+          </div>
         </section>
       ) : null}
 

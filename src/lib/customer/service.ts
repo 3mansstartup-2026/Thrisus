@@ -17,6 +17,7 @@ import {
 } from "./schemas";
 import type {
   CustomerAddressDTO,
+  CustomerOrderSummaryDTO,
   CustomerWishlistItemDTO,
 } from "./types";
 
@@ -467,4 +468,60 @@ export async function removeProductFromWishlist(
       "Unable to remove item from wishlist."
     );
   }
+}
+
+export async function listCustomerOrders(
+  userId: string
+): Promise<CustomerOrderSummaryDTO[]> {
+  if (!hasPublicSupabaseEnv()) {
+    return [];
+  }
+
+  const supabase = await createSupabaseServerClient();
+  const { data: orderRows, error } = await supabase
+    .from("orders")
+    .select(
+      "id, order_number, created_at, total_paise, currency, status, payment_method, payment_status"
+    )
+    .eq("user_id", userId)
+    .order("created_at", { ascending: false })
+    .limit(50);
+
+  if (error) {
+    throw new CustomerServiceError(
+      "UNAVAILABLE",
+      "Unable to load order history."
+    );
+  }
+
+  const rows = orderRows ?? [];
+  if (rows.length === 0) {
+    return [];
+  }
+
+  const orderIds = rows.map((r) => r.id);
+  const { data: itemRows } = await supabase
+    .from("order_items")
+    .select("order_id, quantity")
+    .in("order_id", orderIds);
+
+  const qtyByOrderId = new Map<string, number>();
+  for (const item of itemRows ?? []) {
+    qtyByOrderId.set(
+      item.order_id,
+      (qtyByOrderId.get(item.order_id) ?? 0) + item.quantity
+    );
+  }
+
+  return rows.map((row) => ({
+    id: row.id,
+    orderNumber: row.order_number,
+    createdAt: row.created_at,
+    totalPaise: row.total_paise,
+    currency: row.currency,
+    status: row.status,
+    paymentMethod: row.payment_method,
+    paymentStatus: row.payment_status,
+    itemCount: qtyByOrderId.get(row.id) ?? 0,
+  }));
 }
