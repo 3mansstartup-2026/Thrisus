@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { formatInrFromPaise } from "@/components/catalog/formatters";
 import { Button } from "@/components/ui/Button";
+import { ShipmentTrackingCard } from "@/components/orders/ShipmentTrackingCard";
 import {
   ORDER_STATUS_META,
   PAYMENT_STATUS_META,
@@ -560,6 +561,13 @@ export function OrderConfirmationView({
           {order.address.city}, {order.address.state} — {order.address.postalCode}
         </p>
       </section>
+
+      <ShipmentTrackingCard
+        orderId={order.id}
+        orderStatus={order.status}
+        isPreviewMode={order.isPreviewMode}
+        initialTracking={order.shipment ?? null}
+      />
 
       <section className="auth-card" aria-labelledby="order-history-heading">
         <h2 id="order-history-heading">Order Timeline</h2>

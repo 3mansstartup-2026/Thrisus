@@ -1,4 +1,5 @@
 import type { CheckoutAddressInput } from "@/lib/checkout/pricing";
+import type { CustomerShipmentTrackingDTO } from "@/lib/shipping/types";
 import type { OrderState, PaymentState, RefundState } from "./state-machine";
 
 export interface OrderItemSnapshotDTO {
@@ -85,6 +86,7 @@ export interface OrderDTO {
   confirmedAt: string | null;
   createdAt: string;
   updatedAt: string;
+  shipment?: CustomerShipmentTrackingDTO | null;
 }
 
 export interface RazorpayClientCheckoutOrderDTO {

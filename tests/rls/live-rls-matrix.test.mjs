@@ -172,5 +172,24 @@ describe("@rls live Supabase allow/deny matrix", () => {
 
     const { error: ownerWhErr } = await owner.from("webhook_events").select("id");
     assert.equal(ownerWhErr, null, "Owner can read webhook_events");
+
+    // 5. T3.3 Shipments, Shipment Events & Provider Tokens isolation
+    const { error: anonShipErr } = await anonClient.from("shipments").select("id");
+    assert.ok(anonShipErr, "anon must be denied shipments");
+    const { error: anonTokenErr } = await anonClient.from("provider_tokens").select("provider");
+    assert.ok(anonTokenErr, "anon must be denied provider_tokens");
+
+    const { error: custTokenErr } = await custA.from("provider_tokens").select("provider");
+    assert.ok(custTokenErr, "Customer A cannot read provider_tokens");
+    const { error: custShipMutateErr } = await custA
+      .from("shipments")
+      .update({ status: "delivered" })
+      .neq("cod_expected_paise", -1);
+    assert.ok(custShipMutateErr, "Customer A cannot update shipments directly");
+
+    const { error: catShipErr } = await catalogMgr.from("shipments").select("id");
+    assert.ok(catShipErr, "Catalog Manager cannot read shipments directly");
+    const { error: fulfillShipErr } = await fulfillment.from("shipments").select("id");
+    assert.equal(fulfillShipErr, null, "Fulfillment staff can read shipments");
   });
 });

@@ -3913,3 +3913,127 @@ textarea {
   gap: var(--thrisus-space-3);
   font-size: var(--thrisus-text-sm);
 }
+
+/* ==========================================================================
+ * T3.3 Shiprocket Fulfilment, Tracking & Admin Exceptions (360px+)
+ * ========================================================================== */
+
+.thrisus-status-badge--info {
+  background: #edf3fb;
+  border-color: #2f5e9e;
+  color: #1c3f73;
+}
+
+.thrisus-status-badge--warning {
+  background: #fdf6e7;
+  border-color: #a66c17;
+  color: #6b4106;
+}
+
+.thrisus-status-badge--neutral {
+  background: var(--thrisus-surface-soft);
+  border-color: var(--thrisus-border-strong);
+  color: var(--thrisus-ink-primary);
+}
+
+.thrisus-tracking-card {
+  display: grid;
+  gap: var(--thrisus-space-3);
+}
+
+.thrisus-tracking-timeline-block {
+  margin-top: var(--thrisus-space-2);
+  padding-top: var(--thrisus-space-3);
+  border-top: 1px solid var(--thrisus-border-subtle);
+}
+
+.thrisus-tracking-subheading {
+  margin: 0 0 var(--thrisus-space-3);
+  font-size: var(--thrisus-text-md);
+}
+
+.thrisus-shipping-kpi-grid {
+  display: grid;
+  gap: var(--thrisus-space-3);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.thrisus-kpi-value {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: 1.5rem;
+  color: var(--thrisus-brand-plum);
+  font-variant-numeric: tabular-nums;
+}
+
+.thrisus-shipping-pkg-grid {
+  display: grid;
+  gap: var(--thrisus-space-3);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.thrisus-shipping-list {
+  list-style: none;
+  margin: var(--thrisus-space-4) 0 0;
+  padding: 0;
+  display: grid;
+  gap: var(--thrisus-space-3);
+}
+
+.thrisus-shipping-item {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--thrisus-space-3);
+  padding: 0.875rem;
+  border: 1px solid var(--thrisus-border-subtle);
+  border-radius: var(--thrisus-radius-md);
+  background: var(--thrisus-surface-primary);
+  min-width: 0;
+}
+
+.thrisus-shipping-item--stacked {
+  display: grid;
+  align-items: stretch;
+}
+
+.thrisus-shipping-item__meta {
+  display: grid;
+  gap: 0.2rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.thrisus-checkbox-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: var(--thrisus-text-xs);
+  min-height: var(--thrisus-touch-min);
+}
+
+.thrisus-inline-note-input {
+  min-height: var(--thrisus-touch-min);
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--thrisus-border-strong);
+  border-radius: var(--thrisus-radius-sm);
+  font: inherit;
+  min-width: 0;
+  width: 100%;
+  max-width: 16rem;
+}
+
+@media (min-width: 640px) {
+  .thrisus-shipping-kpi-grid,
+  .thrisus-shipping-pkg-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .thrisus-shipping-kpi-grid,
+  .thrisus-shipping-pkg-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
