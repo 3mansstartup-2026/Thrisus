@@ -16,6 +16,7 @@ import type {
   AdminProductDetailDTO,
   AdminVariantDTO,
 } from "@/lib/admin/catalog-service";
+import { extractAdminJewelryCutoutFile } from "@/lib/media/admin-cutout-extractor";
 import { uploadFileToCloudinary } from "@/lib/media/client-upload";
 import type { CatalogStatus, ProductOccasion } from "@/types/database.types";
 
@@ -42,6 +43,7 @@ export function AdminProductDrawer({
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [authExpired, setAuthExpired] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
 
   // Core + Craft fields
@@ -64,6 +66,11 @@ export function AdminProductDrawer({
   const [videoDragOver, setVideoDragOver] = useState(false);
   const [photoUploadProgress, setPhotoUploadProgress] = useState<number | null>(null);
   const [videoUploading, setVideoUploading] = useState(false);
+  const [cutoutBusy, setCutoutBusy] = useState(false);
+  const [cutoutProgress, setCutoutProgress] = useState<{
+    percent: number;
+    stage: string;
+  } | null>(null);
 
   // New Variant Matrix row
   const [newVarSku, setNewVarSku] = useState("");
@@ -262,6 +269,93 @@ export function AdminProductDrawer({
     }
   }
 
+  async function persistCutoutFile(cutoutFile: File) {
+    if (!product || !canWrite) return;
+    const uploaded = await uploadFileToCloudinary({
+      file: cutoutFile,
+      productId: product.id,
+      resourceType: "image",
+    });
+    const attachRes = await fetch(
+      `/api/admin/catalog/products/${encodeURIComponent(product.id)}/images`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          cloudinaryPublicId: uploaded.publicId,
+          secureUrl: uploaded.secureUrl,
+          altText: `${title.trim() || product.title} transparent try-on cutout`,
+          role: "cutout",
+          width: uploaded.width,
+          height: uploaded.height,
+          bytes: uploaded.bytes,
+        }),
+      }
+    );
+    const attachJson = (await attachRes.json()) as {
+      ok?: boolean;
+      error?: { message?: string };
+    };
+    if (!attachRes.ok || !attachJson.ok) {
+      throw new Error(attachJson.error?.message ?? "Unable to save try-on cutout.");
+    }
+    await refreshDetail();
+    onSaved();
+  }
+
+  async function handleAutoExtractCutout() {
+    if (!product || !canWrite) return;
+    const galleryOnly = product.images.filter((img) => img.role !== "cutout");
+    const hero = galleryOnly.find((img) => img.role === "hero") ?? galleryOnly[0];
+    if (!hero) {
+      setError("Upload a 4:5 Hero studio photo before running AI cutout extraction.");
+      return;
+    }
+
+    setCutoutBusy(true);
+    setError(null);
+    setFeedback(null);
+    try {
+      const cutoutFile = await extractAdminJewelryCutoutFile({
+        imageUrl: hero.secureUrl,
+        filenameBase: slug || title || product.slug,
+        onProgress: (p) => setCutoutProgress(p),
+      });
+      setCutoutProgress({ percent: 96, stage: "Uploading PNG to Cloudinary..." });
+      await persistCutoutFile(cutoutFile);
+      setFeedback("Transparent jewelry cutout extracted and saved for Virtual Try-On.");
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? `${err.message} You can also upload a transparent PNG manually below.`
+          : "AI cutout extraction failed. Upload a transparent PNG manually below."
+      );
+    } finally {
+      setCutoutBusy(false);
+      setCutoutProgress(null);
+    }
+  }
+
+  async function handleManualCutoutChange(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file || !product || !canWrite) return;
+
+    setCutoutBusy(true);
+    setError(null);
+    setFeedback(null);
+    setCutoutProgress({ percent: 50, stage: "Uploading transparent PNG..." });
+    try {
+      await persistCutoutFile(file);
+      setFeedback("Custom transparent PNG cutout saved for Virtual Try-On.");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Cutout upload failed.");
+    } finally {
+      setCutoutBusy(false);
+      setCutoutProgress(null);
+    }
+  }
+
   async function handleDeleteImage(imageId: string) {
     if (!product || !canWrite) return;
     setBusy(true);
@@ -410,6 +504,7 @@ export function AdminProductDrawer({
     try {
       const res = await fetch("/api/admin/operations/stock", {
         method: "POST",
+        credentials: "same-origin",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           variantId: v.id,
@@ -419,12 +514,22 @@ export function AdminProductDrawer({
         }),
       });
       const raw: unknown = await res.json();
-      const json = raw as { ok?: boolean; error?: { message?: string } };
+      const json = raw as {
+        ok?: boolean;
+        adjustment?: { availableQuantity?: number };
+        error?: { message?: string };
+      };
       if (!res.ok || !json.ok) {
+        if (res.status === 401) setAuthExpired(true);
         setError(json.error?.message ?? "Unable to adjust stock.");
         return;
       }
-      setFeedback(`Updated stock for ${v.sku}.`);
+      setAuthExpired(false);
+      setFeedback(
+        typeof json.adjustment?.availableQuantity === "number"
+          ? `Updated stock for ${v.sku} (${json.adjustment.availableQuantity} available).`
+          : `Updated stock for ${v.sku}.`
+      );
       await refreshDetail();
       onSaved();
     } catch {
@@ -478,9 +583,20 @@ export function AdminProductDrawer({
 
         <div className="thrisus-studio-drawer__body">
           {error ? (
-            <p className="auth-alert auth-alert-error" role="alert">
-              {error}
-            </p>
+            <div className="auth-alert auth-alert-error" role="alert">
+              <p style={{ margin: 0 }}>{error}</p>
+              {authExpired ? (
+                <div style={{ marginTop: "0.5rem" }}>
+                  <Link
+                    href="/auth/sign-in?next=%2Fadmin%2Fcatalog&reason=session_expired"
+                    className="thrisus-studio-outline-btn"
+                    data-testid="admin-drawer-reauth-link"
+                  >
+                    Sign in again
+                  </Link>
+                </div>
+              ) : null}
+            </div>
           ) : null}
           {feedback ? (
             <p className="auth-alert auth-alert-success" role="status">
@@ -698,7 +814,10 @@ export function AdminProductDrawer({
                 <div className="thrisus-studio-col">
                   <section className="thrisus-studio-media-panel">
                     <div className="thrisus-studio-media-panel__head">
-                      <h3>4:5 Studio Photos ({product.images.length})</h3>
+                      <h3>
+                        4:5 Studio Photos (
+                        {product.images.filter((img) => img.role !== "cutout").length})
+                      </h3>
                     </div>
 
                     {canWrite ? (
@@ -742,7 +861,9 @@ export function AdminProductDrawer({
                     ) : null}
 
                     <div className="thrisus-studio-photo-grid">
-                      {product.images.map((img, idx) => (
+                      {product.images
+                        .filter((img) => img.role !== "cutout")
+                        .map((img, idx) => (
                         <div key={img.id} className="thrisus-studio-photo-card">
                           <div className="thrisus-studio-photo-card__frame">
                             <Image
@@ -771,6 +892,93 @@ export function AdminProductDrawer({
                         </div>
                       ))}
                     </div>
+                  </section>
+
+                  <section
+                    className="thrisus-studio-media-panel"
+                    data-testid="admin-tryon-cutout-studio"
+                  >
+                    <div className="thrisus-studio-media-panel__head">
+                      <h3>Virtual Try-On Cutout Studio</h3>
+                      <span className="thrisus-studio-cell-sub">Transparent RGBA PNG</span>
+                    </div>
+
+                    {(() => {
+                      const activeCutout =
+                        product.images.find((img) => img.role === "cutout") ?? null;
+                      return (
+                        <>
+                          <div className="thrisus-studio-cutout-checkerboard">
+                            {activeCutout ? (
+                              <Image
+                                src={activeCutout.secureUrl}
+                                alt={activeCutout.altText}
+                                width={180}
+                                height={225}
+                                className="thrisus-studio-cutout-img"
+                              />
+                            ) : (
+                              <span className="thrisus-studio-cell-sub">
+                                No Try-On Cutout Saved
+                              </span>
+                            )}
+                          </div>
+
+                          {cutoutProgress ? (
+                            <div className="thrisus-studio-cutout-progress">
+                              <div className="thrisus-studio-progress">
+                                <div
+                                  className="thrisus-studio-progress__bar"
+                                  style={{ width: `${cutoutProgress.percent}%` }}
+                                />
+                              </div>
+                              <span className="thrisus-studio-cell-sub">
+                                {cutoutProgress.stage} ({cutoutProgress.percent}%)
+                              </span>
+                            </div>
+                          ) : null}
+
+                          {canWrite ? (
+                            <div className="thrisus-studio-cutout-actions">
+                              <button
+                                type="button"
+                                disabled={cutoutBusy || busy}
+                                className="thrisus-studio-btn-primary"
+                                onClick={() => void handleAutoExtractCutout()}
+                                data-testid="admin-auto-extract-cutout-btn"
+                              >
+                                {cutoutBusy
+                                  ? "Extracting..."
+                                  : "✨ Auto-Extract Jewelry Cutout"}
+                              </button>
+
+                              <label className="thrisus-studio-mini-btn thrisus-studio-cutout-upload-label">
+                                Upload Transparent PNG
+                                <input
+                                  type="file"
+                                  accept="image/png"
+                                  disabled={cutoutBusy || busy}
+                                  className="thrisus-sr-only"
+                                  onChange={handleManualCutoutChange}
+                                  data-testid="admin-upload-cutout-input"
+                                />
+                              </label>
+
+                              {activeCutout ? (
+                                <button
+                                  type="button"
+                                  disabled={cutoutBusy || busy}
+                                  className="thrisus-studio-mini-btn thrisus-studio-mini-btn--danger"
+                                  onClick={() => void handleDeleteImage(activeCutout.id)}
+                                >
+                                  Remove Cutout
+                                </button>
+                              ) : null}
+                            </div>
+                          ) : null}
+                        </>
+                      );
+                    })()}
                   </section>
 
                   <section className="thrisus-studio-media-panel">

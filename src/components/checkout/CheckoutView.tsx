@@ -1,16 +1,19 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useSyncExternalStore, type FormEvent } from "react";
 import CheckoutLoading from "@/app/checkout/loading";
 import { formatInrFromPaise } from "@/components/catalog/formatters";
+import { useLanguage } from "@/components/layout/LanguageContext";
 import { Button } from "@/components/ui/Button";
+import { resolveProductFallbackImage } from "@/lib/catalog/fallback-media";
 import {
   checkoutAddressSchema,
   COD_HANDLING_FEE_PAISE,
-  UNRESOLVED_CHECKOUT_BLOCKERS,
 } from "@/lib/checkout/pricing";
+import { computeVelvetBoxProgress } from "@/lib/checkout/velvet-box";
 import type {
   CartDTO,
   CheckoutQuoteDTO,
@@ -56,6 +59,7 @@ export function CheckoutView({
   isAuthenticated,
   savedAddresses,
 }: CheckoutViewProps) {
+  const { t } = useLanguage();
   const isHydrated = useSyncExternalStore(
     emptySubscribe,
     () => true,
@@ -78,6 +82,7 @@ export function CheckoutView({
 
   const [promoCode, setPromoCode] = useState("");
   const [paymentMethod, setPaymentMethod] = useState<"prepaid" | "cod">("prepaid");
+  const [activeStep, setActiveStep] = useState<1 | 2 | 3>(1);
 
   const [fieldErrors, setFieldErrors] = useState<CheckoutFieldErrors>({});
   const [generalError, setGeneralError] = useState<string | null>(null);
@@ -146,8 +151,15 @@ export function CheckoutView({
     }
   };
 
-  const handleCalculateQuote = async (e: FormEvent) => {
-    e.preventDefault();
+  const requestQuote = async (options?: {
+    method?: "prepaid" | "cod";
+    promo?: string;
+    advanceToStep3?: boolean;
+  }) => {
+    const nextMethod = options?.method ?? paymentMethod;
+    const nextPromo = options?.promo ?? promoCode;
+    const shouldAdvance = options?.advanceToStep3 ?? false;
+
     setBusy(true);
     setFieldErrors({});
     setGeneralError(null);
@@ -181,7 +193,7 @@ export function CheckoutView({
         }
         setFieldErrors(nextErrors);
         setBusy(false);
-        return;
+        return false;
       }
     }
 
@@ -202,8 +214,8 @@ export function CheckoutView({
                 state: stateName,
                 postalCode,
               },
-          promoCode: promoCode.trim() ? promoCode.trim().toUpperCase() : null,
-          paymentMethod,
+          promoCode: nextPromo.trim() ? nextPromo.trim().toUpperCase() : null,
+          paymentMethod: nextMethod,
         }),
       });
       const data = (await res.json()) as {
@@ -220,18 +232,30 @@ export function CheckoutView({
         } else {
           setGeneralError(data.error?.message ?? "Unable to calculate checkout quote.");
         }
-        setQuote(null);
-        return;
+        if (errField !== "paymentMethod") {
+          setQuote(null);
+        }
+        return false;
       }
 
       setQuote(data.quote);
       setReserveIdemKey(buildCheckoutIdemKey("res"));
       setOrderIdemKey(buildCheckoutIdemKey("ord"));
+      if (shouldAdvance) {
+        setActiveStep(3);
+      }
+      return true;
     } catch {
       setGeneralError("Network error while calculating verified quote.");
+      return false;
     } finally {
       setBusy(false);
     }
+  };
+
+  const handleCalculateQuote = async (e: FormEvent) => {
+    e.preventDefault();
+    await requestQuote({ advanceToStep3: true });
   };
 
   const handleReserveStock = async () => {
@@ -479,7 +503,7 @@ export function CheckoutView({
         key: rzpOrder.keyId,
         amount: rzpOrder.amountPaise,
         currency: rzpOrder.currency,
-        name: "THRISUS Royal Adornments",
+        name: "THRISHU’S ORNAMENTS",
         description: `Order ${rzpOrder.orderNumber}`,
         order_id: rzpOrder.razorpayOrderId,
         prefill: {
@@ -585,95 +609,91 @@ export function CheckoutView({
     );
   }
 
+  const velvetProgress = computeVelvetBoxProgress(cart.subtotalPaise);
+
   return (
-    <div className="thrisus-checkout-page">
-      <div className="thrisus-account-header">
+    <div className="thrisus-checkout-page thrisus-checkout-wizard">
+      <div className="thrisus-checkout-wizard__header">
         <div>
-          <h1>Express Checkout</h1>
+          <h1>{t.checkout.title}</h1>
           <p className="auth-lead">
             {isAuthenticated
-              ? "Select a saved address or enter delivery details for a server-verified quote."
-              : "Checking out as guest — totals, promos, shipping, and COD rules are verified server-side."}
+              ? t.checkout.subtitleAuth
+              : t.checkout.subtitleGuest}
           </p>
         </div>
+        {cart.isPreviewMode ? (
+          <span className="smoke-badge">Preview Mode</span>
+        ) : null}
       </div>
 
-      <ol className="thrisus-checkout-progress" aria-label="Checkout progress" data-testid="checkout-progress">
-        <li className="thrisus-checkout-progress__step thrisus-checkout-progress__step--done">
-          <Link href="/cart">1. Bag ({cart.totalQuantity})</Link>
+      <ol
+        className="thrisus-checkout-wizard-progress"
+        aria-label="Checkout progress"
+        data-testid="checkout-progress"
+      >
+        <li
+          className={`thrisus-checkout-wizard-progress__step ${
+            activeStep === 1
+              ? "thrisus-checkout-wizard-progress__step--active"
+              : "thrisus-checkout-wizard-progress__step--done"
+          }`}
+        >
+          <button
+            type="button"
+            className="thrisus-checkout-wizard-progress__btn"
+            aria-current={activeStep === 1 ? "step" : undefined}
+            onClick={() => setActiveStep(1)}
+            data-testid="checkout-step-tab-1"
+          >
+            <span className="thrisus-checkout-wizard-progress__num">
+              {activeStep > 1 ? "✓" : "1"}
+            </span>
+            <span>{t.checkout.stepBag} ({cart.totalQuantity})</span>
+          </button>
         </li>
         <li
-          className={`thrisus-checkout-progress__step ${
-            quote ? "thrisus-checkout-progress__step--done" : "thrisus-checkout-progress__step--active"
+          className={`thrisus-checkout-wizard-progress__step ${
+            activeStep === 2
+              ? "thrisus-checkout-wizard-progress__step--active"
+              : activeStep === 3
+              ? "thrisus-checkout-wizard-progress__step--done"
+              : ""
           }`}
-          aria-current={quote ? undefined : "step"}
         >
-          2. Delivery &amp; Quote
+          <button
+            type="button"
+            className="thrisus-checkout-wizard-progress__btn"
+            aria-current={activeStep === 2 ? "step" : undefined}
+            onClick={() => setActiveStep(2)}
+            data-testid="checkout-step-tab-2"
+          >
+            <span className="thrisus-checkout-wizard-progress__num">
+              {activeStep > 2 ? "✓" : "2"}
+            </span>
+            <span>{t.checkout.stepDelivery}</span>
+          </button>
         </li>
         <li
-          className={`thrisus-checkout-progress__step ${
-            quote ? "thrisus-checkout-progress__step--active" : ""
+          className={`thrisus-checkout-wizard-progress__step ${
+            activeStep === 3 ? "thrisus-checkout-wizard-progress__step--active" : ""
           }`}
-          aria-current={quote ? "step" : undefined}
         >
-          3. Payment &amp; Order
+          <button
+            type="button"
+            className="thrisus-checkout-wizard-progress__btn"
+            aria-current={activeStep === 3 ? "step" : undefined}
+            disabled={!quote}
+            onClick={() => {
+              if (quote) setActiveStep(3);
+            }}
+            data-testid="checkout-step-tab-3"
+          >
+            <span className="thrisus-checkout-wizard-progress__num">3</span>
+            <span>{t.checkout.stepPayment}</span>
+          </button>
         </li>
       </ol>
-
-      {cart.isPreviewMode ? (
-        <p className="thrisus-catalog-notice" style={{ margin: 0 }}>
-          Preview Checkout Mode: seed catalog pricing &amp; promo (`FESTIVE10`) are verified on
-          the server without calling live payment gateways.
-        </p>
-      ) : null}
-
-      {/* Editable Summary Accordion */}
-      <details className="auth-card" open data-testid="checkout-bag-summary">
-        <summary style={{ cursor: "pointer", fontWeight: 700, color: "var(--thrisus-brand-plum)" }}>
-          Editable Bag Summary — {cart.totalQuantity} item(s) •{" "}
-          {formatInrFromPaise(cart.subtotalPaise)}
-        </summary>
-        <ul className="thrisus-cart-list" style={{ marginTop: "0.75rem" }}>
-          {cart.items.map((item) => (
-            <li key={item.variantId} className="thrisus-cart-item" style={{ padding: "0.75rem" }}>
-              <div className="thrisus-cart-item__head">
-                <div style={{ minWidth: 0 }}>
-                  <strong>{item.title}</strong>
-                  <p className="thrisus-address-card__lines">
-                    <code>{item.sku}</code> • {formatInrFromPaise(item.unitPricePaise)} each
-                  </p>
-                </div>
-                <strong className="thrisus-tabular">
-                  {formatInrFromPaise(item.lineTotalPaise)}
-                </strong>
-              </div>
-              <div className="thrisus-qty-stepper">
-                <button
-                  type="button"
-                  className="thrisus-qty-stepper__btn"
-                  aria-label={`Decrease ${item.title} quantity`}
-                  disabled={busy}
-                  onClick={() => handleBagItemQty(item.variantId, item.quantity - 1)}
-                  data-testid={`checkout-dec-${item.sku}`}
-                >
-                  −
-                </button>
-                <span className="thrisus-qty-stepper__val">{item.quantity}</span>
-                <button
-                  type="button"
-                  className="thrisus-qty-stepper__btn"
-                  aria-label={`Increase ${item.title} quantity`}
-                  disabled={busy || item.quantity >= item.availableQuantity}
-                  onClick={() => handleBagItemQty(item.variantId, item.quantity + 1)}
-                  data-testid={`checkout-inc-${item.sku}`}
-                >
-                  +
-                </button>
-              </div>
-            </li>
-          ))}
-        </ul>
-      </details>
 
       {generalError ? (
         <div className="auth-alert auth-alert-error" data-testid="checkout-general-error">
@@ -681,21 +701,194 @@ export function CheckoutView({
         </div>
       ) : null}
 
-      {/* Delivery Address, Promo, Payment Preference Form */}
-      <form
-        onSubmit={handleCalculateQuote}
-        className="auth-card auth-form"
-        noValidate
-        data-testid="checkout-address-form"
-      >
-        <div className="thrisus-account-card__head">
-          <h2 style={{ margin: 0 }}>Delivery &amp; Payment</h2>
-          {!isAuthenticated ? (
-            <Link href="/auth/sign-in?next=%2Fcheckout" style={{ fontSize: "0.875rem" }}>
-              Sign in for saved addresses
-            </Link>
-          ) : null}
-        </div>
+      {/* STEP 1: Bag & Royal Offers */}
+      {activeStep === 1 ? (
+        <section className="thrisus-checkout-step-stack" aria-label="Bag and Royal Offers">
+          <div
+            className="thrisus-checkout-velvet-card"
+            data-testid="checkout-velvet-progress"
+          >
+            <div className="thrisus-checkout-velvet-card__head">
+              <strong>
+                {velvetProgress.unlocked
+                  ? "Complimentary Royal Velvet Jewellery Box unlocked!"
+                  : `Add ${formatInrFromPaise(velvetProgress.remainingPaise)} more for a Complimentary Royal Velvet Jewellery Box`}
+              </strong>
+              <span className="thrisus-tabular">{velvetProgress.percent}%</span>
+            </div>
+            <div
+              className="thrisus-velvet-progress__track"
+              role="progressbar"
+              aria-valuenow={velvetProgress.percent}
+              aria-valuemin={0}
+              aria-valuemax={100}
+            >
+              <div
+                className="thrisus-velvet-progress__fill"
+                style={{ width: `${velvetProgress.percent}%` }}
+              />
+            </div>
+          </div>
+
+          <section className="auth-card" data-testid="checkout-bag-summary">
+            <div className="thrisus-account-card__head" style={{ marginBottom: "0.75rem" }}>
+              <h2 style={{ margin: 0 }}>Your Royal Bag ({cart.totalQuantity})</h2>
+              <Link href="/cart" className="thrisus-checkout-inline-link">
+                Open full bag
+              </Link>
+            </div>
+            <ul className="thrisus-cart-list">
+              {cart.items.map((item) => {
+                const imgUrl = resolveProductFallbackImage({
+                  slug: item.productSlug,
+                  categorySlug: "",
+                  title: item.title,
+                }).url;
+                return (
+                <li key={item.variantId} className="thrisus-cart-item thrisus-checkout-bag-row">
+                  <div className="thrisus-checkout-bag-row__media">
+                    <Image
+                      src={imgUrl}
+                      alt={item.title}
+                      width={60}
+                      height={75}
+                      unoptimized={imgUrl.startsWith("/images/thrisus/")}
+                      className="thrisus-checkout-bag-row__img"
+                    />
+                  </div>
+                  <div className="thrisus-checkout-bag-row__body">
+                    <div className="thrisus-cart-item__head">
+                      <div style={{ minWidth: 0 }}>
+                        <strong className="thrisus-checkout-bag-row__title">{item.title}</strong>
+                        <p className="thrisus-address-card__lines">
+                          <code>{item.sku}</code> • {formatInrFromPaise(item.unitPricePaise)} each
+                        </p>
+                      </div>
+                      <strong className="thrisus-tabular">
+                        {formatInrFromPaise(item.lineTotalPaise)}
+                      </strong>
+                    </div>
+                    <div className="thrisus-qty-stepper">
+                      <button
+                        type="button"
+                        className="thrisus-qty-stepper__btn"
+                        aria-label={`Decrease ${item.title} quantity`}
+                        disabled={busy}
+                        onClick={() => handleBagItemQty(item.variantId, item.quantity - 1)}
+                        data-testid={`checkout-dec-${item.sku}`}
+                      >
+                        −
+                      </button>
+                      <span className="thrisus-qty-stepper__val">{item.quantity}</span>
+                      <button
+                        type="button"
+                        className="thrisus-qty-stepper__btn"
+                        aria-label={`Increase ${item.title} quantity`}
+                        disabled={busy || item.quantity >= item.availableQuantity}
+                        onClick={() => handleBagItemQty(item.variantId, item.quantity + 1)}
+                        data-testid={`checkout-inc-${item.sku}`}
+                      >
+                        +
+                      </button>
+                    </div>
+                  </div>
+                </li>
+                );
+              })}
+            </ul>
+          </section>
+
+          <section className="auth-card" aria-label="Apply Coupon or Privilege">
+            <h2 style={{ margin: "0 0 0.65rem" }}>{t.checkout.applyCoupon}</h2>
+            <div className="auth-field" style={{ marginBottom: 0 }}>
+              <label htmlFor="chk-promo">{t.checkout.promoCodeOptional}</label>
+              <input
+                id="chk-promo"
+                name="promoCode"
+                type="text"
+                value={promoCode}
+                onChange={(e) => {
+                  setPromoCode(e.target.value.toUpperCase());
+                  resetQuoteAndOrderState();
+                }}
+                aria-invalid={Boolean(fieldErrors.promoCode)}
+                aria-describedby={fieldErrors.promoCode ? "checkout-error-promoCode" : undefined}
+                placeholder="e.g. UPI5 or ROYAL500"
+                data-testid="checkout-promo-input"
+              />
+              <div className="thrisus-cart-promo__pills" style={{ marginTop: "0.5rem" }}>
+                {(["UPI5", "ROYAL500", "FIRST10"] as const).map((code) => {
+                  const isApplied = promoCode.trim().toUpperCase() === code;
+                  return (
+                    <button
+                      key={code}
+                      type="button"
+                      className={`thrisus-cart-promo__pill${
+                        isApplied ? " thrisus-cart-promo__pill--active" : ""
+                      }`}
+                      onClick={() => {
+                        setPromoCode(code);
+                        if (code === "UPI5") {
+                          setPaymentMethod("prepaid");
+                        }
+                        resetQuoteAndOrderState();
+                      }}
+                    >
+                      {isApplied ? `✓ ${code}` : code}
+                    </button>
+                  );
+                })}
+              </div>
+              {fieldErrors.promoCode ? (
+                <p
+                  id="checkout-error-promoCode"
+                  className="thrisus-field-error"
+                  data-testid="checkout-error-promoCode"
+                >
+                  {fieldErrors.promoCode}
+                </p>
+              ) : null}
+            </div>
+          </section>
+
+          <div className="thrisus-checkout-sticky-bar">
+            <div className="thrisus-checkout-sticky-bar__meta">
+              <span>{t.checkout.estimatedSubtotal}</span>
+              <strong className="thrisus-tabular">
+                {formatInrFromPaise(cart.subtotalPaise)}
+              </strong>
+            </div>
+            <Button
+              type="button"
+              variant="primary"
+              onClick={() => {
+                setGeneralError(null);
+                setActiveStep(2);
+              }}
+              data-testid="checkout-step1-next"
+            >
+              {t.checkout.continueToDelivery}
+            </Button>
+          </div>
+        </section>
+      ) : null}
+
+      {/* STEP 2: Delivery Address */}
+      {activeStep === 2 ? (
+        <form
+          onSubmit={handleCalculateQuote}
+          className="auth-card auth-form thrisus-checkout-step-stack"
+          noValidate
+          data-testid="checkout-address-form"
+        >
+          <div className="thrisus-account-card__head">
+            <h2 style={{ margin: 0 }}>{t.checkout.deliveryAddress}</h2>
+            {!isAuthenticated ? (
+              <Link href="/auth/sign-in?next=%2Fcheckout" className="thrisus-checkout-inline-link">
+                {t.checkout.signInSaved}
+              </Link>
+            ) : null}
+          </div>
 
         {isAuthenticated && savedAddresses.length > 0 ? (
           <div className="thrisus-radio-group" role="radiogroup" aria-label="Choose delivery address">
@@ -730,7 +923,7 @@ export function CheckoutView({
                 }}
               />
               <span>
-                <strong>Enter a new delivery address</strong>
+                <strong>{t.checkout.newDeliveryAddress}</strong>
               </span>
             </label>
           </div>
@@ -739,7 +932,7 @@ export function CheckoutView({
         {!isAuthenticated || selectedAddressId === "new" ? (
           <>
             <div className="auth-field">
-              <label htmlFor="chk-recipient">Recipient full name</label>
+              <label htmlFor="chk-recipient">{t.checkout.recipientName}</label>
               <input
                 id="chk-recipient"
                 name="recipientName"
@@ -764,7 +957,7 @@ export function CheckoutView({
             </div>
 
             <div className="auth-field">
-              <label htmlFor="chk-phone">Mobile number</label>
+              <label htmlFor="chk-phone">{t.checkout.mobileNumber}</label>
               <input
                 id="chk-phone"
                 name="phone"
@@ -790,7 +983,7 @@ export function CheckoutView({
             </div>
 
             <div className="auth-field">
-              <label htmlFor="chk-line1">House / Flat / Street address</label>
+              <label htmlFor="chk-line1">{t.checkout.addressLine1}</label>
               <input
                 id="chk-line1"
                 name="line1"
@@ -815,7 +1008,7 @@ export function CheckoutView({
             </div>
 
             <div className="auth-field">
-              <label htmlFor="chk-line2">Apartment / Landmark (optional)</label>
+              <label htmlFor="chk-line2">{t.checkout.addressLine2}</label>
               <input
                 id="chk-line2"
                 name="line2"
@@ -827,33 +1020,63 @@ export function CheckoutView({
               />
             </div>
 
-            <div className="auth-field">
-              <label htmlFor="chk-city">City / Town</label>
-              <input
-                id="chk-city"
-                name="city"
-                type="text"
-                autoComplete="address-level2"
-                value={city}
-                onChange={(e) => setCity(e.target.value)}
-                aria-invalid={Boolean(fieldErrors.city)}
-                aria-describedby={fieldErrors.city ? "checkout-error-city" : undefined}
-                placeholder="Chennai"
-                required
-              />
-              {fieldErrors.city ? (
-                <p
-                  id="checkout-error-city"
-                  className="thrisus-field-error"
-                  data-testid="checkout-error-city"
-                >
-                  {fieldErrors.city}
-                </p>
-              ) : null}
+            <div className="thrisus-checkout-field-row">
+              <div className="auth-field">
+                <label htmlFor="chk-pin">{t.checkout.pinCode}</label>
+                <input
+                  id="chk-pin"
+                  name="postalCode"
+                  type="text"
+                  autoComplete="postal-code"
+                  inputMode="numeric"
+                  maxLength={6}
+                  value={postalCode}
+                  onChange={(e) => setPostalCode(e.target.value)}
+                  aria-invalid={Boolean(fieldErrors.postalCode)}
+                  aria-describedby={fieldErrors.postalCode ? "checkout-error-postalCode" : undefined}
+                  placeholder="600001"
+                  required
+                  data-testid="checkout-pin-input"
+                />
+                {fieldErrors.postalCode ? (
+                  <p
+                    id="checkout-error-postalCode"
+                    className="thrisus-field-error"
+                    data-testid="checkout-error-postalCode"
+                  >
+                    {fieldErrors.postalCode}
+                  </p>
+                ) : null}
+              </div>
+
+              <div className="auth-field">
+                <label htmlFor="chk-city">{t.checkout.city}</label>
+                <input
+                  id="chk-city"
+                  name="city"
+                  type="text"
+                  autoComplete="address-level2"
+                  value={city}
+                  onChange={(e) => setCity(e.target.value)}
+                  aria-invalid={Boolean(fieldErrors.city)}
+                  aria-describedby={fieldErrors.city ? "checkout-error-city" : undefined}
+                  placeholder="Chennai"
+                  required
+                />
+                {fieldErrors.city ? (
+                  <p
+                    id="checkout-error-city"
+                    className="thrisus-field-error"
+                    data-testid="checkout-error-city"
+                  >
+                    {fieldErrors.city}
+                  </p>
+                ) : null}
+              </div>
             </div>
 
             <div className="auth-field">
-              <label htmlFor="chk-state">State / Union Territory</label>
+              <label htmlFor="chk-state">{t.checkout.state}</label>
               <input
                 id="chk-state"
                 name="state"
@@ -876,230 +1099,216 @@ export function CheckoutView({
                 </p>
               ) : null}
             </div>
-
-            <div className="auth-field">
-              <label htmlFor="chk-pin">6-digit Indian PIN code</label>
-              <input
-                id="chk-pin"
-                name="postalCode"
-                type="text"
-                autoComplete="postal-code"
-                inputMode="numeric"
-                maxLength={6}
-                value={postalCode}
-                onChange={(e) => setPostalCode(e.target.value)}
-                aria-invalid={Boolean(fieldErrors.postalCode)}
-                aria-describedby={fieldErrors.postalCode ? "checkout-error-postalCode" : undefined}
-                placeholder="600001"
-                required
-                data-testid="checkout-pin-input"
-              />
-              {fieldErrors.postalCode ? (
-                <p
-                  id="checkout-error-postalCode"
-                  className="thrisus-field-error"
-                  data-testid="checkout-error-postalCode"
-                >
-                  {fieldErrors.postalCode}
-                </p>
-              ) : null}
-            </div>
           </>
         ) : null}
 
-        <div className="auth-field">
-          <label htmlFor="chk-promo">Promo code (optional)</label>
-          <input
-            id="chk-promo"
-            name="promoCode"
-            type="text"
-            value={promoCode}
-            onChange={(e) => setPromoCode(e.target.value.toUpperCase())}
-            aria-invalid={Boolean(fieldErrors.promoCode)}
-            aria-describedby={fieldErrors.promoCode ? "checkout-error-promoCode" : undefined}
-            placeholder="e.g. FESTIVE10"
-            data-testid="checkout-promo-input"
-          />
-          <div className="thrisus-cart-promo__pills" style={{ marginTop: "0.4rem" }}>
-            {(["FESTIVE10", "PREPAID5"] as const).map((code) => (
-              <button
-                key={code}
-                type="button"
-                className="thrisus-cart-promo__pill"
-                onClick={() => setPromoCode(code)}
-              >
-                {code}
-              </button>
-            ))}
-          </div>
-          {fieldErrors.promoCode ? (
-            <p
-              id="checkout-error-promoCode"
-              className="thrisus-field-error"
-              data-testid="checkout-error-promoCode"
-            >
-              {fieldErrors.promoCode}
-            </p>
-          ) : null}
-        </div>
-
-        <fieldset style={{ border: 0, margin: 0, padding: 0 }}>
-          <legend style={{ fontWeight: 700, marginBottom: "0.5rem" }}>Payment Method</legend>
-          <div
-            className="thrisus-radio-group"
-            role="radiogroup"
-            aria-label="Choose payment method"
+        <div className="thrisus-checkout-sticky-bar">
+          <button
+            type="button"
+            className="thrisus-checkout-back-btn"
+            onClick={() => setActiveStep(1)}
+            data-testid="checkout-back-to-bag"
           >
-            <label className="thrisus-radio-option">
-              <input
-                type="radio"
-                name="paymentMethod"
-                value="prepaid"
-                checked={paymentMethod === "prepaid"}
-                onChange={() => {
-                  setPaymentMethod("prepaid");
-                  resetQuoteAndOrderState();
-                }}
-                data-testid="checkout-method-prepaid"
-              />
-              <span>
-                <strong>Prepaid Online (UPI / Card / NetBanking)</strong>
-                <br />
-                <span className="thrisus-address-card__lines">
-                  Eligible across all serviceable PIN codes • ₹0 COD handling fee
-                </span>
-              </span>
-            </label>
-
-            <label className="thrisus-radio-option">
-              <input
-                type="radio"
-                name="paymentMethod"
-                value="cod"
-                checked={paymentMethod === "cod"}
-                onChange={() => {
-                  setPaymentMethod("cod");
-                  resetQuoteAndOrderState();
-                }}
-                data-testid="checkout-method-cod"
-              />
-              <span>
-                <strong>
-                  Cash on Delivery (+{formatInrFromPaise(COD_HANDLING_FEE_PAISE)} COD handling fee)
-                </strong>
-                <br />
-                <span className="thrisus-address-card__lines">
-                  Available on ₹499–₹10,000 orders excluding remote/island &amp; restricted PINs
-                </span>
-              </span>
-            </label>
-          </div>
-          {fieldErrors.paymentMethod ? (
-            <p className="thrisus-field-error" data-testid="checkout-error-paymentMethod">
-              {fieldErrors.paymentMethod}
-            </p>
-          ) : null}
-        </fieldset>
-
-        <Button
-          type="submit"
-          variant="primary"
-          fullWidth
-          disabled={busy}
-          data-testid="checkout-calculate-quote"
-        >
-          {busy ? "Verifying Quote..." : "Verify Delivery & Calculate Quote"}
-        </Button>
+            {t.checkout.editBag}
+          </button>
+          <Button
+            type="submit"
+            variant="primary"
+            disabled={busy}
+            data-testid="checkout-calculate-quote"
+          >
+            {busy ? t.checkout.verifyingAddress : t.checkout.continueToPayment}
+          </Button>
+        </div>
       </form>
+      ) : null}
 
-      {/* Server-Computed Quote Breakdown & Atomic Hold */}
-      {quote ? (
-        <section
-          className="auth-card"
-          aria-labelledby="checkout-quote-heading"
-          data-testid="checkout-quote-summary"
-        >
-          <div className="thrisus-account-card__head">
-            <h2 id="checkout-quote-heading">Verified Checkout Quote</h2>
-            <span className="smoke-badge">
-              Valid until {new Date(quote.expiresAt).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })}
-            </span>
-          </div>
+      {/* STEP 3: Order Summary, Payment Method & Confirm */}
+      {activeStep === 3 && quote ? (
+        <section className="thrisus-checkout-step-stack" aria-label="Payment and Confirmation">
+          <section
+            className="auth-card"
+            aria-labelledby="checkout-quote-heading"
+            data-testid="checkout-quote-summary"
+          >
+            <div className="thrisus-account-card__head">
+              <h2 id="checkout-quote-heading" style={{ margin: 0 }}>
+                {t.checkout.orderSavingsSummary}
+              </h2>
+              <button
+                type="button"
+                className="thrisus-checkout-inline-link thrisus-checkout-inline-link--btn"
+                onClick={() => setActiveStep(2)}
+                data-testid="checkout-edit-address"
+              >
+                {t.checkout.editAddress}
+              </button>
+            </div>
 
-          <p className="thrisus-address-card__lines" style={{ marginBottom: "0.75rem" }}>
-            Delivering to <strong>{quote.address.postalCode}</strong> (
-            {quote.pinPolicy.estimatedDaysLabel ?? "Serviceable"}) •{" "}
-            <span data-testid="checkout-cod-status">
-              {quote.codEligible
-                ? `COD eligible (+${formatInrFromPaise(quote.codFeePreviewPaise)} if COD chosen)`
-                : quote.codIneligibleReason ?? "Prepaid only for this PIN/order"}
-            </span>
-          </p>
+            <p className="thrisus-address-card__lines" style={{ margin: "0.4rem 0 0.85rem" }}>
+              Delivering to <strong>{quote.address.postalCode}</strong> (
+              {quote.pinPolicy.estimatedDaysLabel ?? "Serviceable"}) •{" "}
+              <span data-testid="checkout-cod-status">
+                {quote.codEligible
+                  ? `COD eligible (+${formatInrFromPaise(quote.codFeePreviewPaise)} if COD chosen)`
+                  : quote.codIneligibleReason ?? "Prepaid only for this PIN/order"}
+              </span>
+            </p>
 
-          <dl className="thrisus-checkout-lines" style={{ marginBottom: "1rem" }}>
-            <div className="thrisus-checkout-line">
-              <dt>Item Subtotal</dt>
-              <dd data-testid="quote-subtotal">{formatInrFromPaise(quote.subtotalPaise)}</dd>
-            </div>
-            <div className="thrisus-checkout-line">
-              <dt>Discount {quote.promoCode ? `(${quote.promoCode})` : ""}</dt>
-              <dd data-testid="quote-discount">
-                {quote.discountPaise > 0 ? `-${formatInrFromPaise(quote.discountPaise)}` : "₹0"}
-              </dd>
-            </div>
-            <div className="thrisus-checkout-line">
-              <dt>Shipping</dt>
-              <dd data-testid="quote-shipping">
-                {quote.shippingPaise === 0 ? "Free" : formatInrFromPaise(quote.shippingPaise)}
-              </dd>
-            </div>
-            <div className="thrisus-checkout-line">
-              <dt>COD Handling Fee</dt>
-              <dd data-testid="quote-cod-fee">{formatInrFromPaise(quote.codFeePaise)}</dd>
-            </div>
-            <div className="thrisus-checkout-line">
-              <dt>Taxes</dt>
-              <dd>Inclusive of all taxes</dd>
-            </div>
-            <div className="thrisus-checkout-line thrisus-checkout-line--total">
-              <dt>Server-Verified Total</dt>
-              <dd data-testid="quote-total">{formatInrFromPaise(quote.totalPaise)}</dd>
-            </div>
-          </dl>
+            <dl className="thrisus-checkout-lines" style={{ marginBottom: "1rem" }}>
+              <div className="thrisus-checkout-line">
+                <dt>{t.checkout.itemSubtotal}</dt>
+                <dd data-testid="quote-subtotal">{formatInrFromPaise(quote.subtotalPaise)}</dd>
+              </div>
+              <div className="thrisus-checkout-line">
+                <dt>
+                  {t.checkout.discount} {quote.promoCode ? `(${quote.promoCode})` : ""}
+                </dt>
+                <dd
+                  data-testid="quote-discount"
+                  className={quote.discountPaise > 0 ? "thrisus-checkout-discount-val" : undefined}
+                >
+                  {quote.discountPaise > 0 ? `-${formatInrFromPaise(quote.discountPaise)}` : "₹0"}
+                </dd>
+              </div>
+              <div className="thrisus-checkout-line">
+                <dt>{t.checkout.shipping}</dt>
+                <dd data-testid="quote-shipping">
+                  {quote.shippingPaise === 0 ? t.checkout.free : formatInrFromPaise(quote.shippingPaise)}
+                </dd>
+              </div>
+              <div className="thrisus-checkout-line">
+                <dt>{t.checkout.codHandlingFee}</dt>
+                <dd data-testid="quote-cod-fee">{formatInrFromPaise(quote.codFeePaise)}</dd>
+              </div>
+              <div className="thrisus-checkout-line">
+                <dt>{t.checkout.taxes}</dt>
+                <dd>{t.checkout.taxesInclusive}</dd>
+              </div>
+              <div className="thrisus-checkout-line thrisus-checkout-line--total">
+                <dt>{t.checkout.totalPayable}</dt>
+                <dd data-testid="quote-total">{formatInrFromPaise(quote.totalPaise)}</dd>
+              </div>
+            </dl>
 
-          {!reservation ? (
-            <Button
-              type="button"
-              variant="gold"
-              fullWidth
-              disabled={busy}
-              onClick={handleReserveStock}
-              data-testid="checkout-reserve-btn"
-            >
-              {busy ? "Locking Stock..." : "Reserve Stock for 15 Minutes"}
-            </Button>
-          ) : (
-            <div className="auth-alert auth-alert-success" data-testid="checkout-reservation-confirmed">
-              <strong>
-                Inventory reserved atomically until{" "}
-                {new Date(reservation.reservedExpiresAt).toLocaleTimeString("en-IN", {
-                  hour: "2-digit",
-                  minute: "2-digit",
-                })}
-              </strong>
-              <p style={{ margin: "0.375rem 0 0" }}>
-                Quote <code>{reservation.quoteId}</code> is locked cleanly with idempotency protection.
-              </p>
-            </div>
-          )}
+            {!reservation ? (
+              <Button
+                type="button"
+                variant="gold"
+                fullWidth
+                disabled={busy}
+                onClick={handleReserveStock}
+                data-testid="checkout-reserve-btn"
+              >
+                {busy ? t.checkout.lockingStock : t.checkout.reserveStock}
+              </Button>
+            ) : (
+              <div className="auth-alert auth-alert-success" data-testid="checkout-reservation-confirmed">
+                <strong>
+                  Inventory reserved atomically until{" "}
+                  {new Date(reservation.reservedExpiresAt).toLocaleTimeString("en-IN", {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  })}
+                </strong>
+                <p style={{ margin: "0.375rem 0 0" }}>
+                  Quote <code>{reservation.quoteId}</code> is locked cleanly with idempotency protection.
+                </p>
+              </div>
+            )}
+          </section>
 
-          {/* Step 3: Order Creation & Payment Execution */}
-          <div className="thrisus-checkout-payment-panel" data-testid="checkout-payment-panel">
-            <h3 style={{ margin: "1rem 0 0.375rem" }}>
-              {quote.paymentMethod === "cod"
-                ? "Confirm Cash on Delivery Order"
-                : "Complete Prepaid Payment (Razorpay Test Mode)"}
-            </h3>
+          <section
+            className="auth-card thrisus-checkout-payment-panel"
+            data-testid="checkout-payment-panel"
+          >
+            <fieldset style={{ border: 0, margin: 0, padding: 0 }}>
+              <legend style={{ fontWeight: 700, marginBottom: "0.65rem", color: "#2D0E45" }}>
+                {t.checkout.choosePaymentMethod}
+              </legend>
+              <div
+                className="thrisus-radio-group"
+                role="radiogroup"
+                aria-label="Choose payment method"
+              >
+                <label
+                  className={`thrisus-radio-option thrisus-checkout-pay-card${
+                    paymentMethod === "prepaid" ? " thrisus-checkout-pay-card--selected" : ""
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    name="paymentMethod"
+                    value="prepaid"
+                    checked={paymentMethod === "prepaid"}
+                    disabled={busy}
+                    onChange={() => {
+                      setPaymentMethod("prepaid");
+                      void requestQuote({ method: "prepaid", advanceToStep3: false });
+                    }}
+                    data-testid="checkout-method-prepaid"
+                  />
+                  <span>
+                    <strong>{t.checkout.prepaidOnline}</strong>
+                    <br />
+                    <span className="thrisus-address-card__lines">
+                      Eligible across all serviceable PINs • ₹0 COD handling fee
+                    </span>
+                    <button
+                      type="button"
+                      className="thrisus-checkout-upi-nudge"
+                      disabled={busy}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        setPaymentMethod("prepaid");
+                        setPromoCode("UPI5");
+                        void requestQuote({
+                          method: "prepaid",
+                          promo: "UPI5",
+                          advanceToStep3: false,
+                        });
+                      }}
+                      data-testid="checkout-upi-nudge"
+                    >
+                      Save extra 5% on Prepaid UPI with code UPI5 — instant confirmation
+                    </button>
+                  </span>
+                </label>
+
+                <label
+                  className={`thrisus-radio-option thrisus-checkout-pay-card${
+                    paymentMethod === "cod" ? " thrisus-checkout-pay-card--selected" : ""
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    name="paymentMethod"
+                    value="cod"
+                    checked={paymentMethod === "cod"}
+                    disabled={busy}
+                    onChange={() => {
+                      setPaymentMethod("cod");
+                      void requestQuote({ method: "cod", advanceToStep3: false });
+                    }}
+                    data-testid="checkout-method-cod"
+                  />
+                  <span>
+                    <strong>
+                      {t.checkout.cashOnDelivery} (+{formatInrFromPaise(COD_HANDLING_FEE_PAISE)})
+                    </strong>
+                    <br />
+                    <span className="thrisus-address-card__lines">
+                      Available on ₹499–₹10,000 orders excluding remote/island &amp; restricted PINs
+                    </span>
+                  </span>
+                </label>
+              </div>
+              {fieldErrors.paymentMethod ? (
+                <p className="thrisus-field-error" data-testid="checkout-error-paymentMethod">
+                  {fieldErrors.paymentMethod}
+                </p>
+              ) : null}
+            </fieldset>
 
             {paymentPhase === "pending_verification" ? (
               <div
@@ -1186,33 +1395,32 @@ export function CheckoutView({
                 </div>
               </div>
             ) : null}
+          </section>
 
-            {quote.paymentMethod === "cod" ? (
-              <>
-                <p className="thrisus-address-card__lines" style={{ marginBottom: "0.75rem" }}>
-                  Server-verified COD total: <strong>{formatInrFromPaise(quote.totalPaise)}</strong>{" "}
-                  (includes {formatInrFromPaise(quote.codFeePaise)} COD handling fee). Pay by cash or UPI upon delivery.
-                </p>
+          {!previewRzpOrder ? (
+            <div className="thrisus-checkout-sticky-bar">
+              <div className="thrisus-checkout-sticky-bar__meta">
+                <span>{t.checkout.totalPayable}</span>
+                <strong className="thrisus-tabular">
+                  {formatInrFromPaise(quote.totalPaise)}
+                </strong>
+              </div>
+              {quote.paymentMethod === "cod" ? (
                 <Button
                   type="button"
                   variant="primary"
-                  fullWidth
-                  disabled={busy || paymentPhase === "creating"}
+                  disabled={busy || paymentPhase === "creating" || Boolean(fieldErrors.paymentMethod)}
                   onClick={handleConfirmCodOrder}
                   data-testid="checkout-confirm-cod-btn"
                 >
-                  {busy ? "Confirming COD Order..." : `Confirm COD Order (${formatInrFromPaise(quote.totalPaise)})`}
+                  {busy
+                    ? t.checkout.confirmingCod
+                    : `${t.checkout.placeCodOrder} • ${formatInrFromPaise(quote.totalPaise)} →`}
                 </Button>
-              </>
-            ) : !previewRzpOrder ? (
-              <>
-                <p className="thrisus-address-card__lines" style={{ marginBottom: "0.75rem" }}>
-                  Total payable via Razorpay: <strong>{formatInrFromPaise(quote.totalPaise)}</strong>. No card data is stored by THRISUS.
-                </p>
+              ) : (
                 <Button
                   type="button"
                   variant="primary"
-                  fullWidth
                   disabled={busy || paymentPhase === "pending_verification"}
                   onClick={handleLaunchRazorpay}
                   data-testid={
@@ -1222,29 +1430,26 @@ export function CheckoutView({
                   }
                 >
                   {busy
-                    ? "Preparing Payment..."
+                    ? t.checkout.preparingPayment
                     : paymentPhase === "failed"
-                    ? `Retry Razorpay Payment (${formatInrFromPaise(quote.totalPaise)})`
-                    : `Pay ${formatInrFromPaise(quote.totalPaise)} with Razorpay`}
+                    ? `${t.checkout.retryPayment} • ${formatInrFromPaise(quote.totalPaise)} →`
+                    : `${t.checkout.paySecurely} • ${formatInrFromPaise(quote.totalPaise)} →`}
                 </Button>
-              </>
-            ) : null}
-          </div>
+              )}
+            </div>
+          ) : null}
         </section>
       ) : null}
 
-      <details className="auth-card" data-testid="checkout-policy-blockers">
-        <summary style={{ cursor: "pointer", fontWeight: 600 }}>
-          Provisional Delivery, COD &amp; Reservation Rules (Pending Client Sign-Off)
-        </summary>
-        <ul className="thrisus-admin-audit-list" style={{ marginTop: "0.75rem" }}>
-          {UNRESOLVED_CHECKOUT_BLOCKERS.map((item) => (
-            <li key={item.id}>
-              <strong>{item.title}:</strong> {item.description}
-            </li>
-          ))}
-        </ul>
-      </details>
+      <ul
+        className="thrisus-checkout-trust-strip"
+        aria-label="Checkout security and guarantees"
+        data-testid="checkout-trust-strip"
+      >
+        <li>{t.checkout.trustSsl}</li>
+        <li>{t.checkout.trustPlating}</li>
+        <li>{t.checkout.trustExchange}</li>
+      </ul>
     </div>
   );
 }

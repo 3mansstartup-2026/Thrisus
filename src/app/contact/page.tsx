@@ -4,9 +4,9 @@ import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 
 export const metadata: Metadata = {
-  title: "Contact & Bridal Styling Support | THRISUS Royal Adornments",
+  title: "Contact & Bridal Styling Support | THRISHU’S ORNAMENTS",
   description:
-    "Pre-launch support and bridal styling inquiry guidance for THRISUS Royal Adornments.",
+    "Pre-launch support and bridal styling inquiry guidance for THRISHU’S ORNAMENTS.",
   robots: { index: false, follow: false },
 };
 
@@ -26,8 +26,8 @@ export default function ContactPage() {
             </Badge>
             <h1>Contact &amp; Bridal Styling Inquiry</h1>
             <p className="auth-lead">
-              Order tracking and pre-launch client support information for THRISUS
-              Royal Adornments.
+              Order tracking and pre-launch client support information for
+              THRISHU’S ORNAMENTS.
             </p>
           </div>
         </div>

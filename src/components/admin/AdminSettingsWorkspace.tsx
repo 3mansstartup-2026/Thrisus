@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import type { AuditEventDTO } from "@/lib/admin/audit";
+import { formatAuditEventSummary } from "@/lib/admin/event-summary";
+import type { AdminWebhookEventDTO } from "@/lib/admin/webhook-ops-service";
 import {
   getAllowedPermissions,
   ROLE_LABELS,
@@ -14,6 +16,7 @@ export interface AdminSettingsWorkspaceProps {
   staffRole: StaffRole;
   canManageStaff: boolean;
   initialEvents: AuditEventDTO[];
+  initialWebhookEvents?: AdminWebhookEventDTO[];
   readiness: {
     supabase: boolean;
     razorpay: boolean;
@@ -26,10 +29,52 @@ export function AdminSettingsWorkspace({
   staffRole,
   canManageStaff,
   initialEvents,
+  initialWebhookEvents = [],
   readiness,
 }: AdminSettingsWorkspaceProps) {
   const [actionFilter, setActionFilter] = useState("");
   const [targetFilter, setTargetFilter] = useState("all");
+  const [webhookEvents, setWebhookEvents] =
+    useState<AdminWebhookEventDTO[]>(initialWebhookEvents);
+  const [webhookStatusFilter, setWebhookStatusFilter] = useState<string>("all");
+  const [retryingWebhookId, setRetryingWebhookId] = useState<string | null>(null);
+  const [webhookFeedback, setWebhookFeedback] = useState<string | null>(null);
+
+  const filteredWebhooks = useMemo(() => {
+    if (webhookStatusFilter === "all") return webhookEvents;
+    return webhookEvents.filter((w) => w.processingStatus === webhookStatusFilter);
+  }, [webhookEvents, webhookStatusFilter]);
+
+  async function handleRetryWebhook(eventId: string) {
+    setRetryingWebhookId(eventId);
+    setWebhookFeedback(null);
+    try {
+      const res = await fetch(
+        `/api/admin/webhooks/${encodeURIComponent(eventId)}/retry`,
+        { method: "POST" }
+      );
+      const raw: unknown = await res.json();
+      const json = raw as {
+        ok?: boolean;
+        webhookEvent?: AdminWebhookEventDTO;
+        error?: { message?: string };
+      };
+      if (!res.ok || !json.ok || !json.webhookEvent) {
+        setWebhookFeedback(json.error?.message ?? "Webhook replay failed.");
+        return;
+      }
+      setWebhookEvents((prev) =>
+        prev.map((item) => (item.id === eventId ? json.webhookEvent! : item))
+      );
+      setWebhookFeedback(
+        `Replayed ${json.webhookEvent.provider} event (${json.webhookEvent.processingStatus}).`
+      );
+    } catch {
+      setWebhookFeedback("Network error while replaying webhook event.");
+    } finally {
+      setRetryingWebhookId(null);
+    }
+  }
 
   const filteredEvents = useMemo(() => {
     const q = actionFilter.trim().toLowerCase();
@@ -133,6 +178,99 @@ export function AdminSettingsWorkspace({
         </div>
       </section>
 
+      {/* Owner-Gated Webhook Events & Replay Monitor */}
+      {canManageStaff ? (
+        <section
+          className="thrisus-settings-panel"
+          aria-label="Webhook events and replay monitor"
+          data-testid="admin-webhook-replay-panel"
+        >
+          <div className="thrisus-settings-panel__head">
+            <h2>Webhook Events &amp; Replay Monitor</h2>
+            <select
+              value={webhookStatusFilter}
+              onChange={(e) => setWebhookStatusFilter(e.target.value)}
+              aria-label="Filter webhook events by status"
+            >
+              <option value="all">All ({webhookEvents.length})</option>
+              <option value="failed">Failed</option>
+              <option value="processed">Processed</option>
+              <option value="ignored_duplicate">Ignored</option>
+            </select>
+          </div>
+
+          {webhookFeedback ? (
+            <p className="auth-alert auth-alert-success" role="status">
+              {webhookFeedback}
+            </p>
+          ) : null}
+
+          {filteredWebhooks.length === 0 ? (
+            <p className="thrisus-settings-empty">
+              No Razorpay or Shiprocket webhook events recorded for this filter.
+            </p>
+          ) : (
+            <div className="thrisus-settings-table-wrap">
+              <table className="thrisus-settings-table">
+                <thead>
+                  <tr>
+                    <th>Provider &amp; Event</th>
+                    <th>Status</th>
+                    <th>Attempts</th>
+                    <th>Received</th>
+                    <th>Replay</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredWebhooks.map((ev) => (
+                    <tr key={ev.id}>
+                      <td>
+                        <strong>{ev.provider.toUpperCase()}</strong> · {ev.eventType}
+                        <div className="thrisus-cmd-cell-sub">
+                          <code>{ev.providerEventId}</code>
+                          {ev.safeErrorCode ? ` • ${ev.safeErrorCode}` : ""}
+                        </div>
+                      </td>
+                      <td>
+                        <span
+                          className={`thrisus-status-badge thrisus-status-badge--${
+                            ev.processingStatus === "processed"
+                              ? "success"
+                              : ev.processingStatus === "failed"
+                              ? "danger"
+                              : "neutral"
+                          }`}
+                        >
+                          {ev.processingStatus}
+                        </span>
+                      </td>
+                      <td className="thrisus-tabular">{ev.attemptCount}</td>
+                      <td>
+                        {new Date(ev.receivedAt).toLocaleString("en-IN", {
+                          dateStyle: "short",
+                          timeStyle: "short",
+                        })}
+                      </td>
+                      <td>
+                        <button
+                          type="button"
+                          disabled={retryingWebhookId === ev.id}
+                          className="thrisus-cmd-outline-btn"
+                          onClick={() => void handleRetryWebhook(ev.id)}
+                          data-testid={`admin-webhook-retry-${ev.id}`}
+                        >
+                          {retryingWebhookId === ev.id ? "Retrying..." : "Retry Event"}
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+      ) : null}
+
       {/* Filterable Immutable Audit Trail */}
       <section className="thrisus-settings-panel" aria-label="Immutable audit logs">
         <div className="thrisus-settings-panel__head">
@@ -182,9 +320,17 @@ export function AdminSettingsWorkspace({
                     })}
                   </span>
                 </div>
-                <pre className="thrisus-settings-json">
-                  {JSON.stringify(ev.summary, null, 2)}
-                </pre>
+                <p style={{ margin: "0.35rem 0 0", fontSize: "0.9rem" }}>
+                  {formatAuditEventSummary(ev.action, ev.summary)}
+                </p>
+                <details style={{ marginTop: "0.4rem" }}>
+                  <summary style={{ cursor: "pointer", fontSize: "0.8rem", opacity: 0.8 }}>
+                    View structured event JSON
+                  </summary>
+                  <pre className="thrisus-settings-json">
+                    {JSON.stringify(ev.summary, null, 2)}
+                  </pre>
+                </details>
               </li>
             ))}
           </ul>

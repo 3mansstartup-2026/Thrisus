@@ -1,4 +1,5 @@
 import "server-only";
+import { cookies } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { NextResponse } from "next/server";
 import { buildSignInRedirectPath } from "@/lib/auth/redirects";
@@ -72,14 +73,23 @@ export async function requireAdminApiAccess(
 ): Promise<AdminApiCheckResult> {
   const session = await getCurrentSessionContext();
   if (!session) {
+    let hasSessionCookie = false;
+    try {
+      const cookieStore = await cookies();
+      hasSessionCookie = cookieStore
+        .getAll()
+        .some((c) => c.name.startsWith("sb-") && c.name.includes("-auth-token"));
+    } catch {
+      // Ignore outside request cookie context (e.g. unit checks)
+    }
     logStructuredEvent({
       level: "warn",
       event: "admin.auth_denied",
       route: "/api/admin",
       provider: "internal",
       status: 401,
-      safeErrorCode: "SESSION_REQUIRED",
-      meta: { requiredPermission },
+      safeErrorCode: hasSessionCookie ? "SESSION_EXPIRED" : "SESSION_REQUIRED",
+      meta: { requiredPermission, hasSessionCookie },
     });
     return {
       ok: false,
@@ -87,8 +97,10 @@ export async function requireAdminApiAccess(
         {
           ok: false,
           error: {
-            code: "SESSION_REQUIRED",
-            message: "Authentication required.",
+            code: hasSessionCookie ? "SESSION_EXPIRED" : "SESSION_REQUIRED",
+            message: hasSessionCookie
+              ? "Your admin session has expired. Please sign in again."
+              : "Authentication required.",
           },
         },
         { status: 401, headers: ADMIN_RESPONSE_HEADERS }

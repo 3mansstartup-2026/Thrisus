@@ -6,9 +6,9 @@ import { StorefrontShell } from "@/components/layout/StorefrontShell";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Search Jewelry — THRISUS Royal Adornments",
+  title: "Search Jewelry — THRISHU’S ORNAMENTS",
   description:
-    "Search THRISUS Royal Adornments by silhouette, finish, occasion, or price range.",
+    "Search THRISHU’S ORNAMENTS by silhouette, finish, occasion, or price range.",
 };
 
 /**
@@ -29,7 +29,7 @@ export default async function SearchResultsPage({
         basePath="/search"
         eyebrow="Catalog Search"
         title={
-          queryLabel ? `Results for “${queryLabel}”` : "Search Royal Adornments"
+          queryLabel ? `Results for “${queryLabel}”` : "Search THRISHU’S Ornaments"
         }
         description={
           queryLabel

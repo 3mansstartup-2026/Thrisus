@@ -251,7 +251,7 @@ export function CatalogListingView({
             No matching adornments found
           </h2>
           <p className="thrisus-empty-state__copy">
-            Try clearing one or more filters or explore all curated THRISUS
+            Try clearing one or more filters or explore all curated THRISHU’S ORNAMENTS
             collections.
           </p>
           <div className="thrisus-plp__empty-actions">
@@ -287,7 +287,7 @@ export function CatalogListingView({
 
       <section
         className="thrisus-guarantee-card"
-        aria-label="Thrisus Guarantee"
+        aria-label="THRISHU’S Guarantee"
       >
         <span className="thrisus-guarantee-card__icon" aria-hidden="true">
           <svg
@@ -303,7 +303,7 @@ export function CatalogListingView({
           </svg>
         </span>
         <div>
-          <h2 className="thrisus-guarantee-card__title">Thrisus Guarantee</h2>
+          <h2 className="thrisus-guarantee-card__title">THRISHU’S Guarantee</h2>
           <p className="thrisus-guarantee-card__desc">
             22K micro gold plating with skin-safe hypoallergenic brass core.
           </p>

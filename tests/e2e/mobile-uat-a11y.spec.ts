@@ -88,20 +88,21 @@ for (const vp of [
     await assertMinTouchTarget(proceedBtn);
     await proceedBtn.click();
 
-    // 5. Express Checkout (/checkout)
+    // 5. Express Checkout (/checkout) — 3-Step Guided Wizard
     await expect(page).toHaveURL(/\/checkout/);
-    await expect(page.getByTestId("checkout-address-form")).toBeVisible();
-    await assertNoHorizontalOverflow(page, `Checkout (${vp.name})`);
+    await expect(page.getByTestId("checkout-bag-summary")).toBeVisible();
+    await assertNoHorizontalOverflow(page, `Checkout Step 1 (${vp.name})`);
     await assertStorefrontLandmarksAndNoAdmin(page);
 
-    const bagStepLink = page
-      .getByTestId("checkout-progress")
-      .getByRole("link", { name: /1\. Bag/ });
-    await assertMinTouchTarget(bagStepLink);
+    const bagStepBtn = page.getByTestId("checkout-step-tab-1");
+    await assertMinTouchTarget(bagStepBtn);
 
-    await expect(
-      page.getByRole("radiogroup", { name: "Choose payment method" })
-    ).toBeVisible();
+    const step1NextBtn = page.getByTestId("checkout-step1-next");
+    await assertMinTouchTarget(step1NextBtn);
+    await step1NextBtn.click();
+
+    await expect(page.getByTestId("checkout-address-form")).toBeVisible();
+    await assertNoHorizontalOverflow(page, `Checkout Step 2 (${vp.name})`);
 
     await page.locator("#chk-recipient").fill("Ananya Iyer");
     await page.locator("#chk-phone").fill("+919876543210");
@@ -109,10 +110,15 @@ for (const vp of [
     await page.locator("#chk-city").fill("Chennai");
     await page.locator("#chk-state").fill("Tamil Nadu");
     await page.getByTestId("checkout-pin-input").fill("600001");
-    await page.getByTestId("checkout-method-cod").check();
     await page.getByTestId("checkout-calculate-quote").click();
 
     await expect(page.getByTestId("checkout-quote-summary")).toBeVisible();
+    await expect(
+      page.getByRole("radiogroup", { name: "Choose payment method" })
+    ).toBeVisible();
+    await page.getByTestId("checkout-method-cod").check();
+    await expect(page.getByTestId("quote-cod-fee")).toContainText("₹49");
+    await assertNoHorizontalOverflow(page, `Checkout Step 3 (${vp.name})`);
     await page.screenshot({
       path: `test-results/screenshots/t42-uat-checkout-${vp.width}.png`,
       fullPage: true,

@@ -8,6 +8,7 @@ import { FeaturedProductsSection } from "@/components/home/FeaturedProductsSecti
 import { HomeCatalogSkeleton } from "@/components/home/HomeSkeletons";
 import { HeroBanner } from "@/components/home/HeroBanner";
 import { OccasionBentoGrid } from "@/components/home/OccasionBentoGrid";
+import { OffersShowcaseStrip } from "@/components/home/OffersShowcaseStrip";
 import { SparkleReelSection } from "@/components/home/SparkleReelSection";
 import { TestimonialsSection } from "@/components/home/TestimonialsSection";
 import { ThrisusPromiseSection } from "@/components/home/ThrisusPromiseSection";
@@ -19,6 +20,7 @@ import {
 import {
   CatalogUnavailableError,
   getHomeSparkleReelProducts,
+  listActiveStorefrontOffers,
   listPublishedCatalog,
 } from "@/lib/catalog/service";
 import type {
@@ -29,9 +31,9 @@ import type {
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "THRISUS Royal Adornments — Bridal & Festive Imitation Jewelry",
+  title: "THRISHU’S ORNAMENTS — Bridal & Festive Imitation Jewelry",
   description:
-    "Explore handcrafted royal imitation jewelry—bridal kundan chokers, temple harams, pearl jhumkas, and festive bangles crafted for modern celebrations.",
+    "Explore handcrafted imitation jewelry by THRISHU’S ORNAMENTS — bridal kundan chokers, temple harams, pearl jhumkas, and festive bangles crafted for modern celebrations.",
 };
 
 async function loadHomeCatalog(): Promise<{
@@ -67,21 +69,23 @@ async function loadHomeCatalog(): Promise<{
 }
 
 async function HomeCatalogSections() {
-  const [{ categories, products, isPreviewFallback }, reelProducts] =
+  const [{ categories, products, isPreviewFallback }, reelProducts, offers] =
     await Promise.all([
       loadHomeCatalog(),
       getHomeSparkleReelProducts().catch(() => [] as PublicProductCardDTO[]),
+      listActiveStorefrontOffers().catch(() => []),
     ]);
   const newArrivals = [...products].reverse().slice(0, 4);
 
   return (
     <>
       <CategoryScroller categories={categories} />
+      <OffersShowcaseStrip offers={offers} />
       <FeaturedProductsSection
         products={products}
         isPreviewFallback={isPreviewFallback}
         title="Bestsellers"
-        subtitle="Curated royal adornments with transparent INR pricing"
+        subtitle="Curated THRISHU’S ornaments with transparent INR pricing"
       />
       <BridalStylistBanner />
       <OccasionBentoGrid />

@@ -4,6 +4,7 @@ import {
   SORT_OPTIONS,
   type CatalogSortOption,
 } from "@/components/catalog/catalog-url";
+import { useLanguage } from "@/components/layout/LanguageContext";
 
 export interface StickyFilterSortBarProps {
   totalCount: number;
@@ -27,6 +28,14 @@ export function StickyFilterSortBar({
   onOpenFilter,
   onSortChange,
 }: StickyFilterSortBarProps) {
+  const { t } = useLanguage();
+  const sortLabelFor = (value: CatalogSortOption, fallback: string) => {
+    if (value === "featured") return t.catalog.sortFeatured;
+    if (value === "newest") return t.catalog.sortNewest;
+    if (value === "price_asc") return t.catalog.sortPriceAsc;
+    if (value === "price_desc") return t.catalog.sortPriceDesc;
+    return fallback;
+  };
   return (
     <div
       className="thrisus-plp-toolbar"
@@ -58,7 +67,7 @@ export function StickyFilterSortBar({
             <path d="M7 12h10" />
             <path d="M10 18h4" />
           </svg>
-          <span>Filters</span>
+          <span>{t.catalog.filters}</span>
           {activeFilterCount > 0 ? (
             <span
               className="thrisus-plp-toolbar__count"
@@ -70,17 +79,20 @@ export function StickyFilterSortBar({
         </button>
 
         <p className="thrisus-plp-toolbar__total thrisus-tabular" aria-live="polite">
-          {totalCount} {totalCount === 1 ? "creation" : "creations"}
+          {totalCount}{" "}
+          {totalCount === 1
+            ? t.catalog.creationSingular
+            : t.catalog.creationPlural}
         </p>
       </div>
 
       <div className="thrisus-plp-toolbar__sort">
         <label htmlFor="thrisus-plp-sort" className="thrisus-sr-only">
-          Sort products
+          {t.catalog.sortLabel}
         </label>
         <select
           id="thrisus-plp-sort"
-          aria-label="Sort products"
+          aria-label={t.catalog.sortLabel}
           value={sort}
           onChange={(event) =>
             onSortChange(event.target.value as CatalogSortOption)
@@ -90,7 +102,7 @@ export function StickyFilterSortBar({
         >
           {SORT_OPTIONS.map((option) => (
             <option key={option.value} value={option.value}>
-              {option.label}
+              {sortLabelFor(option.value, option.label)}
             </option>
           ))}
         </select>

@@ -5,6 +5,10 @@ import { useCallback, useEffect, useState } from "react";
 import { formatInrFromPaise } from "@/components/catalog/formatters";
 import { CloseIcon } from "@/components/ui/icons";
 import type { AdminOrderDetailDTO } from "@/lib/admin/order-operations-schemas";
+import {
+  buildWhatsAppOrderUrl,
+  type OrderAlertEvent,
+} from "@/lib/notifications/order-alert-formatters";
 import { isHighValueCodOrder } from "@/lib/orders/gst-invoice";
 import {
   ORDER_STATUS_META,
@@ -191,6 +195,42 @@ export function AdminOrderDrawer({
       onOrderMutated?.();
     } catch {
       setError("Network error while syncing shipment tracking.");
+    } finally {
+      setBusyAction(null);
+    }
+  }
+
+  async function runSendSmsAlert(alertEvent: OrderAlertEvent) {
+    setBusyAction("notify");
+    setError(null);
+    setFeedback(null);
+    try {
+      const res = await fetch(
+        `/api/admin/orders/${encodeURIComponent(orderId)}/notify`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ event: alertEvent }),
+        }
+      );
+      const raw: unknown = await res.json();
+      const json = raw as {
+        ok?: boolean;
+        deliveryStatus?: string;
+        error?: { message?: string };
+      };
+      if (!res.ok || !json.ok) {
+        setError(json.error?.message ?? "Unable to trigger SMS alert.");
+        return;
+      }
+      setFeedback(
+        json.deliveryStatus === "sent"
+          ? "Customer SMS update sent via TextBee."
+          : `SMS logged (${json.deliveryStatus ?? "skipped_unconfigured"}).`
+      );
+      await loadDetail();
+    } catch {
+      setError("Network error while sending SMS update.");
     } finally {
       setBusyAction(null);
     }
@@ -443,6 +483,54 @@ export function AdminOrderDrawer({
                       {busyAction === "sync" ? "Syncing..." : "Sync Tracking"}
                     </button>
                   ) : null}
+                </div>
+              </section>
+
+              {/* Customer Notifications (SMS + 1-Click WhatsApp) */}
+              <section className="thrisus-cmd-drawer__card">
+                <h3>Customer Notifications</h3>
+                <div className="thrisus-cmd-drawer__actions">
+                  {(() => {
+                    const alertEvent: OrderAlertEvent =
+                      detail.shipment?.awbNumber
+                        ? "dispatched"
+                        : "confirmed";
+                    const whatsappHref = buildWhatsAppOrderUrl({
+                      phone: detail.deliveryAddress.phone,
+                      event: alertEvent,
+                      orderNumber: detail.orderNumber,
+                      customerName: detail.deliveryAddress.recipientName,
+                      awbNumber: detail.shipment?.awbNumber ?? null,
+                      courierName: detail.shipment?.courierName ?? null,
+                      trackingUrl: detail.shipment?.trackingUrl ?? null,
+                    });
+                    return (
+                      <>
+                        <button
+                          type="button"
+                          className="thrisus-cmd-outline-btn"
+                          disabled={busyAction !== null}
+                          onClick={() => void runSendSmsAlert(alertEvent)}
+                          data-testid="admin-order-send-sms-btn"
+                        >
+                          {busyAction === "notify"
+                            ? "Sending SMS..."
+                            : "Send SMS Update"}
+                        </button>
+                        {whatsappHref ? (
+                          <a
+                            href={whatsappHref}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="thrisus-cmd-outline-btn"
+                            data-testid="admin-order-whatsapp-link"
+                          >
+                            Open WhatsApp Message ↗
+                          </a>
+                        ) : null}
+                      </>
+                    );
+                  })()}
                 </div>
               </section>
 

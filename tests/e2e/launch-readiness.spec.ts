@@ -109,6 +109,7 @@ test("release-candidate mobile prepaid checkout smoke supports Razorpay retry an
   expect(addPrepaidRes.status()).toBe(200);
 
   await page.goto("/checkout");
+  await page.getByTestId("checkout-step1-next").click();
   await expect(page.getByTestId("checkout-address-form")).toBeVisible();
   await page.locator("#chk-recipient").fill("Ananya Iyer");
   await page.locator("#chk-phone").fill("+919876543210");
@@ -116,10 +117,10 @@ test("release-candidate mobile prepaid checkout smoke supports Razorpay retry an
   await page.locator("#chk-city").fill("Chennai");
   await page.locator("#chk-state").fill("Tamil Nadu");
   await page.getByTestId("checkout-pin-input").fill("600001");
-  await page.getByTestId("checkout-method-prepaid").check();
   await page.getByTestId("checkout-calculate-quote").click();
 
   await expect(page.getByTestId("checkout-quote-summary")).toBeVisible();
+  await page.getByTestId("checkout-method-prepaid").check();
   await page.getByTestId("checkout-pay-razorpay-btn").click();
   await expect(page.getByTestId("razorpay-preview-modal")).toBeVisible();
   await page.getByTestId("razorpay-preview-fail").click();
@@ -159,15 +160,18 @@ test("release-candidate mobile COD checkout smoke confirms order and shipment ca
   expect(addCodRes.status()).toBe(200);
 
   await page.goto("/checkout");
+  await page.getByTestId("checkout-step1-next").click();
   await page.locator("#chk-recipient").fill("Ananya Iyer");
   await page.locator("#chk-phone").fill("+919876543210");
   await page.locator("#chk-line1").fill("42 Mylapore Tank Road");
   await page.locator("#chk-city").fill("Chennai");
   await page.locator("#chk-state").fill("Tamil Nadu");
   await page.getByTestId("checkout-pin-input").fill("600001");
-  await page.getByTestId("checkout-method-cod").check();
   await page.getByTestId("checkout-calculate-quote").click();
 
+  await expect(page.getByTestId("checkout-quote-summary")).toBeVisible();
+  await page.getByTestId("checkout-method-cod").check();
+  await expect(page.getByTestId("checkout-confirm-cod-btn")).toBeVisible();
   await page.getByTestId("checkout-confirm-cod-btn").click();
   await expect(page).toHaveURL(/\/orders\/.+/);
   await expect(page.getByTestId("order-confirmed-banner")).toContainText(

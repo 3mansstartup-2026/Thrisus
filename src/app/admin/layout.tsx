@@ -8,8 +8,8 @@ import "./admin.css";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "THRISUS Operations Admin",
-  description: "Protected internal operations workspace for THRISUS staff.",
+  title: "THRISHU’S Operations Admin",
+  description: "Protected internal operations workspace for THRISHU’S ORNAMENTS staff.",
   robots: {
     index: false,
     follow: false,

@@ -59,6 +59,7 @@ export interface PublicProductDetailDTO extends PublicProductCardDTO {
   careInstructions: string | null;
   weightGrams: number | null;
   dimensionsText: string | null;
+  cutoutImageUrl?: string | null;
   images: PublicProductImageDTO[];
   variants: PublicProductVariantDTO[];
 }
@@ -82,6 +83,17 @@ export interface CatalogAppliedFiltersDTO {
   inStock: boolean | null;
   badge: ProductBadge | null;
   sort: "featured" | "newest" | "price_asc" | "price_desc";
+}
+
+export interface PublicOfferDTO {
+  code: string;
+  title: string;
+  discountType: "percent" | "flat_paise";
+  discountValue: number;
+  maxDiscountPaise: number;
+  minOrderPaise: number;
+  paymentScope: "ALL" | "PREPAID_ONLY";
+  firstOrderOnly: boolean;
 }
 
 export interface CatalogListResponseDTO {

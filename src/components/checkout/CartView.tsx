@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState, useSyncExternalStore } from "react";
 import CartLoading from "@/app/cart/loading";
 import { formatInrFromPaise } from "@/components/catalog/formatters";
+import { useLanguage } from "@/components/layout/LanguageContext";
 import { Button } from "@/components/ui/Button";
 import { FREE_SHIPPING_THRESHOLD_PAISE } from "@/lib/checkout/pricing";
 import type { CartDTO } from "@/lib/checkout/types";
@@ -25,6 +26,7 @@ function buildCartMutationKey(prefix: string): string {
 const emptySubscribe = () => () => {};
 
 export function CartView({ initialCart }: CartViewProps) {
+  const { t } = useLanguage();
   const isHydrated = useSyncExternalStore(
     emptySubscribe,
     () => true,
@@ -46,7 +48,7 @@ export function CartView({ initialCart }: CartViewProps) {
   const applyPromoCode = async (rawCode: string) => {
     const trimmed = rawCode.trim().toUpperCase();
     if (!trimmed) {
-      setPromoError("Enter a promo code to apply.");
+      setPromoError(t.cart.promoRequiredError);
       return;
     }
     setPromoBusy(true);
@@ -69,7 +71,7 @@ export function CartView({ initialCart }: CartViewProps) {
       };
       if (!res.ok || !json.ok || !json.coupon) {
         setAppliedPromo(null);
-        setPromoError(json.error?.message ?? "Unable to apply promo code.");
+        setPromoError(json.error?.message ?? t.cart.promoInvalidError);
         return;
       }
       setAppliedPromo(json.coupon);
@@ -103,13 +105,13 @@ export function CartView({ initialCart }: CartViewProps) {
         error?: { message?: string };
       };
       if (!res.ok || !data.ok || !data.cart) {
-        setError(data.error?.message ?? "Unable to update bag quantity.");
+        setError(data.error?.message ?? t.cart.qtyUpdateError);
         return;
       }
       setCart(data.cart);
       broadcastCartCount(data.cart.totalQuantity);
     } catch {
-      setError("Network error while updating bag.");
+      setError(t.cart.networkError);
     } finally {
       setBusyVariantId(null);
     }
@@ -129,13 +131,13 @@ export function CartView({ initialCart }: CartViewProps) {
         error?: { message?: string };
       };
       if (!res.ok || !data.ok || !data.cart) {
-        setError(data.error?.message ?? "Unable to remove item.");
+        setError(data.error?.message ?? t.cart.removeError);
         return;
       }
       setCart(data.cart);
       broadcastCartCount(data.cart.totalQuantity);
     } catch {
-      setError("Network error while removing item.");
+      setError(t.cart.networkError);
     } finally {
       setBusyVariantId(null);
     }
@@ -154,23 +156,20 @@ export function CartView({ initialCart }: CartViewProps) {
     <div className="thrisus-checkout-page">
       <div className="thrisus-account-header">
         <div>
-          <h1>Your Shopping Bag</h1>
-          <p className="auth-lead">
-            Server-verified prices and live availability. No inventory is locked until you confirm a
-            checkout quote.
-          </p>
+          <h1>{t.cart.title}</h1>
+          <p className="auth-lead">{t.cart.subtitle}</p>
         </div>
         <span className="smoke-badge" data-testid="cart-owner-badge">
           {cart.ownerType === "customer"
-            ? "Account Bag"
+            ? t.cart.accountBag
             : cart.ownerType === "preview"
-            ? "Preview Bag"
-            : "Guest Bag"}
+            ? t.cart.previewBag
+            : t.cart.guestBag}
         </span>
       </div>
 
       <div className="thrisus-cart-gift-ribbon" role="note">
-        <span>Complimentary handcrafted royal velvet chest included</span>
+        <span>{t.cart.velvetRibbon}</span>
       </div>
 
       <ol className="thrisus-checkout-progress" aria-label="Checkout steps">
@@ -178,10 +177,10 @@ export function CartView({ initialCart }: CartViewProps) {
           className="thrisus-checkout-progress__step thrisus-checkout-progress__step--active"
           aria-current="step"
         >
-          1. Bag
+          {t.cart.stepBag}
         </li>
-        <li className="thrisus-checkout-progress__step">2. Delivery &amp; Quote</li>
-        <li className="thrisus-checkout-progress__step">3. Payment &amp; Order</li>
+        <li className="thrisus-checkout-progress__step">{t.cart.stepDelivery}</li>
+        <li className="thrisus-checkout-progress__step">{t.cart.stepPayment}</li>
       </ol>
 
       {cart.isPreviewMode ? (
@@ -208,12 +207,10 @@ export function CartView({ initialCart }: CartViewProps) {
 
       {cart.items.length === 0 ? (
         <section className="auth-card" data-testid="cart-empty">
-          <h2 style={{ marginTop: 0 }}>Your bag is empty</h2>
-          <p className="auth-lead">
-            Discover crafted bridal chokers, temple harams, bangles, and festive earrings.
-          </p>
+          <h2 style={{ marginTop: 0 }}>{t.cart.emptyTitle}</h2>
+          <p className="auth-lead">{t.cart.emptyDesc}</p>
           <Button href="/collections" variant="primary" data-testid="cart-explore-link">
-            Browse Collections
+            {t.cart.browseCollections}
           </Button>
         </section>
       ) : (
@@ -246,16 +243,16 @@ export function CartView({ initialCart }: CartViewProps) {
                   </div>
 
                   <p className="thrisus-address-card__lines">
-                    Unit price: {formatInrFromPaise(item.unitPricePaise)}
+                    {t.cart.unitPrice}: {formatInrFromPaise(item.unitPricePaise)}
                     {item.mrpPaise > item.unitPricePaise
                       ? ` (MRP ${formatInrFromPaise(item.mrpPaise)})`
                       : ""}{" "}
                     •{" "}
                     {!item.inStock
-                      ? "Out of stock / insufficient availability"
+                      ? t.cart.outOfStock
                       : item.availableQuantity <= 3
-                      ? `Only ${item.availableQuantity} left`
-                      : "In stock"}
+                      ? `${item.availableQuantity} ${t.cart.onlyLeft}`
+                      : t.cart.inStock}
                   </p>
 
                   <div className="thrisus-cart-item__controls">
@@ -296,7 +293,7 @@ export function CartView({ initialCart }: CartViewProps) {
                       onClick={() => handleRemove(item.variantId)}
                       data-testid={`cart-remove-${item.sku}`}
                     >
-                      Remove
+                      {t.cart.remove}
                     </Button>
                   </div>
                 </li>
@@ -306,13 +303,15 @@ export function CartView({ initialCart }: CartViewProps) {
 
           <section className="auth-card" aria-labelledby="cart-summary-heading" data-testid="cart-summary">
             <div className="thrisus-account-card__head">
-              <h2 id="cart-summary-heading">Order Estimate</h2>
-              <span className="smoke-badge">{cart.totalQuantity} item(s)</span>
+              <h2 id="cart-summary-heading">{t.cart.orderEstimate}</h2>
+              <span className="smoke-badge">
+                {cart.totalQuantity} {t.cart.items}
+              </span>
             </div>
 
             <div className="thrisus-cart-promo">
               <label htmlFor="cart-promo-code" className="thrisus-cart-promo__label">
-                Royal Privilege / Promo Code
+                {t.cart.promoLabel}
               </label>
               <div className="thrisus-cart-promo__row">
                 <input
@@ -320,7 +319,7 @@ export function CartView({ initialCart }: CartViewProps) {
                   type="text"
                   value={promoInput}
                   onChange={(e) => setPromoInput(e.target.value.toUpperCase())}
-                  placeholder="e.g. FESTIVE10"
+                  placeholder={t.cart.promoPlaceholder}
                   className="thrisus-cart-promo__input"
                   data-testid="cart-promo-input"
                 />
@@ -331,7 +330,7 @@ export function CartView({ initialCart }: CartViewProps) {
                   onClick={() => void applyPromoCode(promoInput)}
                   data-testid="cart-promo-apply"
                 >
-                  {promoBusy ? "Checking..." : "Apply"}
+                  {promoBusy ? t.cart.promoChecking : t.cart.promoApply}
                 </button>
               </div>
               <div className="thrisus-cart-promo__pills">
@@ -342,7 +341,7 @@ export function CartView({ initialCart }: CartViewProps) {
                     className="thrisus-cart-promo__pill"
                     onClick={() => void applyPromoCode(code)}
                   >
-                    Use {code}
+                    {t.cart.usePromo} {code}
                   </button>
                 ))}
               </div>
@@ -355,7 +354,7 @@ export function CartView({ initialCart }: CartViewProps) {
 
             <dl className="thrisus-checkout-lines" style={{ marginBottom: "1rem" }}>
               <div className="thrisus-checkout-line">
-                <dt>Item Subtotal</dt>
+                <dt>{t.cart.subtotal}</dt>
                 <dd data-testid="cart-subtotal">{formatInrFromPaise(cart.subtotalPaise)}</dd>
               </div>
               {appliedPromo ? (
@@ -372,21 +371,21 @@ export function CartView({ initialCart }: CartViewProps) {
                 </div>
               ) : null}
               <div className="thrisus-checkout-line">
-                <dt>Shipping Estimate</dt>
+                <dt>{t.cart.shippingEstimate}</dt>
                 <dd>
                   {remainingForFreeShipping === 0
-                    ? "Free shipping unlocked"
-                    : `₹99 below ₹1,499 (add ${formatInrFromPaise(remainingForFreeShipping)} more)`}
+                    ? t.cart.freeShippingUnlocked
+                    : `₹99 below ₹1,499 (+${formatInrFromPaise(remainingForFreeShipping)})`}
                 </dd>
               </div>
               <div className="thrisus-checkout-line">
-                <dt>Taxes</dt>
-                <dd>Inclusive of all taxes</dd>
+                <dt>{t.cart.taxes}</dt>
+                <dd>{t.cart.taxesInclusive}</dd>
               </div>
               {appliedPromo ? (
                 <div className="thrisus-checkout-line">
                   <dt>
-                    <strong>Estimated Payable</strong>
+                    <strong>{t.cart.estimatedPayable}</strong>
                   </dt>
                   <dd>
                     <strong>
@@ -405,7 +404,7 @@ export function CartView({ initialCart }: CartViewProps) {
               fullWidth
               data-testid="cart-proceed-checkout"
             >
-              Proceed to Checkout
+              {t.cart.proceedToCheckout}
             </Button>
           </section>
         </>

@@ -2,6 +2,7 @@ import { AdminSettingsWorkspace } from "@/components/admin/AdminSettingsWorkspac
 import { listAuditEventsForStaff } from "@/lib/admin/audit";
 import { requireAdminPageAccess } from "@/lib/admin/guards";
 import { hasAdminPermission } from "@/lib/admin/permissions";
+import { listWebhookEventsForOwner } from "@/lib/admin/webhook-ops-service";
 import { hasPublicSupabaseEnv } from "@/lib/env.public";
 import {
   getCloudinaryServerEnv,
@@ -13,7 +14,13 @@ export const dynamic = "force-dynamic";
 
 export default async function AdminSettingsPage() {
   const access = await requireAdminPageAccess("admin_access", "/admin/settings");
-  const events = await listAuditEventsForStaff(50).catch(() => []);
+  const canManageStaff = hasAdminPermission(access.staffRole, "manage_staff");
+  const [events, webhookEvents] = await Promise.all([
+    listAuditEventsForStaff(50).catch(() => []),
+    canManageStaff
+      ? listWebhookEventsForOwner(access.session, 40).catch(() => [])
+      : Promise.resolve([]),
+  ]);
 
   const readiness = {
     supabase: hasPublicSupabaseEnv(),
@@ -25,8 +32,9 @@ export default async function AdminSettingsPage() {
   return (
     <AdminSettingsWorkspace
       staffRole={access.staffRole}
-      canManageStaff={hasAdminPermission(access.staffRole, "manage_staff")}
+      canManageStaff={canManageStaff}
       initialEvents={events}
+      initialWebhookEvents={webhookEvents}
       readiness={readiness}
     />
   );

@@ -33,12 +33,22 @@ const sansFont = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "THRISUS Royal Adornments — Bridal & Festive Imitation Jewelry",
+  title: "THRISHU’S ORNAMENTS — Bridal & Festive Imitation Jewelry",
   description:
-    "Mobile-first royal imitation jewelry storefront featuring Kundan chokers, temple harams, jhumkas, and transparent INR pricing.",
-  icons: {
-    icon: "/thirisus%20logo.png",
-    apple: "/thirisus%20logo.png",
+    "Mobile-first royal imitation jewelry storefront by THRISHU’S ORNAMENTS featuring Kundan chokers, temple harams, jhumkas, and transparent INR pricing.",
+  applicationName: "THRISHU’S ORNAMENTS",
+  openGraph: {
+    title: "THRISHU’S ORNAMENTS — Bridal & Festive Imitation Jewelry",
+    description:
+      "Handcrafted Kundan chokers, temple harams, jhumkas, and festive bangles crafted by THRISHU’S ORNAMENTS.",
+    siteName: "THRISHU’S ORNAMENTS",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "THRISHU’S ORNAMENTS — Bridal & Festive Imitation Jewelry",
+    description:
+      "Handcrafted Kundan chokers, temple harams, jhumkas, and festive bangles crafted by THRISHU’S ORNAMENTS.",
   },
 };
 

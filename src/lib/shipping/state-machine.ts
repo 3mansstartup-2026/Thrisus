@@ -83,7 +83,7 @@ export const SHIPMENT_STATUS_META: Record<
     badgeText: "PICKUP BOOKED",
     tone: "info",
     description:
-      "Courier pickup has been scheduled from the THRISUS fulfilment desk.",
+      "Courier pickup has been scheduled from the THRISHU’S ORNAMENTS fulfilment desk.",
   },
   in_transit: {
     label: "In Transit",
@@ -110,7 +110,7 @@ export const SHIPMENT_STATUS_META: Record<
     badgeText: "RTO",
     tone: "danger",
     description:
-      "Shipment is returning to THRISUS origin after failed delivery or cancellation.",
+      "Shipment is returning to THRISHU’S ORNAMENTS origin after failed delivery or cancellation.",
   },
 };
 

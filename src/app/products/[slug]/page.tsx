@@ -18,15 +18,29 @@ export async function generateMetadata({
 
   if (result.status !== "ok") {
     return {
-      title: "Product Not Found — THRISUS Royal Adornments",
+      title: "Product Not Found — THRISHU’S ORNAMENTS",
     };
   }
 
+  const description =
+    result.product.description ??
+    `Explore ${result.product.title} from THRISHU’S ORNAMENTS.`;
+  const pageTitle = `${result.product.title} — THRISHU’S ORNAMENTS`;
+
   return {
-    title: `${result.product.title} — THRISUS Royal Adornments`,
-    description:
-      result.product.description ??
-      `Explore ${result.product.title} from THRISUS Royal Adornments.`,
+    title: pageTitle,
+    description,
+    openGraph: {
+      title: pageTitle,
+      description,
+      siteName: "THRISHU’S ORNAMENTS",
+      type: "website",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: pageTitle,
+      description,
+    },
   };
 }
 

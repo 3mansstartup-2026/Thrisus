@@ -1,5 +1,5 @@
-import { resolveReelLookImage } from "./fallback-media";
-import type { PublicProductCardDTO } from "./types";
+import { resolveReelLookImage } from "./fallback-media.ts";
+import type { PublicProductCardDTO } from "./types.ts";
 
 export interface ReelLookItem {
   id: string;

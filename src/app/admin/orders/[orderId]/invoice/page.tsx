@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { AdminDeniedView } from "@/components/admin/AdminDeniedView";
 import { PrintInvoiceButton } from "@/components/admin/PrintInvoiceButton";
 import { formatInrFromPaise } from "@/components/catalog/formatters";
+import { BrandLogo } from "@/components/ui/BrandLogo";
 import { requireAdminPageAccess } from "@/lib/admin/guards";
 import { canRoleAccessAdminOrders } from "@/lib/admin/order-operations-schemas";
 import { getAdminOrderDetailForStaff } from "@/lib/admin/order-operations-service";
@@ -61,9 +62,14 @@ export default async function AdminOrderGstInvoicePage({
 
       <article className="thrisus-invoice-sheet">
         <header className="thrisus-invoice-header">
-          <div>
-            <p className="thrisus-cmd-eyebrow">Tax Invoice (Original for Recipient)</p>
-            <h1>THRISUS ROYAL ADORNMENTS</h1>
+          <div className="thrisus-invoice-brand-col">
+            <div className="thrisus-invoice-brand-row">
+              <BrandLogo variant="mark" surface="light" priority />
+              <div>
+                <p className="thrisus-cmd-eyebrow">Tax Invoice (Original for Recipient)</p>
+                <h1>THRISHU’S ORNAMENTS</h1>
+              </div>
+            </div>
             <p>
               Imitation &amp; Fashion Jewellery • HSN {HSN_IMITATION_JEWELLERY} (3% GST)
             </p>

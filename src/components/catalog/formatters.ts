@@ -66,7 +66,7 @@ export function formatProductBadgeLabel(badge: ProductBadge | null): string | nu
     case "new":
       return "New Arrival";
     case "limited":
-      return "Limited Edit";
+      return "LIMITED";
     default:
       return null;
   }

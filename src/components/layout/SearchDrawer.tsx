@@ -2,7 +2,13 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type FormEvent,
+} from "react";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { IconButton } from "@/components/ui/IconButton";
@@ -15,6 +21,34 @@ export interface SearchDrawerProps {
   onClose: () => void;
 }
 
+interface BrowserSpeechRecognitionResultEvent {
+  results: ArrayLike<ArrayLike<{ transcript: string }> & { isFinal?: boolean }>;
+}
+
+interface BrowserSpeechRecognition {
+  lang: string;
+  interimResults: boolean;
+  maxAlternatives: number;
+  onresult: ((event: BrowserSpeechRecognitionResultEvent) => void) | null;
+  onerror: (() => void) | null;
+  onend: (() => void) | null;
+  start: () => void;
+  stop: () => void;
+}
+
+type SpeechRecognitionCtor = new () => BrowserSpeechRecognition;
+
+function getSpeechRecognitionCtor(): SpeechRecognitionCtor | null {
+  if (typeof window === "undefined") return null;
+  const win = window as unknown as {
+    SpeechRecognition?: SpeechRecognitionCtor;
+    webkitSpeechRecognition?: SpeechRecognitionCtor;
+  };
+  return win.SpeechRecognition ?? win.webkitSpeechRecognition ?? null;
+}
+
+const emptySubscribe = () => () => {};
+
 /**
  * Accessible slide-down search trigger overlay for mobile and desktop viewports.
  * Navigates to `/search?q=...` using safe URL encoding without raw SQL/query interpolation.
@@ -22,8 +56,15 @@ export interface SearchDrawerProps {
 export function SearchDrawer({ open, onClose }: SearchDrawerProps) {
   const router = useRouter();
   const [query, setQuery] = useState("");
+  const voiceSupported = useSyncExternalStore(
+    emptySubscribe,
+    () => getSpeechRecognitionCtor() !== null,
+    () => false
+  );
+  const [isListening, setIsListening] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const recognitionRef = useRef<BrowserSpeechRecognition | null>(null);
 
   useDialogFocusTrap(open, containerRef, inputRef, onClose);
 
@@ -31,6 +72,9 @@ export function SearchDrawer({ open, onClose }: SearchDrawerProps) {
     if (open) {
       // Warm /search route while user types so pressing Enter feels instant.
       router.prefetch("/search");
+    } else if (recognitionRef.current) {
+      recognitionRef.current.stop();
+      recognitionRef.current = null;
     }
   }, [open, router]);
 
@@ -38,15 +82,50 @@ export function SearchDrawer({ open, onClose }: SearchDrawerProps) {
     return null;
   }
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const trimmed = query.trim();
+  const navigateWithQuery = (rawQuery: string) => {
+    const trimmed = rawQuery.trim();
     onClose();
     if (trimmed.length > 0) {
       router.push(`/search?q=${encodeURIComponent(trimmed)}`);
     } else {
       router.push("/search");
     }
+  };
+
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    navigateWithQuery(query);
+  };
+
+  const handleToggleVoice = () => {
+    if (isListening && recognitionRef.current) {
+      recognitionRef.current.stop();
+      setIsListening(false);
+      return;
+    }
+    const Ctor = getSpeechRecognitionCtor();
+    if (!Ctor) return;
+    const recognition = new Ctor();
+    recognition.lang = "en-IN";
+    recognition.interimResults = true;
+    recognition.maxAlternatives = 1;
+    recognition.onresult = (event) => {
+      const lastIdx = event.results.length - 1;
+      const result = event.results[lastIdx];
+      const transcript = result?.[0]?.transcript ?? "";
+      if (transcript) {
+        setQuery(transcript);
+      }
+      if (result?.isFinal && transcript.trim().length > 0) {
+        setIsListening(false);
+        navigateWithQuery(transcript);
+      }
+    };
+    recognition.onerror = () => setIsListening(false);
+    recognition.onend = () => setIsListening(false);
+    recognitionRef.current = recognition;
+    setIsListening(true);
+    recognition.start();
   };
 
   return (
@@ -69,7 +148,7 @@ export function SearchDrawer({ open, onClose }: SearchDrawerProps) {
         <Container>
           <div className="thrisus-search-drawer__header">
             <h2 id="search-drawer-title" className="thrisus-search-drawer__title">
-              Search Royal Adornments
+              Search THRISHU’S Ornaments
             </h2>
             <IconButton
               aria-label="Close search"
@@ -115,7 +194,27 @@ export function SearchDrawer({ open, onClose }: SearchDrawerProps) {
                   <CloseIcon />
                 </IconButton>
               ) : null}
+              {voiceSupported ? (
+                <button
+                  type="button"
+                  aria-label={isListening ? "Stop voice search" : "Search by voice"}
+                  aria-pressed={isListening}
+                  className={`thrisus-search-drawer__voice${
+                    isListening ? " thrisus-search-drawer__voice--active" : ""
+                  }`}
+                  onClick={handleToggleVoice}
+                  data-testid="search-voice-trigger"
+                >
+                  🎙
+                </button>
+              ) : null}
             </div>
+
+            {isListening ? (
+              <p className="thrisus-search-drawer__voice-hint" data-testid="search-voice-hint">
+                Listening… Try saying: Bridal kundan choker
+              </p>
+            ) : null}
 
             <Button
               type="submit"

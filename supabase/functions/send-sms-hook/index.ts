@@ -67,7 +67,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
     rawSimSlot !== undefined && rawSimSlot !== "" && /^\d+$/.test(rawSimSlot)
       ? Number.parseInt(rawSimSlot, 10)
       : 0;
-  const message = `Hi from THRISUS! Your login key is ${otp}. Please enter it within 5 minutes.`;
+  const message = `Hi from THRISHU’S ORNAMENTS! Your login key is ${otp}. Please enter it within 5 minutes.`;
 
   try {
     const gatewayRes = await fetch("https://api.textbee.dev/api/v1/gateway/send-sms", {

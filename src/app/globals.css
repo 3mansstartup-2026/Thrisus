@@ -403,16 +403,35 @@ textarea {
 }
 
 .thrisus-announcement__text {
-  flex: 1;
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
   text-align: center;
   margin: 0;
   color: var(--thrisus-ink-on-plum);
+  font-size: 0.6875rem;
   font-weight: 500;
-  letter-spacing: 0.08em;
+  line-height: 1.35;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+}
+
+.thrisus-announcement__code-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.125rem 0.5rem;
+  border-radius: var(--thrisus-radius-pill);
+  background: rgba(253, 209, 119, 0.18);
+  border: 1px solid rgba(253, 209, 119, 0.55);
+  color: #fdd177;
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
 }
 
 .thrisus-announcement__accent {
@@ -439,7 +458,7 @@ textarea {
   position: sticky;
   top: 0;
   z-index: var(--thrisus-z-header);
-  background: rgba(253, 249, 242, 0.95);
+  background: rgba(252, 251, 249, 0.96);
   backdrop-filter: blur(24px);
   -webkit-backdrop-filter: blur(24px);
   border-bottom: 1px solid rgba(230, 226, 219, 0.65);
@@ -1487,7 +1506,7 @@ textarea {
   }
 
   .thrisus-header__row {
-    max-width: 72rem;
+    max-width: var(--thrisus-container-max);
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
     gap: var(--thrisus-space-3);
   }
@@ -2107,10 +2126,10 @@ textarea {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 0.625rem;
+  padding: 0;
   background: var(--thrisus-surface-primary);
-  border: 1px solid rgba(121, 89, 5, 0.16);
-  border-radius: var(--thrisus-radius-md);
+  border: 1px solid #ebe4f2;
+  border-radius: 14px;
   overflow: hidden;
   box-shadow: 0 4px 14px rgba(37, 0, 69, 0.05), 0 1px 3px rgba(121, 89, 5, 0.06);
   transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
@@ -2131,7 +2150,7 @@ textarea {
   display: block;
   width: 100%;
   aspect-ratio: 4 / 5;
-  border-radius: var(--thrisus-radius-sm);
+  border-radius: 0;
   background: var(--thrisus-surface-soft);
   overflow: hidden;
   margin-bottom: 0.625rem;
@@ -2203,23 +2222,48 @@ textarea {
   top: 0.5rem;
   left: 0.5rem;
   z-index: 2;
-  padding: 0.1875rem 0.5rem;
+  max-width: calc(100% - 54px);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 4px 8px;
   border-radius: var(--thrisus-radius-pill);
   background: var(--thrisus-brand-plum);
   color: var(--thrisus-accent-gold-fixed);
-  font-size: 0.625rem;
+  font-size: 10px;
+  line-height: 1.1;
   font-weight: 700;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   box-shadow: 0 2px 6px rgba(37, 0, 69, 0.22);
+}
+
+.thrisus-product-card__rating-pill {
+  position: absolute;
+  left: 0.5rem;
+  bottom: 0.5rem;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 3px 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  color: #2d0e45;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.1;
+  box-shadow: 0 2px 6px rgba(37, 0, 69, 0.14);
 }
 
 .thrisus-product-card__body {
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
-  padding: 0;
+  gap: 4px;
+  padding: 8px 10px 10px;
 }
 
 .thrisus-product-card__meta-row {
@@ -2253,15 +2297,17 @@ textarea {
 .thrisus-product-card__title {
   margin: 0;
   font-family: var(--thrisus-font-sans);
-  font-size: 0.84375rem;
+  font-size: 13px;
   font-weight: 600;
-  line-height: 1.35;
+  line-height: 1.3;
 }
 
 .thrisus-product-card__title-link {
-  display: flex;
-  align-items: center;
-  min-height: var(--thrisus-touch-min);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: 2.6em;
   color: var(--thrisus-brand-plum);
   text-decoration: none;
 }
@@ -2273,33 +2319,40 @@ textarea {
 
 .thrisus-product-card__pricing {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.3125rem;
+  flex-wrap: nowrap;
+  align-items: baseline;
+  gap: 4px;
   margin-top: auto;
-  padding-top: 0.25rem;
-  margin-bottom: 0.5rem;
+  padding-top: 2px;
+  margin-bottom: 4px;
+  white-space: nowrap;
+  overflow: hidden;
 }
 
 .thrisus-product-card__price {
-  font-size: 0.9375rem;
+  font-size: 13.5px;
   font-weight: 700;
-  color: var(--thrisus-brand-plum);
+  color: #2d0e45;
+  flex-shrink: 0;
 }
 
 .thrisus-product-card__mrp {
-  font-size: 0.75rem;
+  font-size: 10.5px;
   color: var(--thrisus-ink-muted);
   text-decoration: line-through;
+  flex-shrink: 0;
 }
 
 .thrisus-product-card__discount {
-  padding: 0.125rem 0.375rem;
-  border-radius: 0.3125rem;
-  background: var(--thrisus-accent-gold);
-  color: var(--thrisus-brand-plum-deep);
-  font-size: 0.625rem;
+  padding: 2px 5px;
+  border-radius: 4px;
+  background: rgba(198, 163, 101, 0.16);
+  color: #795905;
+  font-size: 9.5px;
   font-weight: 700;
+  line-height: 1.1;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .thrisus-product-card__footer {
@@ -3708,6 +3761,13 @@ textarea {
   text-align: center;
 }
 
+.thrisus-pdp-gallery__sparkle-top {
+  position: absolute;
+  top: var(--thrisus-space-3);
+  right: var(--thrisus-space-3);
+  z-index: 4;
+}
+
 .thrisus-pdp-gallery__overlays {
   position: absolute;
   left: var(--thrisus-space-3);
@@ -3813,17 +3873,70 @@ textarea {
   justify-content: center;
 }
 
+.thrisus-pdp-zoom-wrap {
+  width: 100%;
+  display: grid;
+  justify-items: center;
+  gap: 0.75rem;
+}
+
 .thrisus-pdp-modal__zoom-frame {
   position: relative;
   width: min(100%, 28rem);
   aspect-ratio: 4 / 5;
-  max-height: 66vh;
+  max-height: 60vh;
   overflow: hidden;
   display: grid;
   place-items: center;
   border-radius: var(--thrisus-radius-md);
   border: 1px solid var(--thrisus-border-subtle);
   background: var(--thrisus-surface-soft);
+  touch-action: none;
+  user-select: none;
+  cursor: zoom-in;
+}
+
+.thrisus-pdp-modal__zoom-frame--pannable {
+  cursor: grab;
+}
+
+.thrisus-pdp-modal__zoom-frame--pannable:active {
+  cursor: grabbing;
+}
+
+.thrisus-pdp-zoom-canvas {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-origin: center center;
+  will-change: transform;
+}
+
+.thrisus-pdp-zoom-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+}
+
+.thrisus-pdp-zoom-btn {
+  min-width: var(--thrisus-touch-min);
+  min-height: var(--thrisus-touch-min);
+  padding: 0.4rem 0.8rem;
+  border-radius: 999px;
+  border: 1px solid rgba(198, 163, 101, 0.45);
+  background: #fcfbf9;
+  color: #2d0e45;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.thrisus-pdp-zoom-btn--active {
+  background: #2d0e45;
+  color: #fdd177;
+  border-color: #2d0e45;
 }
 
 .thrisus-pdp-modal__video-preview {
@@ -6289,8 +6402,20 @@ textarea {
 
 .thrisus-admin-filter-grid {
   display: grid;
-  gap: var(--thrisus-space-3);
-  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+}
+
+.thrisus-admin-filter-grid .auth-field {
+  min-width: 0;
+}
+
+.thrisus-admin-filter-grid input,
+.thrisus-admin-filter-grid select {
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
 }
 
 .thrisus-admin-detail-grid {
@@ -6323,10 +6448,6 @@ textarea {
 }
 
 @media (min-width: 640px) {
-  .thrisus-admin-filter-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
   .thrisus-admin-inline-action {
     flex-direction: row;
     align-items: flex-end;
@@ -6334,10 +6455,6 @@ textarea {
 }
 
 @media (min-width: 900px) {
-  .thrisus-admin-filter-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-
   .thrisus-admin-detail-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -6888,7 +7005,7 @@ textarea {
   cursor: default;
 }
 
-/* --- Official THRISUS Logo (public/thirisus logo.png, transparent no-background) --- */
+/* --- Official THRISHU’S ORNAMENTS Logo (public/images/brand/*) --- */
 
 .thrisus-logo-plaque {
   display: inline-flex;
@@ -6901,41 +7018,137 @@ textarea {
   padding: 0;
 }
 
-.thrisus-logo-plaque__frame {
+.thrisus-logo-plaque--full.thrisus-logo-plaque--surface-light {
+  background: #250045;
+  padding: 0.625rem 0.875rem;
+  border-radius: 1rem;
+  border: 1px solid rgba(121, 89, 5, 0.32);
+}
+
+.thrisus-logo-plaque__full-frame {
   position: relative;
-  display: block;
-  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
-.thrisus-logo-plaque__img {
-  position: absolute;
-  left: 50%;
-  top: 50%;
+.thrisus-logo-plaque__full-img {
   display: block;
-  width: 138%;
+  width: 100%;
   height: auto;
-  max-width: none;
-  transform: translate(-45.5%, -50.3%);
+  object-fit: contain;
 }
 
-.thrisus-logo-plaque--header .thrisus-logo-plaque__frame {
+.thrisus-logo-plaque--drawer .thrisus-logo-plaque__full-frame {
   width: 6.75rem;
+}
+
+.thrisus-logo-plaque--footer .thrisus-logo-plaque__full-frame {
+  width: 7.75rem;
+}
+
+.thrisus-logo-plaque--hero .thrisus-logo-plaque__full-frame {
+  width: 8.25rem;
+}
+
+.thrisus-logo-plaque--full:not(.thrisus-logo-plaque--drawer):not(.thrisus-logo-plaque--footer):not(.thrisus-logo-plaque--hero) .thrisus-logo-plaque__full-frame {
+  width: 7.25rem;
+}
+
+.thrisus-brand-medallion {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.125rem;
+  height: 2.125rem;
+  padding: 0.275rem;
+  border-radius: 9999px;
+  background: linear-gradient(155deg, #250045 0%, #3b1a5a 100%);
+  border: 1.25px solid rgba(121, 89, 5, 0.45);
+  box-shadow: 0 2px 8px rgba(37, 0, 69, 0.16);
+  flex-shrink: 0;
+}
+
+.thrisus-brand-medallion--mark {
+  width: 2.75rem;
   height: 2.75rem;
+  padding: 0.35rem;
 }
 
-.thrisus-logo-plaque--header .thrisus-logo-plaque__img,
-.thrisus-logo-plaque--footer .thrisus-logo-plaque__img {
-  filter: brightness(0.9) contrast(1.12) saturate(1.14);
+.thrisus-brand-mark-bare {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  flex-shrink: 0;
 }
 
-.thrisus-logo-plaque--drawer .thrisus-logo-plaque__frame {
-  width: 8.75rem;
-  height: 3.5rem;
+.thrisus-brand-mark-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 
-.thrisus-logo-plaque--hero .thrisus-logo-plaque__frame {
-  width: 10.5rem;
-  height: 4.25rem;
+.thrisus-logo-plaque--lockup {
+  gap: 0.45rem;
+  white-space: nowrap;
+}
+
+.thrisus-brand-lockup__text {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  gap: 0.16rem;
+}
+
+.thrisus-brand-lockup__wordmark {
+  font-family: var(--thrisus-font-display), Georgia, serif;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #250045;
+  line-height: 1.02;
+}
+
+.thrisus-logo-plaque--surface-dark .thrisus-brand-lockup__wordmark {
+  color: #fdd177;
+}
+
+.thrisus-brand-lockup__subrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.thrisus-brand-lockup__rule {
+  display: inline-block;
+  width: 0.55rem;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(121, 89, 5, 0.2), #795905);
+}
+
+.thrisus-brand-lockup__subrow > .thrisus-brand-lockup__rule:last-child {
+  background: linear-gradient(90deg, #795905, rgba(121, 89, 5, 0.2));
+}
+
+.thrisus-brand-lockup__subtitle {
+  font-size: 0.4375rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: #795905;
+  line-height: 1;
+}
+
+.thrisus-logo-plaque--surface-dark .thrisus-brand-lockup__subtitle {
+  color: #fdf9f2;
+}
+
+.thrisus-logo-plaque--surface-dark .thrisus-brand-lockup__rule {
+  background: #fdd177;
 }
 
 .thrisus-auth-hero__logo-wrap {
@@ -6944,33 +7157,54 @@ textarea {
   margin-bottom: 0.5rem;
 }
 
-.thrisus-logo-plaque--footer .thrisus-logo-plaque__frame {
-  width: 10.5rem;
-  height: 4.25rem;
-}
-
 .thrisus-footer__brand-link {
   display: inline-flex;
   margin-bottom: var(--thrisus-space-2);
   text-decoration: none;
 }
 
-.thrisus-logo-plaque--admin .thrisus-logo-plaque__frame {
-  width: 5.75rem;
-  height: 2.375rem;
+.thrisus-logo-plaque--admin .thrisus-brand-mark-bare {
+  width: 1.625rem;
+  height: 1.625rem;
 }
 
 @media (min-width: 26rem) {
-  .thrisus-logo-plaque--header .thrisus-logo-plaque__frame {
-    width: 7.75rem;
-    height: 3.125rem;
+  .thrisus-brand-medallion {
+    width: 2.375rem;
+    height: 2.375rem;
+    padding: 0.3rem;
+  }
+
+  .thrisus-brand-lockup__wordmark {
+    font-size: 1.0625rem;
+  }
+
+  .thrisus-brand-lockup__subtitle {
+    font-size: 0.5rem;
   }
 }
 
 @media (min-width: 64rem) {
-  .thrisus-logo-plaque--header .thrisus-logo-plaque__frame {
-    width: 8.75rem;
-    height: 3.5rem;
+  .thrisus-logo-plaque--lockup {
+    gap: 0.55rem;
+  }
+
+  .thrisus-brand-medallion {
+    width: 2.5rem;
+    height: 2.5rem;
+    padding: 0.32rem;
+  }
+
+  .thrisus-brand-lockup__wordmark {
+    font-size: 1.1875rem;
+  }
+
+  .thrisus-brand-lockup__rule {
+    width: 0.75rem;
+  }
+
+  .thrisus-brand-lockup__subtitle {
+    font-size: 0.53125rem;
   }
 }
 
@@ -9062,4 +9296,1426 @@ textarea {
 
 .thrisus-lang-sheet__apply:active {
   transform: scale(0.98);
+}
+
+/* ==========================================================================
+ * Storefront Offers Showcase, Dual Card Buttons & PDP Buy Now
+ * ========================================================================== */
+
+.thrisus-home-section--compact {
+  margin-block: 0.75rem 1.125rem;
+}
+
+.thrisus-offers-grid {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(220px, 76%);
+  gap: 0.625rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding-bottom: 0.25rem;
+  scrollbar-width: none;
+}
+
+.thrisus-offers-grid::-webkit-scrollbar {
+  display: none;
+}
+
+.thrisus-offer-card {
+  scroll-snap-align: start;
+  background: linear-gradient(145deg, #2d0e45 0%, #250045 100%);
+  color: #fdf9f2;
+  border: 1px solid rgba(253, 209, 119, 0.38);
+  border-radius: 0.875rem;
+  padding: 0.75rem 0.875rem;
+  display: grid;
+  gap: 0.35rem;
+  box-shadow: 0 6px 16px rgba(37, 0, 69, 0.14);
+}
+
+@media (min-width: 768px) {
+  .thrisus-offers-grid {
+    grid-auto-flow: row;
+    grid-auto-columns: unset;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    overflow-x: visible;
+  }
+}
+
+.thrisus-offer-card__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem;
+}
+
+.thrisus-offer-card__badge {
+  padding: 0.18rem 0.55rem;
+  border-radius: 999px;
+  background: #fdd177;
+  color: #250045;
+  font-size: 0.6875rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.thrisus-offer-card__scope {
+  font-size: 0.6875rem;
+  color: rgba(253, 249, 242, 0.8);
+}
+
+.thrisus-offer-card__title {
+  margin: 0;
+  font-family: var(--thrisus-font-display);
+  font-size: 1rem;
+  color: #ffffff;
+}
+
+.thrisus-offer-card__meta {
+  margin: 0;
+  font-size: 0.75rem;
+  color: rgba(253, 209, 119, 0.9);
+}
+
+.thrisus-offer-card__footer {
+  margin-top: 0.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.thrisus-offer-card__code {
+  padding: 0.35rem 0.65rem;
+  border-radius: 0.5rem;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px dashed rgba(253, 209, 119, 0.6);
+  color: #fdd177;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.thrisus-offer-card__copy {
+  min-height: var(--thrisus-touch-min);
+  min-width: var(--thrisus-touch-min);
+  padding: 0.5rem 0.9rem;
+  border-radius: 999px;
+  border: 1px solid #fdd177;
+  background: rgba(253, 209, 119, 0.14);
+  color: #fdd177;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.thrisus-product-card__footer--dual {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+}
+
+.thrisus-product-card__buy-btn {
+  width: 100%;
+  min-height: var(--thrisus-touch-min);
+  padding-inline: 10px !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  white-space: nowrap;
+  background: #2d0e45 !important;
+  color: #ffffff !important;
+}
+
+.thrisus-product-card__bag-btn {
+  width: 100%;
+  min-height: var(--thrisus-touch-min);
+  padding-inline: 10px !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  white-space: nowrap;
+  background: #ffffff !important;
+  color: #2d0e45 !important;
+  border: 1px solid #2d0e45 !important;
+}
+
+.thrisus-pdp-buybar__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1 1 auto;
+  min-width: 148px;
+}
+
+.thrisus-pdp-buybar__actions .thrisus-pdp-buybar__cta {
+  width: 100%;
+  min-height: var(--thrisus-touch-min);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.thrisus-pdp-buybar__cta--outline {
+  background: #ffffff;
+  color: #2d0e45;
+  border: 1.5px solid #2d0e45;
+}
+
+nextjs-portal {
+  bottom: 84px !important;
+}
+
+/* ==========================================================================
+ * Slide-Out Shopping Bag Drawer, Velvet Box Progress & Checkout UPI Nudge
+ * ========================================================================== */
+
+.thrisus-cart-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 65;
+  background: rgba(30, 8, 54, 0.55);
+  backdrop-filter: blur(4px);
+  display: flex;
+  justify-content: flex-end;
+}
+
+.thrisus-cart-drawer {
+  width: min(410px, 100vw);
+  height: 100dvh;
+  background: #fcfbf9;
+  color: #250045;
+  display: flex;
+  flex-direction: column;
+  box-shadow: -12px 0 34px rgba(30, 8, 54, 0.24);
+}
+
+.thrisus-cart-drawer__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.875rem 1rem;
+  border-bottom: 1px solid rgba(121, 89, 5, 0.16);
+  background: #ffffff;
+}
+
+.thrisus-cart-drawer__title-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.thrisus-cart-drawer__title-wrap h2 {
+  margin: 0;
+  font-family: var(--thrisus-font-display);
+  font-size: 1.125rem;
+}
+
+.thrisus-cart-drawer__close {
+  width: var(--thrisus-touch-min);
+  height: var(--thrisus-touch-min);
+  border-radius: 999px;
+  border: 1px solid rgba(121, 89, 5, 0.25);
+  background: #fdf9f2;
+  color: #250045;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.thrisus-velvet-progress {
+  padding: 0.75rem 1rem;
+  background: linear-gradient(135deg, #2d0e45 0%, #250045 100%);
+  color: #fdf9f2;
+  display: grid;
+  gap: 0.45rem;
+}
+
+.thrisus-velvet-progress__text {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #fdd177;
+}
+
+.thrisus-velvet-progress__track {
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  overflow: hidden;
+}
+
+.thrisus-velvet-progress__fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #c6a365, #fdd177);
+  transition: width 260ms ease;
+}
+
+.thrisus-cart-drawer__body {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 0.875rem 1rem;
+}
+
+.thrisus-cart-drawer__empty {
+  display: grid;
+  gap: 0.875rem;
+  text-align: center;
+  padding: 2rem 0.5rem;
+  color: #4b444f;
+}
+
+.thrisus-cart-drawer__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.thrisus-cart-drawer__item {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: 0.75rem;
+  padding: 0.625rem;
+  border-radius: 0.875rem;
+  background: #ffffff;
+  border: 1px solid rgba(121, 89, 5, 0.16);
+}
+
+.thrisus-cart-drawer__thumb {
+  width: 64px;
+  height: 80px;
+  border-radius: 0.5rem;
+  overflow: hidden;
+  background: #f5f0f9;
+}
+
+.thrisus-cart-drawer__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.thrisus-cart-drawer__item-info {
+  display: grid;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.thrisus-cart-drawer__item-title {
+  font-size: 0.84375rem;
+  font-weight: 600;
+  color: #250045;
+  text-decoration: none;
+}
+
+.thrisus-cart-drawer__item-meta {
+  margin: 0;
+  font-size: 0.72rem;
+  color: #6b5d73;
+}
+
+.thrisus-cart-drawer__item-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+}
+
+.thrisus-cart-drawer__qty {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid rgba(37, 0, 69, 0.2);
+  border-radius: 999px;
+  background: #fdf9f2;
+}
+
+.thrisus-cart-drawer__qty button {
+  min-width: 44px;
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  color: #250045;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.thrisus-cart-drawer__footer {
+  padding: 0.875rem 1rem;
+  background: #ffffff;
+  border-top: 1px solid rgba(121, 89, 5, 0.18);
+  display: grid;
+  gap: 0.625rem;
+}
+
+.thrisus-cart-drawer__promos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #4b444f;
+}
+
+.thrisus-cart-drawer__promo-msg {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #795905;
+}
+
+.thrisus-cart-drawer__subtotal {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.9375rem;
+}
+
+.thrisus-cart-drawer__cta-row {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.5rem;
+}
+
+.thrisus-cart-drawer__bag-link,
+.thrisus-cart-drawer__checkout-btn {
+  min-height: var(--thrisus-touch-min);
+  padding: 0.55rem 1rem;
+  border-radius: 999px;
+  font-size: 0.84375rem;
+  font-weight: 700;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.thrisus-cart-drawer__bag-link {
+  border: 1px solid #2d0e45;
+  background: #ffffff;
+  color: #2d0e45;
+}
+
+.thrisus-cart-drawer__checkout-btn {
+  background: #2d0e45;
+  color: #fdd177;
+  border: 1px solid #2d0e45;
+}
+
+.thrisus-checkout-upi-nudge {
+  margin-top: 0.45rem;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--thrisus-touch-min);
+  padding: 0.35rem 0.75rem;
+  border-radius: 0.625rem;
+  background: #f5f0f9;
+  border: 1px solid rgba(198, 163, 101, 0.55);
+  color: #2d0e45;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* 3-Step Guided Express Checkout Wizard */
+.thrisus-shell--checkout {
+  padding-bottom: 5.5rem;
+}
+
+.thrisus-checkout-wizard {
+  max-width: 720px;
+  margin-inline: auto;
+  display: grid;
+  gap: 1rem;
+}
+
+.thrisus-checkout-wizard__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.thrisus-checkout-wizard__header h1 {
+  margin: 0;
+  font-family: var(--font-display), Georgia, serif;
+  color: #2d0e45;
+  font-size: clamp(1.375rem, 4vw, 1.75rem);
+}
+
+.thrisus-checkout-wizard-progress {
+  list-style: none;
+  margin: 0;
+  padding: 0.375rem;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.375rem;
+  background: #ffffff;
+  border: 1px solid rgba(198, 163, 101, 0.35);
+  border-radius: 0.9375rem;
+  box-shadow: 0 4px 14px rgba(45, 14, 69, 0.05);
+}
+
+.thrisus-checkout-wizard-progress__step {
+  min-width: 0;
+}
+
+.thrisus-checkout-wizard-progress__btn {
+  width: 100%;
+  min-height: var(--thrisus-touch-min);
+  padding: 0.4rem 0.5rem;
+  border: 0;
+  border-radius: 0.6875rem;
+  background: transparent;
+  color: #5c4b6e;
+  font-size: 0.75rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  cursor: pointer;
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+.thrisus-checkout-wizard-progress__btn:disabled {
+  opacity: 0.52;
+  cursor: not-allowed;
+}
+
+.thrisus-checkout-wizard-progress__num {
+  width: 1.375rem;
+  height: 1.375rem;
+  border-radius: 999px;
+  background: #f5f0f9;
+  color: #2d0e45;
+  font-size: 0.72rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.thrisus-checkout-wizard-progress__step--active .thrisus-checkout-wizard-progress__btn {
+  background: #2d0e45;
+  color: #fdd177;
+}
+
+.thrisus-checkout-wizard-progress__step--active .thrisus-checkout-wizard-progress__num {
+  background: #c6a365;
+  color: #2d0e45;
+}
+
+.thrisus-checkout-wizard-progress__step--done .thrisus-checkout-wizard-progress__btn {
+  background: #f5f0f9;
+  color: #2d0e45;
+}
+
+.thrisus-checkout-wizard-progress__step--done .thrisus-checkout-wizard-progress__num {
+  background: #2d0e45;
+  color: #fdd177;
+}
+
+.thrisus-checkout-step-stack {
+  display: grid;
+  gap: 0.875rem;
+}
+
+.thrisus-checkout-velvet-card {
+  padding: 0.85rem 1rem;
+  border-radius: 0.9375rem;
+  background: #2d0e45;
+  color: #fdd177;
+  border: 1px solid rgba(253, 209, 119, 0.3);
+  display: grid;
+  gap: 0.5rem;
+}
+
+.thrisus-checkout-velvet-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-size: 0.8125rem;
+  line-height: 1.35;
+}
+
+.thrisus-checkout-bag-row {
+  display: grid;
+  grid-template-columns: 60px minmax(0, 1fr);
+  gap: 0.75rem;
+  align-items: start;
+  padding: 0.75rem;
+}
+
+.thrisus-checkout-bag-row__media {
+  width: 60px;
+  aspect-ratio: 4 / 5;
+  border-radius: 0.5rem;
+  overflow: hidden;
+  background: #f5f0f9;
+  border: 1px solid rgba(198, 163, 101, 0.3);
+  display: grid;
+  place-items: center;
+}
+
+.thrisus-checkout-bag-row__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.thrisus-checkout-bag-row__placeholder {
+  font-family: var(--font-display), Georgia, serif;
+  font-weight: 700;
+  color: #2d0e45;
+}
+
+.thrisus-checkout-bag-row__body {
+  min-width: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.thrisus-checkout-bag-row__title {
+  display: block;
+  font-size: 0.9rem;
+  color: #2d0e45;
+}
+
+.thrisus-checkout-inline-link {
+  color: #2d0e45;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.thrisus-checkout-inline-link--btn {
+  background: transparent;
+  border: 0;
+  padding: 0.35rem 0.25rem;
+  min-height: var(--thrisus-touch-min);
+  cursor: pointer;
+}
+
+.thrisus-checkout-field-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.thrisus-cart-promo__pill--active {
+  background: #2d0e45;
+  color: #fdd177;
+  border-color: #2d0e45;
+}
+
+.thrisus-checkout-pay-card {
+  border: 1.5px solid rgba(198, 163, 101, 0.35);
+  border-radius: 0.875rem;
+  padding: 0.85rem;
+  background: #ffffff;
+  transition: border-color 180ms ease, background-color 180ms ease;
+}
+
+.thrisus-checkout-pay-card--selected {
+  border-color: #2d0e45;
+  background: #fcfbf9;
+  box-shadow: 0 6px 16px rgba(45, 14, 69, 0.08);
+}
+
+.thrisus-checkout-discount-val {
+  color: #0e6f3c;
+  font-weight: 700;
+}
+
+.thrisus-checkout-sticky-bar {
+  position: sticky;
+  bottom: 0.75rem;
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: 1rem;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(198, 163, 101, 0.45);
+  box-shadow: 0 10px 28px rgba(45, 14, 69, 0.14);
+}
+
+.thrisus-checkout-sticky-bar__meta {
+  display: grid;
+  min-width: 0;
+}
+
+.thrisus-checkout-sticky-bar__meta span {
+  font-size: 0.72rem;
+  color: #5c4b6e;
+  font-weight: 600;
+}
+
+.thrisus-checkout-sticky-bar__meta strong {
+  font-size: 1.05rem;
+  color: #2d0e45;
+}
+
+.thrisus-checkout-back-btn {
+  min-height: var(--thrisus-touch-min);
+  padding: 0.5rem 0.9rem;
+  border-radius: 0.75rem;
+  border: 1px solid rgba(45, 14, 69, 0.22);
+  background: #ffffff;
+  color: #2d0e45;
+  font-size: 0.84375rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.thrisus-checkout-trust-strip {
+  list-style: none;
+  margin: 0.25rem 0 0;
+  padding: 0.75rem 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem 1.25rem;
+  background: #fcfbf9;
+  border: 1px solid rgba(198, 163, 101, 0.28);
+  border-radius: 0.875rem;
+  color: #2d0e45;
+  font-size: 0.78125rem;
+  font-weight: 600;
+}
+
+/* Futuristic Storefront Suite: Virtual Try-On Mirror, 2.5x Macro Loupe, Fabric Extractor, Voice Search */
+.thrisus-pdp-gallery__pill-btn--tryon {
+  background: rgba(45, 14, 69, 0.92);
+  color: #fdd177;
+  border-color: rgba(253, 209, 119, 0.65);
+}
+
+.thrisus-pdp-gallery__pill-btn--active {
+  background: #2d0e45;
+  color: #fdd177;
+  border-color: #c6a365;
+}
+
+.thrisus-pdp-loupe-lens {
+  position: absolute;
+  width: 132px;
+  height: 132px;
+  border-radius: 999px;
+  transform: translate(-50%, -50%);
+  border: 3px solid #c6a365;
+  box-shadow: 0 14px 32px rgba(45, 14, 69, 0.34), inset 0 0 0 2px rgba(253, 209, 119, 0.45);
+  background-repeat: no-repeat;
+  background-size: 250% 250%;
+  background-color: #fcfbf9;
+  pointer-events: none;
+  z-index: 8;
+}
+
+.thrisus-pdp-loupe-lens__badge {
+  position: absolute;
+  bottom: 6px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(45, 14, 69, 0.9);
+  color: #fdd177;
+  font-size: 0.65rem;
+  font-weight: 700;
+}
+
+.thrisus-tryon-modal {
+  max-width: 440px;
+}
+
+.thrisus-tryon-subtitle {
+  margin: 0.15rem 0 0;
+  font-size: 0.78125rem;
+  color: #5c4b6e;
+}
+
+.thrisus-tryon-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  max-height: 360px;
+  border-radius: 0.9375rem;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 25%, #3f1860, #2d0e45);
+  border: 1.5px solid rgba(198, 163, 101, 0.45);
+  display: grid;
+  place-items: center;
+}
+
+.thrisus-tryon-stage__media {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.thrisus-tryon-stage__tint {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.thrisus-tryon-stage__fallback {
+  padding: 1.25rem;
+  text-align: center;
+  color: #fcfbf9;
+  display: grid;
+  gap: 0.75rem;
+  justify-items: center;
+  z-index: 2;
+}
+
+.thrisus-tryon-stage__fallback-title {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.thrisus-tryon-mode-bar {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.4rem;
+  margin-bottom: 0.5rem;
+}
+
+.thrisus-tryon-notice {
+  margin: 0 0 0.5rem;
+  padding: 0.4rem 0.65rem;
+  border-radius: 0.625rem;
+  background: #f5f0f9;
+  color: #2d0e45;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.thrisus-tryon-stage__media--portrait {
+  object-position: center top;
+}
+
+.thrisus-tryon-overlay-piece {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 48%;
+  max-width: 210px;
+  aspect-ratio: 4 / 5;
+  object-fit: contain;
+  pointer-events: none;
+  filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.35));
+  z-index: 3;
+}
+
+.thrisus-tryon-overlay-piece--draggable {
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+}
+
+.thrisus-tryon-overlay-piece--draggable:active {
+  cursor: grabbing;
+}
+
+.thrisus-tryon-controls {
+  margin-top: 0.75rem;
+  display: grid;
+  gap: 0.65rem;
+}
+
+.thrisus-tryon-lighting {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.4rem;
+}
+
+.thrisus-tryon-lighting__btn {
+  min-height: var(--thrisus-touch-min);
+  padding: 0.35rem 0.5rem;
+  border-radius: 0.6875rem;
+  border: 1px solid rgba(198, 163, 101, 0.4);
+  background: #fcfbf9;
+  color: #2d0e45;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.thrisus-tryon-lighting__btn--active {
+  background: #2d0e45;
+  color: #fdd177;
+  border-color: #2d0e45;
+}
+
+.thrisus-tryon-slider {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  align-items: center;
+  gap: 0.65rem;
+  font-size: 0.78125rem;
+  font-weight: 600;
+  color: #2d0e45;
+}
+
+.thrisus-tryon-slider input[type="range"] {
+  width: 100%;
+  accent-color: #2d0e45;
+}
+
+.thrisus-tryon-actions,
+.thrisus-tryon-share-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.55rem;
+}
+
+.thrisus-tryon-upload-btn,
+.thrisus-tryon-capture-btn {
+  min-height: var(--thrisus-touch-min);
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.75rem;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  cursor: pointer;
+}
+
+.thrisus-tryon-upload-btn {
+  background: #fcfbf9;
+  color: #2d0e45;
+  border: 1px solid #c6a365;
+}
+
+.thrisus-tryon-capture-btn {
+  background: #2d0e45;
+  color: #fdd177;
+  border: 1px solid #2d0e45;
+}
+
+.thrisus-pdp-matcher__tip {
+  margin: 0.25rem 0 0;
+  font-size: 0.75rem;
+  opacity: 0.92;
+}
+
+.thrisus-pdp-matcher__upload-row {
+  margin-top: 0.75rem;
+  display: grid;
+  gap: 0.45rem;
+}
+
+.thrisus-pdp-matcher__upload-btn {
+  width: 100%;
+  min-height: var(--thrisus-touch-min);
+  padding: 0.5rem 0.9rem;
+  border-radius: 0.75rem;
+  border: 1px dashed #c6a365;
+  background: #fcfbf9;
+  color: #2d0e45;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.thrisus-search-drawer__voice {
+  min-width: var(--thrisus-touch-min);
+  min-height: var(--thrisus-touch-min);
+  border-radius: 0.625rem;
+  border: 1px solid rgba(198, 163, 101, 0.4);
+  background: #fcfbf9;
+  color: #2d0e45;
+  font-size: 1rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.thrisus-search-drawer__voice--active {
+  background: #2d0e45;
+  color: #fdd177;
+  border-color: #fdd177;
+}
+
+.thrisus-search-drawer__voice-hint {
+  margin: 0.35rem 0 0;
+  font-size: 0.78125rem;
+  font-weight: 600;
+  color: #2d0e45;
+}
+
+/* Swipeable Sparkle Video Slide & Amazon-Style Full-Screen Zoom */
+.thrisus-pdp-gallery__video-slide {
+  background: #1e0836;
+}
+
+.thrisus-pdp-gallery__video-el {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.thrisus-pdp-reel-player {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.thrisus-pdp-reel-player__img {
+  transition: transform 6s ease-in-out;
+}
+
+@keyframes thrisusReelShimmer {
+  0% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: scale(1.08) translate3d(-1.5%, -1.5%, 0);
+  }
+  100% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+}
+
+.thrisus-pdp-reel-player__img--playing {
+  animation: thrisusReelShimmer 7s ease-in-out infinite;
+}
+
+.thrisus-pdp-reel-player__scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(30, 8, 54, 0.38) 0%, transparent 45%, rgba(30, 8, 54, 0.48) 100%);
+  pointer-events: none;
+}
+
+.thrisus-pdp-reel-player__badge {
+  position: absolute;
+  top: 0.75rem;
+  left: 0.75rem;
+  right: 0.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  background: rgba(45, 14, 69, 0.85);
+  border: 1px solid rgba(253, 209, 119, 0.5);
+  color: #fdd177;
+  font-size: 0.75rem;
+  font-weight: 700;
+  z-index: 3;
+}
+
+.thrisus-pdp-reel-player__toggle {
+  min-height: 32px;
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  border: 1px solid #fdd177;
+  background: #fdd177;
+  color: #2d0e45;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.thrisus-pdp-gallery__video-dot {
+  width: 1.375rem;
+  height: 1.375rem;
+  border-radius: 999px;
+  background: #f5f0f9;
+  color: #2d0e45;
+  border: 1px solid rgba(198, 163, 101, 0.55);
+  font-size: 0.62rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.thrisus-pdp-gallery__dot-btn--active .thrisus-pdp-gallery__video-dot {
+  background: #2d0e45;
+  color: #fdd177;
+  border-color: #2d0e45;
+}
+
+.thrisus-amazon-zoom-modal {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  z-index: var(--thrisus-z-drawer);
+  background: #fcfbf9;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.thrisus-amazon-zoom-modal__topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.65rem 1rem;
+  background: #ffffff;
+  border-bottom: 1px solid rgba(198, 163, 101, 0.28);
+  flex-shrink: 0;
+}
+
+.thrisus-amazon-zoom-modal__meta {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-width: 0;
+}
+
+.thrisus-amazon-zoom-modal__count {
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  background: #2d0e45;
+  color: #fdd177;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.thrisus-amazon-zoom-modal__hint {
+  font-size: 0.78125rem;
+  color: #5c4b6e;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.thrisus-amazon-zoom-modal__stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: #ffffff;
+  touch-action: none;
+  user-select: none;
+  cursor: zoom-in;
+}
+
+.thrisus-amazon-zoom-modal__stage--pannable {
+  cursor: grab;
+}
+
+.thrisus-amazon-zoom-modal__stage--pannable:active {
+  cursor: grabbing;
+}
+
+.thrisus-amazon-zoom-modal__img {
+  object-fit: contain;
+  display: block;
+}
+
+.thrisus-amazon-zoom-modal__footer {
+  flex-shrink: 0;
+  padding: 0.65rem 1rem calc(0.75rem + env(safe-area-inset-bottom, 0px));
+  background: #ffffff;
+  border-top: 1px solid rgba(198, 163, 101, 0.28);
+  display: grid;
+  gap: 0.6rem;
+}
+
+.thrisus-amazon-zoom-modal__thumbs {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  overflow-x: auto;
+  padding-bottom: 0.15rem;
+}
+
+.thrisus-amazon-zoom-thumb {
+  position: relative;
+  width: 52px;
+  height: 64px;
+  padding: 0;
+  border-radius: 0.5rem;
+  overflow: hidden;
+  border: 2px solid rgba(198, 163, 101, 0.35);
+  background: #fcfbf9;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.thrisus-amazon-zoom-thumb--active {
+  border-color: #2d0e45;
+  box-shadow: 0 0 0 2px #fdd177;
+}
+
+.thrisus-amazon-zoom-thumb__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.thrisus-amazon-zoom-thumb__play {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(45, 14, 69, 0.48);
+  color: #fdd177;
+  font-size: 0.9rem;
+}
+
+/* react-zoom-pan-pinch inline + full-screen wrappers & Desktop Hover Flyout */
+.thrisus-pdp-inline-zoom-wrap,
+.thrisus-pdp-inline-zoom-content {
+  width: 100% !important;
+  height: 100% !important;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.thrisus-pdp-gallery__reset-pill {
+  position: absolute;
+  top: var(--thrisus-space-3);
+  right: var(--thrisus-space-3);
+  z-index: 6;
+}
+
+.thrisus-amazon-zoom-wrapper,
+.thrisus-amazon-zoom-content {
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.thrisus-pdp-hover-lens,
+.thrisus-pdp-hover-flyout {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .thrisus-pdp-gallery__viewport {
+    overflow: visible;
+  }
+
+  .thrisus-pdp-gallery__track {
+    border-radius: var(--thrisus-radius-lg);
+    overflow-x: auto;
+  }
+
+  .thrisus-pdp-hover-lens {
+    display: block;
+    position: absolute;
+    width: 120px;
+    height: 150px;
+    transform: translate(-50%, -50%);
+    border: 2px solid #c6a365;
+    background: rgba(253, 209, 119, 0.16);
+    box-shadow: 0 4px 16px rgba(45, 14, 69, 0.2);
+    pointer-events: none;
+    z-index: 5;
+  }
+
+  .thrisus-pdp-hover-flyout {
+    display: block;
+    position: absolute;
+    top: 0;
+    left: calc(100% + 16px);
+    width: 420px;
+    height: 525px;
+    border-radius: 1rem;
+    border: 1.5px solid #c6a365;
+    background-color: #ffffff;
+    background-repeat: no-repeat;
+    background-size: 280% 280%;
+    box-shadow: 0 20px 44px rgba(45, 14, 69, 0.22);
+    pointer-events: none;
+    z-index: 60;
+    overflow: hidden;
+  }
+
+  .thrisus-pdp-hover-flyout__badge {
+    position: absolute;
+    top: 0.75rem;
+    left: 0.75rem;
+    padding: 0.25rem 0.65rem;
+    border-radius: 999px;
+    background: rgba(45, 14, 69, 0.9);
+    color: #fdd177;
+    font-size: 0.72rem;
+    font-weight: 700;
+  }
+}
+
+/* Stage B: MediaPipe Anatomical Tracking & Mirror Compositing */
+.thrisus-tryon-status-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.45rem;
+}
+
+.thrisus-tryon-ai-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  background: #f5f0f9;
+  border: 1px solid rgba(198, 163, 101, 0.5);
+  color: #2d0e45;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.thrisus-tryon-reset-link {
+  min-height: 36px;
+  padding: 0.2rem 0.55rem;
+  border: 0;
+  background: transparent;
+  color: #2d0e45;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.thrisus-tryon-stage__media--mirrored {
+  transform: scaleX(-1);
+}
+
+.thrisus-tryon-overlay-piece--skin-shadow {
+  filter: drop-shadow(0 10px 14px rgba(28, 12, 8, 0.34));
+}
+
+.thrisus-tryon-overlay-piece--ear {
+  width: 18%;
+  max-width: 78px;
+}
+
+.thrisus-tryon-bottom-bar {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.55rem;
+}
+
+
+
+
+
+
+
+/* ==========================================================================
+ * Responsive Media Queries: Tablet (768px), Windows Laptop (1024px–1366px),
+ * and Wide Desktop (1440px–1920px+)
+ * ========================================================================== */
+
+@media (min-width: 48rem) {
+  /* Tablet Footer 3-column layout & Vault side-by-side */
+  .thrisus-footer__vault-card {
+    grid-template-columns: 1.2fr 1fr;
+    align-items: center;
+    padding: var(--thrisus-space-6) var(--thrisus-space-6);
+  }
+
+  .thrisus-footer__grid {
+    grid-template-columns: 1.35fr 1fr 1fr;
+    gap: var(--thrisus-space-6);
+  }
+
+  /* Center the language selector dialog cleanly on tablet & desktop */
+  .thrisus-lang-backdrop {
+    align-items: center;
+    padding: 1.5rem;
+  }
+
+  .thrisus-lang-sheet {
+    border-radius: 1.5rem;
+    padding: 1.5rem;
+  }
+
+  .thrisus-lang-sheet__handle {
+    display: none;
+  }
+}
+
+@media (min-width: 64rem) and (max-width: 75rem) {
+  /* Compact horizontal spacing for 1024px–1200px Windows laptops */
+  .thrisus-desktop-nav__list {
+    gap: 0.125rem;
+  }
+
+  .thrisus-desktop-nav__link {
+    padding: 0.375rem 0.4375rem;
+    font-size: 0.75rem;
+  }
+}
+
+@media (min-width: 80rem) {
+  /* Standard 1280px–1366px Windows/Desktop hero & section breathing room */
+  .thrisus-hero--bleed {
+    min-height: 34rem;
+    padding-block: 5.5rem 4rem;
+  }
+
+  .thrisus-hero__content {
+    max-width: 38rem;
+  }
+
+  .thrisus-home-section {
+    margin-top: var(--thrisus-space-10);
+  }
+}
+
+@media (min-width: 90rem) {
+  /* Large 1440px+ Desktop / Windows monitors */
+  :root {
+    --thrisus-container-max: 80rem; /* 1280px */
+  }
+
+  .thrisus-product-grid {
+    gap: var(--thrisus-space-5);
+  }
+}
+
+@media (min-width: 112.5rem) {
+  /* Ultra-wide 1800px–1920px+ Desktop displays */
+  :root {
+    --thrisus-container-max: 85rem; /* 1360px */
+  }
+
+  .thrisus-hero--bleed {
+    min-height: 36rem;
+  }
 }

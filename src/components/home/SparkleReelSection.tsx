@@ -25,8 +25,8 @@ export function SparkleReelSection({ products }: SparkleReelSectionProps) {
     >
       <SectionHeading
         id="sparkle-motion-heading"
-        title="@ThrisusJewels"
-        subtitle="Tag #ThrisusStyle to be featured"
+        title="@ThrishusOrnaments"
+        subtitle="Tag #ThrishusOrnaments to be featured"
         action={
           <Link href="/collections/new-arrivals" className="thrisus-follow-pill">
             Follow

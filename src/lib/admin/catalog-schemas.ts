@@ -230,7 +230,7 @@ export const productImageAttachSchema = z
       .trim()
       .min(2, "Alt text is required for accessibility.")
       .max(200),
-    role: z.enum(["hero", "detail", "lifestyle"]).default("detail"),
+    role: z.enum(["hero", "detail", "lifestyle", "cutout"]).default("detail"),
     width: z.coerce.number().int().min(1).max(10000).nullable().optional().default(null),
     height: z.coerce.number().int().min(1).max(10000).nullable().optional().default(null),
     bytes: z.coerce.number().int().min(1).max(5 * 1024 * 1024).nullable().optional().default(null),

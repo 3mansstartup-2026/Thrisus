@@ -41,6 +41,43 @@ const REEL_ORDERED_FALLBACKS: readonly string[] = [
   "/images/thrisus/reel-heritage-drape.jpg",
 ];
 
+const PRODUCT_SLUG_CUTOUT_MAP: Readonly<Record<string, string>> = {
+  "synthetic-haram-set": "/images/thrisus/cutouts/cutout-haram-set.png",
+  "synthetic-bridal-choker-suite": "/images/thrisus/cutouts/cutout-bridal-choker.png",
+  "synthetic-jhumka-pair": "/images/thrisus/cutouts/cutout-jhumka-pair.png",
+  "synthetic-kundan-bangle-pair": "/images/thrisus/cutouts/cutout-kundan-bangles.png",
+};
+
+/**
+ * Resolves a pre-extracted transparent RGBA PNG cutout for Try-On when a live
+ * DB `cutout` image is not yet attached.
+ */
+export function resolveProductCutoutImageUrl(params: {
+  slug?: string | null;
+  categorySlug?: string | null;
+}): string {
+  const s = (params.slug ?? "").toLowerCase();
+  if (PRODUCT_SLUG_CUTOUT_MAP[s]) {
+    return PRODUCT_SLUG_CUTOUT_MAP[s]!;
+  }
+  const cat = (params.categorySlug ?? "").toLowerCase();
+  if (s.includes("bangle") || s.includes("kada") || cat.includes("bangle")) {
+    return "/images/thrisus/cutouts/cutout-kundan-bangles.png";
+  }
+  if (
+    s.includes("jhumka") ||
+    s.includes("earring") ||
+    s.includes("chandbali") ||
+    cat.includes("earring")
+  ) {
+    return "/images/thrisus/cutouts/cutout-jhumka-pair.png";
+  }
+  if (s.includes("choker") || s.includes("bridal") || cat.includes("bridal")) {
+    return "/images/thrisus/cutouts/cutout-bridal-choker.png";
+  }
+  return "/images/thrisus/cutouts/cutout-haram-set.png";
+}
+
 function matchProductStudioImage(slug?: string | null, categorySlug?: string | null): string {
   const s = (slug ?? "").toLowerCase();
   if (PRODUCT_SLUG_IMAGE_MAP[s]) {

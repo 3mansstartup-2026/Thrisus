@@ -20,7 +20,7 @@ export default function GlobalNotFoundPage() {
         </h1>
         <p className="thrisus-empty-state__copy">
           The page you requested may have moved or is not available yet. Explore
-          our curated collections or return to the THRISUS storefront home.
+          our curated collections or return to the THRISHU’S ORNAMENTS home page.
         </p>
         <div className="thrisus-plp__empty-actions">
           <Button href="/collections" variant="primary">
