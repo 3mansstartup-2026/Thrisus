@@ -146,6 +146,42 @@ export type Database = {
         };
         Relationships: [];
       };
+      inventory_movements: {
+        Row: {
+          actor_user_id: string;
+          balance_after: number;
+          created_at: string;
+          delta_quantity: number;
+          id: string;
+          idempotency_key: string;
+          order_ref: string | null;
+          reason: string;
+          variant_id: string;
+        };
+        Insert: {
+          actor_user_id: string;
+          balance_after: number;
+          created_at?: string;
+          delta_quantity: number;
+          id?: string;
+          idempotency_key: string;
+          order_ref?: string | null;
+          reason: string;
+          variant_id: string;
+        };
+        Update: {
+          actor_user_id?: string;
+          balance_after?: number;
+          created_at?: string;
+          delta_quantity?: number;
+          id?: string;
+          idempotency_key?: string;
+          order_ref?: string | null;
+          reason?: string;
+          variant_id?: string;
+        };
+        Relationships: [];
+      };
       product_images: {
         Row: {
           alt_text: string;
@@ -392,6 +428,153 @@ export type Database = {
         };
         Relationships: [];
       };
+      promotion_redemptions: {
+        Row: {
+          created_at: string;
+          discount_paise: number;
+          id: string;
+          idempotency_key: string;
+          order_reference: string;
+          promotion_id: string;
+          user_id: string | null;
+        };
+        Insert: {
+          created_at?: string;
+          discount_paise: number;
+          id?: string;
+          idempotency_key: string;
+          order_reference: string;
+          promotion_id: string;
+          user_id?: string | null;
+        };
+        Update: {
+          created_at?: string;
+          discount_paise?: number;
+          id?: string;
+          idempotency_key?: string;
+          order_reference?: string;
+          promotion_id?: string;
+          user_id?: string | null;
+        };
+        Relationships: [];
+      };
+      promotions: {
+        Row: {
+          active: boolean;
+          code: string;
+          created_at: string;
+          created_by: string | null;
+          description: string | null;
+          discount_type: string;
+          discount_value: number;
+          expires_at: string;
+          id: string;
+          max_discount_paise: number;
+          min_order_paise: number;
+          per_user_limit: number;
+          stackable: boolean;
+          starts_at: string;
+          updated_at: string;
+          updated_by: string | null;
+          usage_limit: number;
+          used_count: number;
+        };
+        Insert: {
+          active?: boolean;
+          code: string;
+          created_at?: string;
+          created_by?: string | null;
+          description?: string | null;
+          discount_type: string;
+          discount_value: number;
+          expires_at: string;
+          id?: string;
+          max_discount_paise: number;
+          min_order_paise?: number;
+          per_user_limit?: number;
+          stackable?: boolean;
+          starts_at?: string;
+          updated_at?: string;
+          updated_by?: string | null;
+          usage_limit: number;
+          used_count?: number;
+        };
+        Update: {
+          active?: boolean;
+          code?: string;
+          created_at?: string;
+          created_by?: string | null;
+          description?: string | null;
+          discount_type?: string;
+          discount_value?: number;
+          expires_at?: string;
+          id?: string;
+          max_discount_paise?: number;
+          min_order_paise?: number;
+          per_user_limit?: number;
+          stackable?: boolean;
+          starts_at?: string;
+          updated_at?: string;
+          updated_by?: string | null;
+          usage_limit?: number;
+          used_count?: number;
+        };
+        Relationships: [];
+      };
+      reviews: {
+        Row: {
+          author_display_name: string;
+          body: string;
+          created_at: string;
+          id: string;
+          moderated_at: string | null;
+          moderated_by: string | null;
+          moderation_notes: string | null;
+          moderation_state: string;
+          order_reference: string | null;
+          product_id: string;
+          rating: number;
+          title: string | null;
+          updated_at: string;
+          user_id: string | null;
+          verified_purchase: boolean;
+        };
+        Insert: {
+          author_display_name: string;
+          body: string;
+          created_at?: string;
+          id?: string;
+          moderated_at?: string | null;
+          moderated_by?: string | null;
+          moderation_notes?: string | null;
+          moderation_state?: string;
+          order_reference?: string | null;
+          product_id: string;
+          rating: number;
+          title?: string | null;
+          updated_at?: string;
+          user_id?: string | null;
+          verified_purchase?: boolean;
+        };
+        Update: {
+          author_display_name?: string;
+          body?: string;
+          created_at?: string;
+          id?: string;
+          moderated_at?: string | null;
+          moderated_by?: string | null;
+          moderation_notes?: string | null;
+          moderation_state?: string;
+          order_reference?: string | null;
+          product_id?: string;
+          rating?: number;
+          title?: string | null;
+          updated_at?: string;
+          user_id?: string | null;
+          verified_purchase?: boolean;
+        };
+        Relationships: [];
+      };
       staff_members: {
         Row: {
           active: boolean;
@@ -490,6 +673,22 @@ export type Database = {
       };
     };
     Functions: {
+      adjust_variant_stock: {
+        Args: {
+          p_delta: number;
+          p_idempotency_key: string;
+          p_order_ref?: string | null;
+          p_reason: string;
+          p_variant_id: string;
+        };
+        Returns: {
+          duplicate: boolean;
+          movement_id: string;
+          reserved_quantity: number;
+          stock_quantity: number;
+          variant_id: string;
+        }[];
+      };
       current_staff_role: {
         Args: Record<PropertyKey, never>;
         Returns: StaffRole | null;
@@ -499,6 +698,22 @@ export type Database = {
           required_roles?: StaffRole[] | null;
         };
         Returns: boolean;
+      };
+      redeem_promotion_atomic: {
+        Args: {
+          p_code: string;
+          p_idempotency_key: string;
+          p_order_reference: string;
+          p_subtotal_paise: number;
+          p_user_id?: string | null;
+        };
+        Returns: {
+          discount_paise: number;
+          duplicate: boolean;
+          promotion_id: string;
+          redemption_id: string;
+          remaining_uses: number;
+        }[];
       };
       set_default_address: {
         Args: {
