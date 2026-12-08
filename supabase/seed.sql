@@ -230,5 +230,57 @@ BEGIN
   VALUES
     ('ffffffff-ffff-4fff-8fff-fffffffffff2', 'ffffffff-ffff-4fff-8fff-fffffffffff1', v_customer_a, v_prod_active)
   ON CONFLICT (user_id, product_id) DO NOTHING;
+
+  -- 10. Seed synthetic promotions (active capped vs expired) & sample pending review
+  INSERT INTO public.promotions (
+    id, code, description, discount_type, discount_value, max_discount_paise,
+    min_order_paise, usage_limit, used_count, per_user_limit, stackable,
+    starts_at, expires_at, active, created_by
+  )
+  VALUES
+    (
+      '12121212-1212-4121-8121-121212121201',
+      'FESTIVE10',
+      'Synthetic 10% capped fixture promotion',
+      'percent', 10, 50000, 100000, 50, 0, 1, false,
+      now() - interval '1 day', now() + interval '30 days', true, v_owner
+    ),
+    (
+      '12121212-1212-4121-8121-121212121202',
+      'EXPIRED20',
+      'Synthetic expired fixture promotion',
+      'percent', 20, 50000, 100000, 10, 0, 1, false,
+      now() - interval '30 days', now() - interval '1 day', true, v_owner
+    )
+  ON CONFLICT (code) DO NOTHING;
+
+  INSERT INTO public.reviews (
+    id, product_id, user_id, author_display_name, rating, title, body,
+    verified_purchase, moderation_state
+  )
+  VALUES
+    (
+      '13131313-1313-4131-8131-131313131301',
+      v_prod_active,
+      v_customer_a,
+      'Customer A',
+      5,
+      'Synthetic pending review',
+      'Synthetic pending review fixture awaiting staff moderation.',
+      false,
+      'pending'
+    ),
+    (
+      '13131313-1313-4131-8131-131313131302',
+      v_prod_bridal,
+      v_customer_b,
+      'Customer B',
+      4,
+      'Synthetic approved review',
+      'Synthetic approved review fixture visible publicly.',
+      true,
+      'approved'
+    )
+  ON CONFLICT (id) DO NOTHING;
 END
 $$;
