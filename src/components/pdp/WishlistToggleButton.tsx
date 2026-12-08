@@ -69,7 +69,7 @@ export function WishlistToggleButton({
         aria-pressed={saved}
         disabled={pending}
         onClick={handleToggle}
-        data-testid="pdp-wishlist-toggle"
+        data-testid="pdp-save-wishlist-button"
       >
         <HeartIcon />
         <span>

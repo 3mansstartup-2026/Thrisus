@@ -23,7 +23,9 @@ test("protected account routes and wishlist API fail closed when unauthenticated
   }
 
   await page.goto("/auth/sign-in?next=%2Faccount&reason=session_expired");
-  await expect(page.getByRole("alert")).toContainText("Your session has expired");
+  await expect(page.getByTestId("auth-session-expired-alert")).toContainText(
+    "Your session has expired"
+  );
 
   const wishlistGet = await request.get("/api/wishlist");
   expect(wishlistGet.status()).toBe(401);
@@ -61,11 +63,12 @@ for (const vp of VIEWPORTS) {
     );
 
     await page.goto("/auth/sign-in");
-    await expect(page.getByLabel("Email")).toHaveAttribute(
+    const main = page.locator("main");
+    await expect(main.getByLabel("Email", { exact: true })).toHaveAttribute(
       "autocomplete",
       "email"
     );
-    await expect(page.getByLabel("Password")).toHaveAttribute(
+    await expect(main.getByLabel("Password", { exact: true })).toHaveAttribute(
       "autocomplete",
       "current-password"
     );
@@ -86,7 +89,7 @@ test("PDP wishlist action prompts sign-in cleanly on 360px mobile without overfl
   await page.setViewportSize({ width: 360, height: 800 });
   await page.goto("/products/synthetic-haram-set");
 
-  const wishlistBtn = page.getByTestId("pdp-wishlist-toggle");
+  const wishlistBtn = page.getByTestId("pdp-save-wishlist-button");
   await expect(wishlistBtn).toBeVisible();
   const box = await wishlistBtn.boundingBox();
   expect(box).not.toBeNull();
@@ -117,9 +120,10 @@ test("live customer account, address CRUD, orders shell, wishlist, and logout fl
 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/auth/sign-in?next=%2Faccount%2Faddresses");
-  await page.getByLabel("Email").fill(email);
-  await page.getByLabel("Password").fill(password);
-  await page.getByRole("button", { name: "Sign in" }).click();
+  const main = page.locator("main");
+  await main.getByLabel("Email", { exact: true }).fill(email);
+  await main.getByLabel("Password", { exact: true }).fill(password);
+  await main.getByRole("button", { name: "Sign in" }).click();
 
   await expect(page).toHaveURL(/\/account\/addresses/);
 

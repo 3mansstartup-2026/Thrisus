@@ -35,13 +35,21 @@ export default async function SignInPage({
           </p>
 
           {reasonParam === "session_expired" ? (
-            <p className="auth-alert auth-alert-error" role="alert">
+            <p
+              className="auth-alert auth-alert-error"
+              role="alert"
+              data-testid="auth-session-expired-alert"
+            >
               Your session has expired. Please sign in again to continue.
             </p>
           ) : null}
 
           {errorParam === "callback_failed" ? (
-            <p className="auth-alert auth-alert-error" role="alert">
+            <p
+              className="auth-alert auth-alert-error"
+              role="alert"
+              data-testid="auth-callback-error-alert"
+            >
               Sign-in verification link expired or invalid. Please sign in again.
             </p>
           ) : null}
