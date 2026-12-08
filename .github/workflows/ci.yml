@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main, develop]
+  push:
+    branches: [main, develop, "feature/**"]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Typecheck, Lint, OpenNext Build & Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate Cloudflare Worker binding types
+        run: npm run cf-typegen
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Build OpenNext Worker bundle
+        run: npm run build:worker
+
+      - name: Run security and unit checks
+        run: npm run test:security && npm run test:unit
+
+      - name: Install Playwright Chromium for E2E checks
+        run: npx playwright install --with-deps chromium
+
+      - name: Run @smoke and @responsive checks against OpenNext Worker preview
+        env:
+          CI: "true"
+        run: npm run test:e2e
