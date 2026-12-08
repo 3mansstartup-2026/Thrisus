@@ -46,11 +46,14 @@ describe("@security server-only service-role boundary", () => {
     const files = collectSourceFiles(SRC_DIR);
     const forbiddenClientRefs = [
       "SUPABASE_SERVICE_ROLE_KEY",
+      "CLOUDINARY_API_SECRET",
       "@/lib/supabase/admin",
       "@/lib/env.server",
       "@/lib/supabase/server",
       "@/lib/auth/session",
+      "@/lib/media/cloudinary",
       "createSupabaseAdminClient",
+      "createSignedCloudinaryUpload",
     ];
 
     for (const filePath of files) {
