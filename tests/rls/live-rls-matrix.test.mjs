@@ -1,0 +1,112 @@
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+import { createClient } from "@supabase/supabase-js";
+
+const SUPABASE_URL = process.env.SUPABASE_TEST_URL;
+const SUPABASE_ANON_KEY = process.env.SUPABASE_TEST_PUBLISHABLE_KEY;
+const SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_TEST_SERVICE_ROLE_KEY;
+const SEED_PASSWORD = process.env.SUPABASE_SEED_PASSWORD ?? "ThrisusSeed#2026";
+
+function requireLiveEnv() {
+  if (!SUPABASE_URL || !SUPABASE_ANON_KEY || !SUPABASE_SERVICE_ROLE_KEY) {
+    throw new Error(
+      "Live @rls matrix requires SUPABASE_TEST_URL, SUPABASE_TEST_PUBLISHABLE_KEY, and SUPABASE_TEST_SERVICE_ROLE_KEY pointing to a seeded local/staging Supabase instance."
+    );
+  }
+}
+
+async function signInAs(email) {
+  const client = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+    auth: { autoRefreshToken: false, persistSession: false },
+  });
+  const { data, error } = await client.auth.signInWithPassword({
+    email,
+    password: SEED_PASSWORD,
+  });
+  assert.equal(error, null, `Failed to sign in seeded fixture ${email}: ${error?.message}`);
+  assert.ok(data.user, `No user returned for ${email}`);
+  return { client, user: data.user };
+}
+
+describe("@rls live Supabase allow/deny matrix", () => {
+  it("verifies anon, Customer A/B, Owner, Catalog Manager, Fulfillment, and Support policies against seeded Supabase @rls-live", async () => {
+    requireLiveEnv();
+
+    const anonClient = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+      auth: { autoRefreshToken: false, persistSession: false },
+    });
+
+    // 1. Anon: sees active products only; denied profiles/addresses/inventory
+    const { data: anonProducts, error: anonProdErr } = await anonClient
+      .from("products")
+      .select("id, status");
+    assert.equal(anonProdErr, null);
+    assert.ok(anonProducts.every((p) => p.status === "active"));
+
+    const { error: anonProfileErr } = await anonClient
+      .from("profiles")
+      .select("id");
+    assert.ok(anonProfileErr, "anon must be denied profiles");
+
+    const { error: anonInvErr } = await anonClient
+      .from("product_inventory")
+      .select("variant_id");
+    assert.ok(anonInvErr, "anon must be denied product_inventory");
+
+    // 2. Customer A & Customer B isolation
+    const { client: custA, user: userA } = await signInAs("customer-a@thrisus.test");
+    const { client: custB, user: userB } = await signInAs("customer-b@thrisus.test");
+
+    const { data: aAddresses } = await custA.from("addresses").select("user_id");
+    assert.ok(aAddresses && aAddresses.every((row) => row.user_id === userA.id));
+
+    const { data: aReadsB } = await custA
+      .from("addresses")
+      .select("id")
+      .eq("user_id", userB.id);
+    assert.deepEqual(aReadsB, [], "Customer A cannot read Customer B addresses");
+
+    const { error: aRoleEscalation } = await custA
+      .from("staff_members")
+      .insert({ user_id: userA.id, role: "owner" });
+    assert.ok(aRoleEscalation, "Customer A cannot insert into staff_members");
+
+    const { data: bReadsAProfile } = await custB
+      .from("profiles")
+      .select("id")
+      .eq("id", userA.id);
+    assert.deepEqual(bReadsAProfile, [], "Customer B cannot read Customer A profile");
+
+    // 3. Staff roles
+    const { client: owner } = await signInAs("owner@thrisus.test");
+    const { data: ownerStaffList } = await owner.from("staff_members").select("user_id");
+    assert.ok(ownerStaffList && ownerStaffList.length >= 4);
+
+    const { client: catalogMgr } = await signInAs("catalog@thrisus.test");
+    const { data: catProducts } = await catalogMgr.from("products").select("status");
+    assert.ok(catProducts && catProducts.some((p) => p.status === "draft"));
+
+    const { client: fulfillment } = await signInAs("fulfillment@thrisus.test");
+    const { error: fulfillCreateProd } = await fulfillment.from("products").insert({
+      slug: "blocked-fulfillment-prod",
+      sku: "BLK-001",
+      title: "Blocked",
+      mrp_paise: 100,
+      price_paise: 100,
+    });
+    assert.ok(fulfillCreateProd, "Fulfillment cannot create catalog products");
+
+    const { client: support } = await signInAs("support@thrisus.test");
+    const { data: supportReadA } = await support
+      .from("profiles")
+      .select("id")
+      .eq("id", userA.id);
+    assert.equal(supportReadA?.length, 1, "Support can read customer profile for support");
+
+    const { error: supportWriteInv } = await support
+      .from("product_inventory")
+      .update({ stock_quantity: 999 })
+      .neq("stock_quantity", -1);
+    assert.ok(supportWriteInv, "Support cannot modify inventory");
+  });
+});
