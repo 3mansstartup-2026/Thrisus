@@ -7,10 +7,11 @@ Mobile-first imitation-jewelry e-commerce storefront built with **Next.js + Type
 - Delivery plan: [THRISUS_ECOMMERCE_DELIVERY_PLAN.md](docs/THRISUS_ECOMMERCE_DELIVERY_PLAN.md)
 - Execution guide: [THRISUS_Build_Execution_Guide.md](docs/THRISUS_Build_Execution_Guide.md)
 - Runtime ADR: [ADR-001-opennext-cloudflare-workers.md](docs/adr/ADR-001-opennext-cloudflare-workers.md)
+- Supabase & RLS testing guide: [supabase-testing.md](docs/supabase-testing.md)
 
 ## Prerequisites
 
-- Node.js `>= 22` (CI runs Node 22)
+- Node.js `>= 22.18` (CI runs Node 22)
 - npm
 - Linux / WSL2 recommended for OpenNext production builds (see ADR-001)
 
