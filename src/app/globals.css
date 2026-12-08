@@ -1910,3 +1910,437 @@ textarea {
     display: none;
   }
 }
+
+
+/* ==========================================================================
+ * Collections, Search & Mobile Filter Sheet (T1.3)
+ * ========================================================================== */
+
+.thrisus-plp {
+  display: grid;
+  gap: var(--thrisus-space-4);
+}
+
+.thrisus-plp__hero {
+  display: grid;
+  gap: var(--thrisus-space-3);
+  padding: var(--thrisus-space-5);
+  border-radius: var(--thrisus-radius-lg);
+  background: linear-gradient(155deg, #ffffff 0%, #f5f0f9 100%);
+  border: 1px solid var(--thrisus-border-subtle);
+  border-top: 3px solid var(--thrisus-accent-gold);
+  box-shadow: var(--thrisus-shadow-sm);
+}
+
+.thrisus-plp__hero > .thrisus-badge {
+  justify-self: start;
+}
+
+.thrisus-plp__title {
+  margin: 0;
+  font-family: var(--thrisus-font-display);
+  font-size: clamp(1.625rem, 4.5vw, 2.5rem);
+  font-weight: 600;
+  line-height: 1.12;
+  color: var(--thrisus-brand-plum);
+}
+
+.thrisus-plp__description {
+  margin: 0;
+  font-size: var(--thrisus-text-sm);
+  color: var(--thrisus-ink-secondary);
+  max-width: 60ch;
+}
+
+.thrisus-plp__cat-pills {
+  display: flex;
+  gap: var(--thrisus-space-2);
+  overflow-x: auto;
+  padding-bottom: 0.25rem;
+  scrollbar-width: thin;
+}
+
+.thrisus-chip-link--active {
+  background: var(--thrisus-brand-plum);
+  color: var(--thrisus-ink-on-plum);
+  border-color: var(--thrisus-brand-plum);
+}
+
+.thrisus-chip-link--active:hover {
+  background: var(--thrisus-brand-plum-hover);
+}
+
+.thrisus-plp__search-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--thrisus-space-2);
+}
+
+.thrisus-plp__search-input {
+  flex: 1 1 13rem;
+  min-width: 0;
+  min-height: var(--thrisus-touch-min);
+  padding: 0.625rem 0.875rem;
+  border-radius: var(--thrisus-radius-md);
+  border: 1px solid var(--thrisus-border-strong);
+  background: var(--thrisus-surface-primary);
+  color: var(--thrisus-ink-primary);
+  font-size: var(--thrisus-text-base);
+}
+
+.thrisus-plp__alert {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--thrisus-space-2);
+  padding: var(--thrisus-space-3) var(--thrisus-space-4);
+  border-radius: var(--thrisus-radius-md);
+  background: var(--thrisus-status-error-bg);
+  border: 1px solid var(--thrisus-status-error-border);
+  color: var(--thrisus-status-error-ink);
+  font-size: var(--thrisus-text-sm);
+}
+
+.thrisus-plp__alert-reset {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--thrisus-touch-min);
+  font-weight: 700;
+  color: var(--thrisus-brand-plum);
+}
+
+/* --- Sticky Filter & Sort Toolbar --- */
+.thrisus-plp-toolbar {
+  position: sticky;
+  top: var(--thrisus-header-height);
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--thrisus-space-2);
+  min-height: var(--thrisus-touch-min);
+  padding: 0.375rem var(--thrisus-space-3);
+  border-radius: var(--thrisus-radius-md);
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--thrisus-border-subtle);
+  box-shadow: var(--thrisus-shadow-sm);
+}
+
+.thrisus-plp-toolbar__left {
+  display: flex;
+  align-items: center;
+  gap: var(--thrisus-space-3);
+  min-width: 0;
+}
+
+.thrisus-plp-toolbar__filter-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4375rem;
+  min-height: var(--thrisus-touch-min);
+  min-width: var(--thrisus-touch-min);
+  padding: 0.5rem 0.875rem;
+  border-radius: var(--thrisus-radius-md);
+  border: 1px solid var(--thrisus-brand-plum);
+  background: var(--thrisus-surface-soft);
+  color: var(--thrisus-brand-plum);
+  font-size: var(--thrisus-text-sm);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.thrisus-plp-toolbar__filter-btn:hover {
+  background: var(--thrisus-surface-tint);
+}
+
+.thrisus-plp-toolbar__count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.25rem;
+  height: 1.25rem;
+  padding-inline: 0.3125rem;
+  border-radius: var(--thrisus-radius-pill);
+  background: var(--thrisus-brand-plum);
+  color: var(--thrisus-ink-on-plum);
+  font-size: 0.6875rem;
+  font-weight: 700;
+}
+
+.thrisus-plp-toolbar__total {
+  margin: 0;
+  font-size: var(--thrisus-text-xs);
+  font-weight: 600;
+  color: var(--thrisus-ink-secondary);
+  white-space: nowrap;
+}
+
+.thrisus-plp-toolbar__sort {
+  flex-shrink: 0;
+}
+
+.thrisus-plp-toolbar__select {
+  min-height: var(--thrisus-touch-min);
+  max-width: 11.5rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--thrisus-radius-md);
+  border: 1px solid var(--thrisus-border-strong);
+  background: var(--thrisus-surface-primary);
+  color: var(--thrisus-ink-primary);
+  font-size: var(--thrisus-text-xs);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* --- Swipeable Active Filter Chips --- */
+.thrisus-filter-chips {
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.thrisus-filter-chips__list {
+  display: flex;
+  align-items: center;
+  gap: var(--thrisus-space-2);
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0.25rem;
+}
+
+.thrisus-filter-chips__item {
+  flex-shrink: 0;
+}
+
+.thrisus-filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: var(--thrisus-touch-min);
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--thrisus-radius-pill);
+  background: var(--thrisus-tag-lavender);
+  border: 1px solid var(--thrisus-border-strong);
+  color: var(--thrisus-brand-plum);
+  font-size: var(--thrisus-text-xs);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.thrisus-filter-chip:hover {
+  background: var(--thrisus-surface-tint);
+}
+
+.thrisus-filter-chip--clear {
+  background: var(--thrisus-surface-primary);
+  border-color: var(--thrisus-brand-plum);
+}
+
+/* --- PLP Grid & Swatches --- */
+.thrisus-plp-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--thrisus-space-3);
+}
+
+.thrisus-plp-card__swatch-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.thrisus-swatch-dot {
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: var(--thrisus-radius-pill);
+  border: 1px solid rgba(45, 14, 69, 0.35);
+  flex-shrink: 0;
+}
+
+.thrisus-plp-card__swatch-label {
+  font-size: 0.75rem;
+  color: var(--thrisus-ink-secondary);
+}
+
+/* --- Slide-Up Bottom Filter Sheet (~70vh mobile, side drawer desktop) --- */
+.thrisus-filter-sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: var(--thrisus-z-drawer);
+  height: 70dvh;
+  max-height: 85dvh;
+  display: flex;
+  flex-direction: column;
+  border-radius: 1.25rem 1.25rem 0 0;
+  background: var(--thrisus-surface-primary);
+  border-top: 2px solid var(--thrisus-accent-gold);
+  box-shadow: var(--thrisus-shadow-lg);
+}
+
+.thrisus-filter-sheet__handle {
+  width: 2.75rem;
+  height: 0.25rem;
+  margin: 0.625rem auto 0;
+  border-radius: var(--thrisus-radius-pill);
+  background: var(--thrisus-border-strong);
+  flex-shrink: 0;
+}
+
+.thrisus-filter-sheet__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--thrisus-space-2);
+  padding: var(--thrisus-space-3) var(--thrisus-space-4);
+  border-bottom: 1px solid var(--thrisus-border-subtle);
+}
+
+.thrisus-filter-sheet__title {
+  margin: 0;
+  font-family: var(--thrisus-font-display);
+  font-size: 1.375rem;
+  font-weight: 600;
+  color: var(--thrisus-brand-plum);
+}
+
+.thrisus-filter-sheet__body {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: var(--thrisus-space-4);
+  display: grid;
+  align-content: start;
+  gap: var(--thrisus-space-3);
+}
+
+.thrisus-filter-accordion {
+  border: 1px solid var(--thrisus-border-subtle);
+  border-radius: var(--thrisus-radius-md);
+  background: var(--thrisus-bg-canvas);
+}
+
+.thrisus-filter-accordion__summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--thrisus-touch-min);
+  padding: 0.625rem 0.875rem;
+  font-size: var(--thrisus-text-sm);
+  font-weight: 700;
+  color: var(--thrisus-brand-plum);
+  cursor: pointer;
+}
+
+.thrisus-filter-accordion__options {
+  display: grid;
+  gap: 0.125rem;
+  padding: 0 0.75rem 0.75rem;
+}
+
+.thrisus-filter-option {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: var(--thrisus-touch-min);
+  padding: 0.375rem 0.5rem;
+  border-radius: var(--thrisus-radius-sm);
+  font-size: var(--thrisus-text-sm);
+  color: var(--thrisus-ink-primary);
+  cursor: pointer;
+}
+
+.thrisus-filter-option:hover {
+  background: var(--thrisus-surface-soft);
+}
+
+.thrisus-filter-option input {
+  width: 1.125rem;
+  height: 1.125rem;
+  accent-color: var(--thrisus-brand-plum);
+}
+
+.thrisus-filter-sheet__footer {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--thrisus-space-3);
+  padding: var(--thrisus-space-3) var(--thrisus-space-4)
+    calc(var(--thrisus-space-3) + var(--thrisus-safe-bottom));
+  border-top: 1px solid var(--thrisus-border-subtle);
+  background: var(--thrisus-surface-primary);
+}
+
+.thrisus-plp__empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--thrisus-space-3);
+}
+
+.thrisus-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--thrisus-space-3);
+  margin-top: var(--thrisus-space-4);
+}
+
+.thrisus-pagination__status {
+  font-size: var(--thrisus-text-sm);
+  font-weight: 600;
+  color: var(--thrisus-ink-secondary);
+}
+
+.thrisus-pagination__disabled {
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.thrisus-plp-skeleton {
+  display: grid;
+  gap: var(--thrisus-space-4);
+}
+
+.thrisus-plp-skeleton__header {
+  height: 8rem;
+  border-radius: var(--thrisus-radius-lg);
+  background: var(--thrisus-surface-soft);
+}
+
+.thrisus-plp-skeleton__bar {
+  height: 3.25rem;
+  border-radius: var(--thrisus-radius-md);
+  background: var(--thrisus-surface-soft);
+}
+
+@media (min-width: 48rem) {
+  .thrisus-plp-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--thrisus-space-4);
+  }
+}
+
+@media (min-width: 64rem) {
+  .thrisus-plp-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .thrisus-filter-sheet {
+    top: 0;
+    left: auto;
+    right: 0;
+    bottom: 0;
+    width: min(92vw, 25rem);
+    height: 100dvh;
+    max-height: 100dvh;
+    border-radius: 0;
+    border-top: 0;
+    border-left: 2px solid var(--thrisus-accent-gold);
+  }
+
+  .thrisus-filter-sheet__handle {
+    display: none;
+  }
+}
