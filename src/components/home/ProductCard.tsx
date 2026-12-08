@@ -1,0 +1,152 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { useState } from "react";
+import { useStorefrontPreview } from "@/components/layout/StorefrontShell";
+import { Button } from "@/components/ui/Button";
+import {
+  computeDiscountPercent,
+  formatInrFromPaise,
+  formatProductBadgeLabel,
+} from "@/components/home/formatters";
+import type { PublicProductCardDTO } from "@/lib/catalog/types";
+
+export interface ProductCardProps {
+  product: PublicProductCardDTO;
+  priorityImage?: boolean;
+}
+
+/**
+ * 4:5 portrait product card displaying soft lavender badges (#E9DDF4),
+ * deterministic INR paise pricing, stock state, and a >= 44x44 px "+ Quick Add"
+ * preview action.
+ */
+export function ProductCard({ product, priorityImage = false }: ProductCardProps) {
+  const { addPreviewItem } = useStorefrontPreview();
+  const [imageFailed, setImageFailed] = useState(false);
+  const [justAdded, setJustAdded] = useState(false);
+
+  const badgeText = formatProductBadgeLabel(product.badgeLabel);
+  const discountPct = computeDiscountPercent(product.mrpPaise, product.pricePaise);
+  const productHref = `/products/${encodeURIComponent(product.slug)}`;
+  const showImage = Boolean(product.heroImage?.url) && !imageFailed;
+
+  const handleQuickAdd = () => {
+    if (!product.inStock) {
+      return;
+    }
+    addPreviewItem(product.title);
+    setJustAdded(true);
+    window.setTimeout(() => setJustAdded(false), 1600);
+  };
+
+  return (
+    <article
+      className="thrisus-product-card"
+      data-testid={`product-card-${product.slug}`}
+    >
+      <Link
+        href={productHref}
+        className="thrisus-product-card__media"
+        aria-label={`View ${product.title}`}
+      >
+        {showImage && product.heroImage ? (
+          <Image
+            src={product.heroImage.url}
+            alt={product.heroImage.altText}
+            fill
+            priority={priorityImage}
+            sizes="(max-width: 767px) 46vw, (max-width: 1279px) 30vw, 23vw"
+            className="thrisus-product-card__img"
+            onError={() => setImageFailed(true)}
+          />
+        ) : (
+          <div className="thrisus-product-card__placeholder" aria-hidden="true">
+            <svg
+              viewBox="0 0 160 200"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              className="thrisus-product-card__placeholder-svg"
+            >
+              <path
+                d="M20 180V80C20 46.863 46.863 20 80 20C113.137 20 140 46.863 140 80V180H20Z"
+                stroke="#C6A365"
+                strokeWidth="1.5"
+                strokeOpacity="0.65"
+              />
+              <path
+                d="M52 78C60 104 70 116 80 116C90 116 100 104 108 78"
+                stroke="#2D0E45"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+              />
+              <circle cx="80" cy="126" r="8" stroke="#C6A365" strokeWidth="2" />
+              <circle cx="80" cy="126" r="3" fill="#2D0E45" />
+            </svg>
+            <span className="thrisus-product-card__placeholder-caption">
+              {product.categoryName ?? "Royal Adornment"}
+            </span>
+          </div>
+        )}
+
+        {badgeText ? (
+          <span className="thrisus-product-card__tag">{badgeText}</span>
+        ) : null}
+      </Link>
+
+      <div className="thrisus-product-card__body">
+        {product.categoryName ? (
+          <p className="thrisus-product-card__category">{product.categoryName}</p>
+        ) : null}
+
+        <h3 className="thrisus-product-card__title">
+          <Link href={productHref} className="thrisus-product-card__title-link">
+            {product.title}
+          </Link>
+        </h3>
+
+        <div className="thrisus-product-card__pricing">
+          <span
+            className="thrisus-product-card__price thrisus-tabular"
+            data-testid={`product-price-${product.slug}`}
+          >
+            {formatInrFromPaise(product.pricePaise)}
+          </span>
+          {discountPct ? (
+            <>
+              <span className="thrisus-product-card__mrp thrisus-tabular">
+                {formatInrFromPaise(product.mrpPaise)}
+              </span>
+              <span className="thrisus-product-card__discount">
+                {discountPct}% off
+              </span>
+            </>
+          ) : null}
+        </div>
+
+        <div className="thrisus-product-card__footer">
+          <Button
+            variant={product.inStock ? "secondary" : "ghost"}
+            size="sm"
+            fullWidth
+            disabled={!product.inStock}
+            onClick={handleQuickAdd}
+            aria-label={
+              product.inStock
+                ? `Quick add ${product.title} to bag`
+                : `${product.title} is currently out of stock`
+            }
+            data-testid={`quick-add-${product.slug}`}
+          >
+            {!product.inStock
+              ? "Out of Stock"
+              : justAdded
+              ? "Added to Bag"
+              : "+ Quick Add"}
+          </Button>
+        </div>
+      </div>
+    </article>
+  );
+}

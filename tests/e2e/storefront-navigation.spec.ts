@@ -103,6 +103,8 @@ test("semantic landmarks, keyboard Escape, focus return, and no /admin exposure 
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
+  await page.bringToFront();
+  await expect(page.getByTestId("header-search-trigger")).toBeVisible();
 
   // Semantic HTML landmarks
   await expect(page.locator("header")).toHaveCount(1);
@@ -110,9 +112,18 @@ test("semantic landmarks, keyboard Escape, focus return, and no /admin exposure 
   await expect(page.locator("footer")).toHaveCount(1);
   await expect(page.locator("nav")).toHaveCount(4);
 
-  // Skip link is first tab stop
+  // Reset focus to the top of <body> so the first Tab reliably targets the skip link
+  await page.evaluate(() => {
+    document.body.tabIndex = -1;
+    document.body.focus();
+  });
   await page.keyboard.press("Tab");
-  await expect(page.getByRole("link", { name: "Skip to main content" })).toBeFocused();
+  await expect(
+    page.getByRole("link", { name: "Skip to main content" })
+  ).toBeFocused();
+  await page.evaluate(() => {
+    document.body.removeAttribute("tabindex");
+  });
 
   // Zero /admin links anywhere in public storefront shell
   await expect(page.locator('a[href^="/admin"]')).toHaveCount(0);
