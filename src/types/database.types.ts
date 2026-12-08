@@ -9,6 +9,8 @@ export type Json =
 export type StaffRole = "owner" | "catalog_manager" | "fulfillment" | "support";
 export type CatalogStatus = "draft" | "active" | "archived";
 export type ImageRole = "hero" | "detail" | "lifestyle";
+export type ProductOccasion = "bridal" | "festive" | "daily";
+export type ProductBadge = "new" | "bestseller" | "limited";
 
 /**
  * Generated-format Supabase Database contract matching
@@ -113,34 +115,40 @@ export type Database = {
           alt_text: string;
           cloudinary_public_id: string;
           created_at: string;
+          height: number | null;
           id: string;
           product_id: string;
           role: ImageRole;
           secure_url: string;
           sort_order: number;
           variant_id: string | null;
+          width: number | null;
         };
         Insert: {
           alt_text: string;
           cloudinary_public_id: string;
           created_at?: string;
+          height?: number | null;
           id?: string;
           product_id: string;
           role?: ImageRole;
           secure_url: string;
           sort_order?: number;
           variant_id?: string | null;
+          width?: number | null;
         };
         Update: {
           alt_text?: string;
           cloudinary_public_id?: string;
           created_at?: string;
+          height?: number | null;
           id?: string;
           product_id?: string;
           role?: ImageRole;
           secure_url?: string;
           sort_order?: number;
           variant_id?: string | null;
+          width?: number | null;
         };
         Relationships: [
           {
@@ -237,58 +245,73 @@ export type Database = {
       };
       products: {
         Row: {
+          badge_label: ProductBadge | null;
           care_instructions: string | null;
           category_id: string | null;
           created_at: string;
           currency: string;
           description: string | null;
+          dimensions_text: string | null;
           featured_rank: number | null;
           id: string;
           material_disclosure: string | null;
           mrp_paise: number;
+          occasion: ProductOccasion | null;
           plating_disclosure: string | null;
           price_paise: number;
+          primary_color: string | null;
           sku: string;
           slug: string;
           status: CatalogStatus;
           title: string;
           updated_at: string;
+          weight_grams: number | null;
         };
         Insert: {
+          badge_label?: ProductBadge | null;
           care_instructions?: string | null;
           category_id?: string | null;
           created_at?: string;
           currency?: string;
           description?: string | null;
+          dimensions_text?: string | null;
           featured_rank?: number | null;
           id?: string;
           material_disclosure?: string | null;
           mrp_paise: number;
+          occasion?: ProductOccasion | null;
           plating_disclosure?: string | null;
           price_paise: number;
+          primary_color?: string | null;
           sku: string;
           slug: string;
           status?: CatalogStatus;
           title: string;
           updated_at?: string;
+          weight_grams?: number | null;
         };
         Update: {
+          badge_label?: ProductBadge | null;
           care_instructions?: string | null;
           category_id?: string | null;
           created_at?: string;
           currency?: string;
           description?: string | null;
+          dimensions_text?: string | null;
           featured_rank?: number | null;
           id?: string;
           material_disclosure?: string | null;
           mrp_paise?: number;
+          occasion?: ProductOccasion | null;
           plating_disclosure?: string | null;
           price_paise?: number;
+          primary_color?: string | null;
           sku?: string;
           slug?: string;
           status?: CatalogStatus;
           title?: string;
           updated_at?: string;
+          weight_grams?: number | null;
         };
         Relationships: [
           {
@@ -353,7 +376,13 @@ export type Database = {
       };
     };
     Views: {
-      [_ in never]: never;
+      published_variant_availability: {
+        Row: {
+          in_stock: boolean;
+          variant_id: string;
+        };
+        Relationships: [];
+      };
     };
     Functions: {
       current_staff_role: {

@@ -43,6 +43,25 @@ describe("@rls live Supabase allow/deny matrix", () => {
     assert.equal(anonProdErr, null);
     assert.ok(anonProducts.every((p) => p.status === "active"));
 
+    const { data: emptyCategory } = await anonClient
+      .from("categories")
+      .select("id, slug")
+      .eq("slug", "maang-tikka")
+      .single();
+    assert.ok(emptyCategory?.id);
+    const { data: emptyCatProducts } = await anonClient
+      .from("products")
+      .select("id")
+      .eq("category_id", emptyCategory.id);
+    assert.deepEqual(emptyCatProducts, []);
+
+    const { data: availRows, error: availErr } = await anonClient
+      .from("published_variant_availability")
+      .select("variant_id, in_stock");
+    assert.equal(availErr, null);
+    assert.ok(availRows && availRows.length > 0);
+    assert.equal("stock_quantity" in availRows[0], false);
+
     const { error: anonProfileErr } = await anonClient
       .from("profiles")
       .select("id");
