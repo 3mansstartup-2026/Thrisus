@@ -36,7 +36,7 @@ export function ProductCard({ product, priorityImage = false }: ProductCardProps
     if (!product.inStock) {
       return;
     }
-    addPreviewItem(product.title);
+    addPreviewItem(product.title, product.id);
     setJustAdded(true);
     window.setTimeout(() => setJustAdded(false), 1600);
   };

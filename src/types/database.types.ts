@@ -107,6 +107,78 @@ export type Database = {
         };
         Relationships: [];
       };
+      cart_items: {
+        Row: {
+          cart_id: string;
+          created_at: string;
+          id: string;
+          quantity: number;
+          updated_at: string;
+          variant_id: string;
+        };
+        Insert: {
+          cart_id: string;
+          created_at?: string;
+          id?: string;
+          quantity: number;
+          updated_at?: string;
+          variant_id: string;
+        };
+        Update: {
+          cart_id?: string;
+          created_at?: string;
+          id?: string;
+          quantity?: number;
+          updated_at?: string;
+          variant_id?: string;
+        };
+        Relationships: [];
+      };
+      cart_mutation_idempotency: {
+        Row: {
+          cart_id: string;
+          created_at: string;
+          idempotency_key: string;
+        };
+        Insert: {
+          cart_id: string;
+          created_at?: string;
+          idempotency_key: string;
+        };
+        Update: {
+          cart_id?: string;
+          created_at?: string;
+          idempotency_key?: string;
+        };
+        Relationships: [];
+      };
+      carts: {
+        Row: {
+          created_at: string;
+          guest_token_hash: string | null;
+          id: string;
+          status: string;
+          updated_at: string;
+          user_id: string | null;
+        };
+        Insert: {
+          created_at?: string;
+          guest_token_hash?: string | null;
+          id?: string;
+          status?: string;
+          updated_at?: string;
+          user_id?: string | null;
+        };
+        Update: {
+          created_at?: string;
+          guest_token_hash?: string | null;
+          id?: string;
+          status?: string;
+          updated_at?: string;
+          user_id?: string | null;
+        };
+        Relationships: [];
+      };
       categories: {
         Row: {
           active: boolean;
@@ -146,6 +218,108 @@ export type Database = {
         };
         Relationships: [];
       };
+      checkout_quotes: {
+        Row: {
+          address_snapshot: Json;
+          cart_id: string;
+          cod_eligible: boolean;
+          cod_fee_paise: number;
+          cod_ineligible_reason: string | null;
+          created_at: string;
+          currency: string;
+          discount_paise: number;
+          expires_at: string;
+          guest_token_hash: string | null;
+          id: string;
+          line_items: Json;
+          payment_method: string;
+          postal_code: string;
+          promo_code: string | null;
+          quote_hash: string;
+          shipping_paise: number;
+          status: string;
+          subtotal_paise: number;
+          tax_paise: number;
+          total_paise: number;
+          updated_at: string;
+          user_id: string | null;
+        };
+        Insert: {
+          address_snapshot: Json;
+          cart_id: string;
+          cod_eligible?: boolean;
+          cod_fee_paise?: number;
+          cod_ineligible_reason?: string | null;
+          created_at?: string;
+          currency?: string;
+          discount_paise?: number;
+          expires_at: string;
+          guest_token_hash?: string | null;
+          id?: string;
+          line_items: Json;
+          payment_method: string;
+          postal_code: string;
+          promo_code?: string | null;
+          quote_hash: string;
+          shipping_paise?: number;
+          status?: string;
+          subtotal_paise: number;
+          tax_paise?: number;
+          total_paise: number;
+          updated_at?: string;
+          user_id?: string | null;
+        };
+        Update: {
+          address_snapshot?: Json;
+          cart_id?: string;
+          cod_eligible?: boolean;
+          cod_fee_paise?: number;
+          cod_ineligible_reason?: string | null;
+          created_at?: string;
+          currency?: string;
+          discount_paise?: number;
+          expires_at?: string;
+          guest_token_hash?: string | null;
+          id?: string;
+          line_items?: Json;
+          payment_method?: string;
+          postal_code?: string;
+          promo_code?: string | null;
+          quote_hash?: string;
+          shipping_paise?: number;
+          status?: string;
+          subtotal_paise?: number;
+          tax_paise?: number;
+          total_paise?: number;
+          updated_at?: string;
+          user_id?: string | null;
+        };
+        Relationships: [];
+      };
+      checkout_reservation_idempotency: {
+        Row: {
+          created_at: string;
+          expires_at: string;
+          idempotency_key: string;
+          item_count: number;
+          quote_id: string;
+        };
+        Insert: {
+          created_at?: string;
+          expires_at: string;
+          idempotency_key: string;
+          item_count: number;
+          quote_id: string;
+        };
+        Update: {
+          created_at?: string;
+          expires_at?: string;
+          idempotency_key?: string;
+          item_count?: number;
+          quote_id?: string;
+        };
+        Relationships: [];
+      };
       inventory_movements: {
         Row: {
           actor_user_id: string;
@@ -178,6 +352,42 @@ export type Database = {
           idempotency_key?: string;
           order_ref?: string | null;
           reason?: string;
+          variant_id?: string;
+        };
+        Relationships: [];
+      };
+      inventory_reservations: {
+        Row: {
+          created_at: string;
+          expires_at: string;
+          id: string;
+          idempotency_key: string;
+          quantity: number;
+          quote_id: string;
+          released_at: string | null;
+          status: string;
+          variant_id: string;
+        };
+        Insert: {
+          created_at?: string;
+          expires_at: string;
+          id?: string;
+          idempotency_key: string;
+          quantity: number;
+          quote_id: string;
+          released_at?: string | null;
+          status?: string;
+          variant_id: string;
+        };
+        Update: {
+          created_at?: string;
+          expires_at?: string;
+          id?: string;
+          idempotency_key?: string;
+          quantity?: number;
+          quote_id?: string;
+          released_at?: string | null;
+          status?: string;
           variant_id?: string;
         };
         Relationships: [];
@@ -713,6 +923,29 @@ export type Database = {
           promotion_id: string;
           redemption_id: string;
           remaining_uses: number;
+        }[];
+      };
+      release_expired_inventory_reservations: {
+        Args: Record<PropertyKey, never>;
+        Returns: number;
+      };
+      release_quote_reservations: {
+        Args: {
+          p_quote_id: string;
+        };
+        Returns: number;
+      };
+      reserve_quote_inventory_atomic: {
+        Args: {
+          p_idempotency_key: string;
+          p_quote_id: string;
+          p_ttl_seconds?: number;
+        };
+        Returns: {
+          duplicate: boolean;
+          item_count: number;
+          quote_id: string;
+          reserved_expires_at: string;
         }[];
       };
       set_default_address: {

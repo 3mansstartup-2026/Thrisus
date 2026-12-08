@@ -4,6 +4,7 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useRef,
   useState,
   type ReactNode,
@@ -17,7 +18,7 @@ import { SearchDrawer } from "@/components/layout/SearchDrawer";
 import { Container } from "@/components/ui/Container";
 
 interface StorefrontPreviewContextValue {
-  addPreviewItem: (productTitle: string) => void;
+  addPreviewItem: (productTitle: string, productId?: string) => void;
 }
 
 const StorefrontPreviewContext = createContext<StorefrontPreviewContextValue>({
@@ -25,8 +26,8 @@ const StorefrontPreviewContext = createContext<StorefrontPreviewContextValue>({
 });
 
 /**
- * Provides local UI-only quick-add preview feedback to child storefront cards
- * without mutating server cart state.
+ * Provides optimistic bag feedback to child storefront cards and synchronizes
+ * cart item additions with `/api/cart/items`.
  */
 export function useStorefrontPreview(): StorefrontPreviewContextValue {
   return useContext(StorefrontPreviewContext);
@@ -43,6 +44,10 @@ export interface StorefrontShellProps {
  * accessible MobileNavDrawer & SearchDrawer, semantic `<main>`, Footer, and
  * MobileBottomNav while preserving Server Component children.
  */
+function buildQuickAddKey(): string {
+  return `quick-${globalThis.crypto.randomUUID()}`;
+}
+
 export function StorefrontShell({
   children,
   bagCount = 0,
@@ -50,9 +55,36 @@ export function StorefrontShell({
 }: StorefrontShellProps) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [syncedBagCount, setSyncedBagCount] = useState<number | null>(null);
   const [previewBagCount, setPreviewBagCount] = useState(0);
   const [liveNotice, setLiveNotice] = useState("");
   const returnFocusRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    const onCartUpdated = (event: Event) => {
+      const detail = (event as CustomEvent<{ totalQuantity?: number }>).detail;
+      if (typeof detail?.totalQuantity === "number") {
+        setSyncedBagCount(detail.totalQuantity);
+        setPreviewBagCount(0);
+      }
+    };
+    window.addEventListener("thrisus:cart-updated", onCartUpdated);
+
+    if (bagCount === 0) {
+      fetch("/api/cart", { cache: "no-store" })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((payload: { ok?: boolean; cart?: { totalQuantity?: number } } | null) => {
+          if (payload?.ok && typeof payload.cart?.totalQuantity === "number" && payload.cart.totalQuantity > 0) {
+            setSyncedBagCount((prev) => prev ?? payload.cart!.totalQuantity!);
+          }
+        })
+        .catch(() => {});
+    }
+
+    return () => {
+      window.removeEventListener("thrisus:cart-updated", onCartUpdated);
+    };
+  }, [bagCount]);
 
   const captureFocusTrigger = () => {
     if (document.activeElement instanceof HTMLElement) {
@@ -90,10 +122,31 @@ export function StorefrontShell({
     restoreFocus();
   }, [restoreFocus]);
 
-  const addPreviewItem = useCallback((productTitle: string) => {
+  const addPreviewItem = useCallback((productTitle: string, productId?: string) => {
     setPreviewBagCount((prev) => prev + 1);
-    setLiveNotice(`${productTitle} added to bag preview.`);
+    setLiveNotice(`${productTitle} added to bag.`);
+    if (productId) {
+      fetch("/api/cart/items", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          productId,
+          quantity: 1,
+          idempotencyKey: buildQuickAddKey(),
+        }),
+      })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((payload: { ok?: boolean; cart?: { totalQuantity?: number } } | null) => {
+          if (payload?.ok && typeof payload.cart?.totalQuantity === "number") {
+            setSyncedBagCount(payload.cart.totalQuantity);
+            setPreviewBagCount((prev) => Math.max(0, prev - 1));
+          }
+        })
+        .catch(() => {});
+    }
   }, []);
+
+  const displayedBagCount = (syncedBagCount ?? bagCount) + previewBagCount;
 
   return (
     <StorefrontPreviewContext.Provider value={{ addPreviewItem }}>
@@ -109,7 +162,7 @@ export function StorefrontShell({
           isSearchOpen={isSearchOpen}
           onOpenMenu={handleOpenMenu}
           onOpenSearch={handleOpenSearch}
-          bagCount={bagCount + previewBagCount}
+          bagCount={displayedBagCount}
           wishlistCount={wishlistCount}
         />
 

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { Footer } from "@/components/layout/Footer";
 import { formatProductBadgeLabel } from "@/components/catalog/formatters";
@@ -24,6 +25,10 @@ export interface ProductDetailViewProps {
  * Interactive PDP shell coordinating gallery, variant pricing/availability,
  * spec disclosures, outfit fabric tone matching, accordions, and sticky buy bar.
  */
+function buildPdpIdemKey(): string {
+  return `pdp-${globalThis.crypto.randomUUID()}`;
+}
+
 export function ProductDetailView({
   product,
   isPreviewFallback,
@@ -37,6 +42,7 @@ export function ProductDetailView({
   );
   const [justAdded, setJustAdded] = useState(false);
   const [bagNotice, setBagNotice] = useState("");
+  const [bagSynced, setBagSynced] = useState(false);
 
   const activeVariant =
     product.variants.find((v) => v.id === selectedVariantId) ?? firstAvailable;
@@ -54,12 +60,40 @@ export function ProductDetailView({
     : "/collections";
 
   const handleAddToBag = () => {
-    if (!effectiveInStock) return;
+    if (!effectiveInStock || !activeVariant) return;
     setJustAdded(true);
-    setBagNotice(
-      `${product.title} (${effectiveSku}) added to bag preview. Full cart sync opens in the cart milestone.`
-    );
+    setBagSynced(false);
+    setBagNotice(`${product.title} (${effectiveSku}) added to bag.`);
     window.setTimeout(() => setJustAdded(false), 1800);
+
+    fetch("/api/cart/items", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        variantId: activeVariant.id,
+        quantity: 1,
+        idempotencyKey: buildPdpIdemKey(),
+      }),
+    })
+      .then(async (res) => {
+        const data = (await res.json().catch(() => null)) as {
+          ok?: boolean;
+          cart?: { totalQuantity?: number };
+          error?: { message?: string };
+        } | null;
+        if (res.ok && data?.ok && data.cart) {
+          setBagSynced(true);
+          window.dispatchEvent(
+            new CustomEvent("thrisus:cart-updated", {
+              detail: { totalQuantity: data.cart.totalQuantity },
+            })
+          );
+        } else if (data?.error?.message) {
+          setBagSynced(false);
+          setBagNotice(data.error.message);
+        }
+      })
+      .catch(() => {});
   };
 
   return (
@@ -146,7 +180,16 @@ export function ProductDetailView({
                   role="status"
                   data-testid="pdp-bag-feedback"
                 >
-                  {bagNotice}
+                  {bagNotice}{" "}
+                  {bagSynced ? (
+                    <Link
+                      href="/cart"
+                      className="thrisus-pdp-bag-link"
+                      data-testid="pdp-view-bag-link"
+                    >
+                      View Bag &amp; Checkout
+                    </Link>
+                  ) : null}
                 </p>
               ) : null}
 
