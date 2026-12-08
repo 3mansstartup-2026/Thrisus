@@ -1,5 +1,5 @@
 /* ==========================================================================
- * THRISUS Royal Adornments — Design System Tokens (T0.3)
+ * THRISUS Royal Adornments — Design System Tokens (T0.3 + T1.2)
  * Mobile-first (360px base viewport), Light & Airy Luxury Purple palette.
  * ========================================================================== */
 
@@ -9,6 +9,7 @@
   --thrisus-surface-primary: #ffffff; /* Pure White */
   --thrisus-surface-soft: #f5f0f9; /* Whisper Lavender */
   --thrisus-surface-tint: #ece3f4; /* Soft Lavender Hover */
+  --thrisus-tag-lavender: #e9ddf4; /* Soft Lavender Product Tag */
 
   --thrisus-brand-plum: #2d0e45; /* Deep Royal Velvet Plum */
   --thrisus-brand-plum-hover: #3f165f;

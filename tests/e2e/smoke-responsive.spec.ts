@@ -7,7 +7,7 @@ const VIEWPORTS = [
   { name: "desktop-1366", width: 1366, height: 768 },
 ] as const;
 
-test("root smoke route and health endpoint respond cleanly @smoke", async ({
+test("root storefront home and health endpoint respond cleanly @smoke", async ({
   page,
   request,
 }) => {
@@ -16,11 +16,11 @@ test("root smoke route and health endpoint respond cleanly @smoke", async ({
 
   await expect(
     page.getByRole("heading", {
-      name: "OpenNext on Cloudflare Workers Baseline",
+      level: 1,
+      name: /Heirloom Splendor, Crafted for Modern Royalty/i,
     })
   ).toBeVisible();
-  await expect(page.getByTestId("runtime-env")).toBeVisible();
-  await expect(page.getByTestId("runtime-adapter")).toBeVisible();
+  await expect(page.getByTestId("hero-primary-cta")).toBeVisible();
 
   const healthResponse = await request.get("/api/health");
   expect(healthResponse.status()).toBe(200);
@@ -37,7 +37,7 @@ test("root smoke route and health endpoint respond cleanly @smoke", async ({
 });
 
 for (const vp of VIEWPORTS) {
-  test(`smoke route has no horizontal overflow and meets touch target size at ${vp.name} @responsive`, async ({
+  test(`home storefront has no horizontal overflow and meets touch target size at ${vp.name} @responsive`, async ({
     page,
   }) => {
     await page.setViewportSize({ width: vp.width, height: vp.height });
@@ -52,9 +52,9 @@ for (const vp of VIEWPORTS) {
     });
     expect(overflow.scrollWidth).toBeLessThanOrEqual(overflow.innerWidth);
 
-    const actionLink = page.getByTestId("health-link");
-    await expect(actionLink).toBeVisible();
-    const box = await actionLink.boundingBox();
+    const primaryCta = page.getByTestId("hero-primary-cta");
+    await expect(primaryCta).toBeVisible();
+    const box = await primaryCta.boundingBox();
     expect(box).not.toBeNull();
     expect(box!.height).toBeGreaterThanOrEqual(44);
     expect(box!.width).toBeGreaterThanOrEqual(44);
