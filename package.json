@@ -1,0 +1,60 @@
+{
+  "name": "thrisus-storefront",
+  "version": "0.1.0",
+  "private": true,
+  "description": "THRISUS Royal Adornments — mobile-first e-commerce storefront on Next.js + Cloudflare Workers (OpenNext)",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "build:worker": "opennextjs-cloudflare build",
+    "preview": "opennextjs-cloudflare preview",
+    "upload:staging": "opennextjs-cloudflare upload --env staging",
+    "deploy:staging": "opennextjs-cloudflare deploy --env staging",
+    "rollback:staging": "wrangler rollback --env staging",
+    "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test:unit": "vitest run --passWithNoTests",
+    "test:auth": "node --test tests/auth/*.test.mjs",
+    "test:catalog": "node --test tests/catalog/*.test.mjs",
+    "test:rls:static": "node --test tests/rls/migration-static.test.mjs tests/rls/catalog-rls.test.mjs",
+    "test:rls:live": "node --test tests/rls/live-rls-matrix.test.mjs",
+    "test:security": "node --test tests/security/*.test.mjs",
+    "test:e2e": "playwright test",
+    "test:smoke": "playwright test --grep \"@smoke\"",
+    "test:responsive": "playwright test --grep \"@responsive\"",
+    "db:start": "npx supabase start",
+    "db:stop": "npx supabase stop",
+    "db:reset": "npx supabase db reset",
+    "db:types": "npx supabase gen types typescript --local --schema public > src/types/database.types.ts",
+    "db:test": "npx supabase test db"
+  },
+  "dependencies": {
+    "@opennextjs/cloudflare": "1.20.20",
+    "@supabase/ssr": "0.12.7",
+    "@supabase/supabase-js": "2.120.0",
+    "next": "16.5.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "server-only": "0.0.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2",
+    "@types/node": "24.19.4",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "eslint": "9.39.5",
+    "eslint-config-next": "16.5.1",
+    "typescript": "5.9.3",
+    "vitest": "5.1.2",
+    "wrangler": "4.171.1"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true,
+    "workerd@1.20261203.1": true
+  }
+}

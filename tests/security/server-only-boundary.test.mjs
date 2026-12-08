@@ -1,0 +1,83 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import { describe, it } from "node:test";
+
+const ROOT_DIR = process.cwd();
+const SRC_DIR = path.join(ROOT_DIR, "src");
+
+function collectSourceFiles(dirPath) {
+  if (!fs.existsSync(dirPath)) {
+    return [];
+  }
+
+  const results = [];
+  for (const entry of fs.readdirSync(dirPath, { withFileTypes: true })) {
+    const fullPath = path.join(dirPath, entry.name);
+    if (entry.isDirectory()) {
+      results.push(...collectSourceFiles(fullPath));
+    } else if (/\.(ts|tsx|js|jsx|mjs)$/.test(entry.name)) {
+      results.push(fullPath);
+    }
+  }
+  return results;
+}
+
+describe("@security server-only service-role boundary", () => {
+  it("guards admin client and server env modules with server-only @security", () => {
+    const serverOnlyModules = [
+      path.join(SRC_DIR, "lib", "env.server.ts"),
+      path.join(SRC_DIR, "lib", "supabase", "admin.ts"),
+      path.join(SRC_DIR, "lib", "supabase", "server.ts"),
+      path.join(SRC_DIR, "lib", "auth", "session.ts"),
+    ];
+
+    for (const filePath of serverOnlyModules) {
+      const content = fs.readFileSync(filePath, "utf8");
+      assert.match(
+        content,
+        /import\s+["']server-only["']/,
+        `${path.relative(ROOT_DIR, filePath)} must import "server-only"`
+      );
+    }
+  });
+
+  it("prevents client components from importing server-only modules or referencing SUPABASE_SERVICE_ROLE_KEY @security", () => {
+    const files = collectSourceFiles(SRC_DIR);
+    const forbiddenClientRefs = [
+      "SUPABASE_SERVICE_ROLE_KEY",
+      "@/lib/supabase/admin",
+      "@/lib/env.server",
+      "@/lib/supabase/server",
+      "@/lib/auth/session",
+      "createSupabaseAdminClient",
+    ];
+
+    for (const filePath of files) {
+      const content = fs.readFileSync(filePath, "utf8");
+      const isClientComponent = /^\s*["']use client["'];?/m.test(content);
+      if (isClientComponent) {
+        for (const marker of forbiddenClientRefs) {
+          assert.equal(
+            content.includes(marker),
+            false,
+            `Client component ${path.relative(ROOT_DIR, filePath)} must not reference ${marker}`
+          );
+        }
+      }
+    }
+  });
+
+  it("never derives staff roles from Supabase user_metadata in application source @security", () => {
+    const files = collectSourceFiles(SRC_DIR);
+
+    for (const filePath of files) {
+      const content = fs.readFileSync(filePath, "utf8");
+      assert.doesNotMatch(
+        content,
+        /user_metadata\s*\.\s*role|user_metadata\s*\[\s*["']role["']\s*\]/,
+        `Application code in ${path.relative(ROOT_DIR, filePath)} must never read role from user_metadata`
+      );
+    }
+  });
+});

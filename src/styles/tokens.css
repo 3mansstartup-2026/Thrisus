@@ -1,0 +1,84 @@
+/* ==========================================================================
+ * THRISUS Royal Adornments — Design System Tokens (T0.3 + T1.2)
+ * Mobile-first (360px base viewport), Light & Airy Luxury Purple palette.
+ * ========================================================================== */
+
+:root {
+  /* --- Color Palette --- */
+  --thrisus-bg-canvas: #fcfbf9; /* Warm Alabaster */
+  --thrisus-surface-primary: #ffffff; /* Pure White */
+  --thrisus-surface-soft: #f5f0f9; /* Whisper Lavender */
+  --thrisus-surface-tint: #ece3f4; /* Soft Lavender Hover */
+  --thrisus-tag-lavender: #e9ddf4; /* Soft Lavender Product Tag */
+
+  --thrisus-brand-plum: #2d0e45; /* Deep Royal Velvet Plum */
+  --thrisus-brand-plum-hover: #3f165f;
+  --thrisus-brand-plum-active: #1d082d;
+
+  --thrisus-accent-gold: #c6a365; /* Champagne Gold */
+  --thrisus-accent-gold-soft: #f6efe2;
+  --thrisus-accent-gold-ink: #6d5224; /* WCAG AA contrast on light surfaces */
+
+  --thrisus-ink-primary: #1f122b;
+  --thrisus-ink-secondary: #564666;
+  --thrisus-ink-muted: #6b5c7a;
+  --thrisus-ink-on-plum: #fcfbf9;
+
+  --thrisus-border-subtle: #e8dfee;
+  --thrisus-border-strong: #cbb9da;
+
+  --thrisus-status-success-bg: #f0fdf4;
+  --thrisus-status-success-border: #bbf7d0;
+  --thrisus-status-success-ink: #166534;
+
+  --thrisus-status-error-bg: #fdf2f2;
+  --thrisus-status-error-border: #f5c2c7;
+  --thrisus-status-error-ink: #842029;
+
+  /* --- Typography --- */
+  --thrisus-font-display: var(--font-thrisus-display), Georgia, "Times New Roman", serif;
+  --thrisus-font-sans: var(--font-thrisus-sans), system-ui, -apple-system, BlinkMacSystemFont,
+    "Segoe UI", Roboto, sans-serif;
+
+  --thrisus-text-xs: 0.75rem; /* 12px */
+  --thrisus-text-sm: 0.875rem; /* 14px */
+  --thrisus-text-base: 1rem; /* 16px */
+  --thrisus-text-lg: 1.125rem; /* 18px */
+  --thrisus-text-xl: clamp(1.25rem, 2.5vw, 1.5rem);
+  --thrisus-text-2xl: clamp(1.5rem, 3.5vw, 2.25rem);
+
+  /* --- Spacing & Sizing --- */
+  --thrisus-space-1: 0.25rem; /* 4px */
+  --thrisus-space-2: 0.5rem; /* 8px */
+  --thrisus-space-3: 0.75rem; /* 12px */
+  --thrisus-space-4: 1rem; /* 16px */
+  --thrisus-space-5: 1.25rem; /* 20px */
+  --thrisus-space-6: 1.5rem; /* 24px */
+  --thrisus-space-8: 2rem; /* 32px */
+  --thrisus-space-10: 2.5rem; /* 40px */
+  --thrisus-space-12: 3rem; /* 48px */
+
+  --thrisus-touch-min: 44px;
+  --thrisus-container-max: 78rem; /* 1248px */
+  --thrisus-header-height: 4rem; /* 64px */
+  --thrisus-bottom-nav-height: 4rem; /* 64px */
+  --thrisus-safe-bottom: env(safe-area-inset-bottom, 0px);
+
+  /* --- Radii --- */
+  --thrisus-radius-sm: 0.375rem;
+  --thrisus-radius-md: 0.625rem;
+  --thrisus-radius-lg: 0.875rem;
+  --thrisus-radius-pill: 9999px;
+
+  /* --- Elevation --- */
+  --thrisus-shadow-sm: 0 2px 8px rgba(45, 14, 69, 0.06);
+  --thrisus-shadow-md: 0 8px 24px rgba(45, 14, 69, 0.1);
+  --thrisus-shadow-lg: 0 16px 40px rgba(45, 14, 69, 0.16);
+
+  /* --- Z-Index Layers --- */
+  --thrisus-z-header: 30;
+  --thrisus-z-bottom-nav: 35;
+  --thrisus-z-backdrop: 45;
+  --thrisus-z-drawer: 50;
+  --thrisus-z-skip: 60;
+}

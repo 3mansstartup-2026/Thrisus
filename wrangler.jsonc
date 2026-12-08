@@ -1,0 +1,37 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "thrisus-storefront",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-03",
+  "compatibility_flags": [
+    "nodejs_compat",
+    "global_fetch_strictly_public"
+  ],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "images": {
+    "binding": "IMAGES"
+  },
+  "observability": {
+    "enabled": true
+  },
+  "vars": {
+    "APP_ENV": "local"
+  },
+  "env": {
+    "staging": {
+      "name": "thrisus-storefront-staging",
+      "images": {
+        "binding": "IMAGES"
+      },
+      "vars": {
+        "APP_ENV": "staging"
+      },
+      "observability": {
+        "enabled": true
+      }
+    }
+  }
+}

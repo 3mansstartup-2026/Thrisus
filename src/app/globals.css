@@ -1,0 +1,1912 @@
+@import "../styles/tokens.css";
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+:root {
+  /* Compatibility aliases for T0.1/T0.2 smoke and auth routes */
+  --bg: var(--thrisus-bg-canvas);
+  --surface: var(--thrisus-surface-primary);
+  --ink: var(--thrisus-ink-primary);
+  --muted: var(--thrisus-ink-secondary);
+  --border: var(--thrisus-border-subtle);
+  --accent: var(--thrisus-brand-plum);
+  --accent-ink: var(--thrisus-ink-on-plum);
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  max-width: 100%;
+  overflow-x: clip;
+  background-color: var(--thrisus-bg-canvas);
+  color: var(--thrisus-ink-primary);
+  font-family: var(--thrisus-font-sans);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 3px solid var(--thrisus-brand-plum);
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+ * Accessibility Utilities
+ * ========================================================================== */
+
+.thrisus-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.thrisus-skip-link {
+  position: fixed;
+  top: -100%;
+  left: var(--thrisus-space-4);
+  z-index: var(--thrisus-z-skip);
+  min-height: var(--thrisus-touch-min);
+  padding: 0.625rem 1rem;
+  border-radius: var(--thrisus-radius-md);
+  background: var(--thrisus-brand-plum);
+  color: var(--thrisus-ink-on-plum);
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: var(--thrisus-shadow-md);
+}
+
+.thrisus-skip-link:focus {
+  top: var(--thrisus-space-4);
+}
+
+/* ==========================================================================
+ * UI Primitives
+ * ========================================================================== */
+
+.thrisus-container {
+  width: 100%;
+  max-width: var(--thrisus-container-max);
+  margin-inline: auto;
+  padding-inline: var(--thrisus-space-4);
+}
+
+.thrisus-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--thrisus-space-2);
+  min-height: var(--thrisus-touch-min);
+  min-width: var(--thrisus-touch-min);
+  padding: 0.625rem 1.25rem;
+  border-radius: var(--thrisus-radius-md);
+  border: 1px solid transparent;
+  font-size: var(--thrisus-text-sm);
+  font-weight: 600;
+  line-height: 1.25;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.thrisus-btn--sm {
+  padding: 0.5rem 0.875rem;
+  font-size: var(--thrisus-text-xs);
+}
+
+.thrisus-btn--lg {
+  padding: 0.75rem 1.5rem;
+  font-size: var(--thrisus-text-base);
+}
+
+.thrisus-btn--full {
+  width: 100%;
+}
+
+.thrisus-btn--primary {
+  background: var(--thrisus-brand-plum);
+  color: var(--thrisus-ink-on-plum);
+}
+
+.thrisus-btn--primary:hover {
+  background: var(--thrisus-brand-plum-hover);
+}
+
+.thrisus-btn--primary:active {
+  background: var(--thrisus-brand-plum-active);
+}
+
+.thrisus-btn--secondary {
+  background: var(--thrisus-surface-soft);
+  color: var(--thrisus-brand-plum);
+  border-color: var(--thrisus-border-subtle);
+}
+
+.thrisus-btn--secondary:hover {
+  background: var(--thrisus-surface-tint);
+}
+
+.thrisus-btn--outline {
+  background: var(--thrisus-surface-primary);
+  color: var(--thrisus-brand-plum);
+  border-color: var(--thrisus-brand-plum);
+}
+
+.thrisus-btn--outline:hover {
+  background: var(--thrisus-surface-soft);
+}
+
+.thrisus-btn--ghost {
+  background: transparent;
+  color: var(--thrisus-brand-plum);
+}
+
+.thrisus-btn--ghost:hover {
+  background: var(--thrisus-surface-soft);
+}
+
+.thrisus-btn--gold {
+  background: var(--thrisus-accent-gold-soft);
+  color: var(--thrisus-brand-plum);
+  border-color: var(--thrisus-accent-gold);
+}
+
+.thrisus-btn--gold:hover {
+  background: #efe2cb;
+}
+
+.thrisus-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.thrisus-icon-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--thrisus-touch-min);
+  min-height: var(--thrisus-touch-min);
+  padding: 0.5rem;
+  border: 1px solid transparent;
+  border-radius: var(--thrisus-radius-pill);
+  background: transparent;
+  color: var(--thrisus-brand-plum);
+  text-decoration: none;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.thrisus-icon-btn:hover {
+  background: var(--thrisus-surface-soft);
+}
+
+.thrisus-icon-btn__count {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  min-width: 1.125rem;
+  height: 1.125rem;
+  padding-inline: 0.25rem;
+  border-radius: var(--thrisus-radius-pill);
+  background: var(--thrisus-brand-plum);
+  color: var(--thrisus-ink-on-plum);
+  border: 1.5px solid var(--thrisus-surface-primary);
+  font-size: 0.625rem;
+  font-weight: 700;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.thrisus-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.25rem 0.75rem;
+  border-radius: var(--thrisus-radius-pill);
+  font-size: var(--thrisus-text-xs);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  border: 1px solid var(--thrisus-border-subtle);
+}
+
+.thrisus-badge--plum {
+  background: var(--thrisus-brand-plum);
+  color: var(--thrisus-ink-on-plum);
+  border-color: var(--thrisus-brand-plum);
+}
+
+.thrisus-badge--gold {
+  background: var(--thrisus-accent-gold-soft);
+  color: var(--thrisus-accent-gold-ink);
+  border-color: var(--thrisus-accent-gold);
+}
+
+.thrisus-badge--lavender {
+  background: var(--thrisus-surface-soft);
+  color: var(--thrisus-brand-plum);
+  border-color: var(--thrisus-border-strong);
+}
+
+.thrisus-badge--neutral {
+  background: var(--thrisus-surface-primary);
+  color: var(--thrisus-ink-secondary);
+}
+
+.thrisus-section-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--thrisus-space-3);
+  margin-bottom: var(--thrisus-space-4);
+}
+
+.thrisus-section-heading__eyebrow {
+  margin: 0 0 0.25rem;
+  font-size: var(--thrisus-text-xs);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--thrisus-accent-gold-ink);
+}
+
+.thrisus-section-heading__title {
+  margin: 0;
+  font-family: var(--thrisus-font-display);
+  font-size: var(--thrisus-text-2xl);
+  font-weight: 600;
+  line-height: 1.15;
+  color: var(--thrisus-brand-plum);
+}
+
+.thrisus-section-heading__subtitle {
+  margin: 0.375rem 0 0;
+  font-size: var(--thrisus-text-sm);
+  color: var(--thrisus-ink-secondary);
+  max-width: 58ch;
+}
+
+.thrisus-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ==========================================================================
+ * Storefront Shell, Announcement Bar, Header & Navigation (T0.3)
+ * ========================================================================== */
+
+.thrisus-shell {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--thrisus-bg-canvas);
+  padding-bottom: calc(var(--thrisus-bottom-nav-height) + var(--thrisus-safe-bottom));
+}
+
+.thrisus-main {
+  flex: 1 0 auto;
+  padding-block: var(--thrisus-space-5);
+}
+
+.thrisus-announcement {
+  background: var(--thrisus-brand-plum);
+  color: var(--thrisus-ink-on-plum);
+  border-bottom: 1px solid rgba(198, 163, 101, 0.35);
+  font-size: var(--thrisus-text-xs);
+}
+
+.thrisus-announcement__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--thrisus-space-2);
+  min-height: 2.25rem;
+  padding-block: 0.375rem;
+}
+
+.thrisus-announcement__text {
+  margin: 0;
+  color: var(--thrisus-ink-on-plum);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.thrisus-announcement__accent {
+  color: var(--thrisus-accent-gold);
+  font-weight: 700;
+}
+
+.thrisus-announcement__locale {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.125rem 0.5rem;
+  border-radius: var(--thrisus-radius-pill);
+  border: 1px solid rgba(198, 163, 101, 0.55);
+  color: var(--thrisus-accent-gold);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.thrisus-header {
+  position: sticky;
+  top: 0;
+  z-index: var(--thrisus-z-header);
+  background: rgba(252, 251, 249, 0.96);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--thrisus-border-subtle);
+  box-shadow: var(--thrisus-shadow-sm);
+}
+
+.thrisus-header__row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--thrisus-space-2);
+  min-height: var(--thrisus-header-height);
+}
+
+.thrisus-header__group {
+  display: flex;
+  align-items: center;
+  gap: 0.125rem;
+}
+
+.thrisus-header__group--right {
+  justify-content: flex-end;
+}
+
+.thrisus-header__account-desktop,
+.thrisus-desktop-nav {
+  display: none;
+}
+
+.thrisus-brand-link {
+  justify-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: var(--thrisus-touch-min);
+  padding-inline: 0.375rem;
+  text-decoration: none;
+  border-radius: var(--thrisus-radius-md);
+}
+
+.thrisus-brand-crest {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--thrisus-radius-pill);
+  background: var(--thrisus-brand-plum);
+  color: var(--thrisus-accent-gold);
+  border: 1px solid var(--thrisus-accent-gold);
+  flex-shrink: 0;
+}
+
+.thrisus-brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.05;
+}
+
+.thrisus-brand-wordmark {
+  font-family: var(--thrisus-font-display);
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--thrisus-brand-plum);
+}
+
+.thrisus-brand-submark {
+  font-size: 0.5625rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--thrisus-accent-gold-ink);
+}
+
+.thrisus-desktop-nav__list {
+  display: flex;
+  align-items: center;
+  gap: var(--thrisus-space-1);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.thrisus-desktop-nav__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--thrisus-touch-min);
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--thrisus-radius-md);
+  color: var(--thrisus-ink-primary);
+  text-decoration: none;
+  font-size: var(--thrisus-text-sm);
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.thrisus-desktop-nav__link:hover {
+  background: var(--thrisus-surface-soft);
+  color: var(--thrisus-brand-plum);
+}
+
+/* --- Drawers & Overlays --- */
+
+.thrisus-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--thrisus-z-backdrop);
+  background: rgba(29, 8, 45, 0.45);
+  backdrop-filter: blur(2px);
+}
+
+.thrisus-nav-drawer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  z-index: var(--thrisus-z-drawer);
+  width: min(86vw, 22rem);
+  background: var(--thrisus-surface-primary);
+  border-right: 1px solid var(--thrisus-border-subtle);
+  box-shadow: var(--thrisus-shadow-lg);
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+}
+
+.thrisus-nav-drawer__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--thrisus-space-3);
+  padding: var(--thrisus-space-3) var(--thrisus-space-4);
+  background: var(--thrisus-surface-soft);
+  border-bottom: 1px solid var(--thrisus-border-subtle);
+}
+
+.thrisus-nav-drawer__title {
+  margin: 0;
+  font-family: var(--thrisus-font-display);
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--thrisus-brand-plum);
+}
+
+.thrisus-nav-drawer__body {
+  padding: var(--thrisus-space-4);
+  display: grid;
+  gap: var(--thrisus-space-5);
+}
+
+.thrisus-nav-drawer__group-title {
+  margin: 0 0 var(--thrisus-space-2);
+  font-size: var(--thrisus-text-xs);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--thrisus-accent-gold-ink);
+}
+
+.thrisus-nav-drawer__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.25rem;
+}
+
+.thrisus-nav-drawer__link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--thrisus-touch-min);
+  padding: 0.625rem 0.75rem;
+  border-radius: var(--thrisus-radius-md);
+  color: var(--thrisus-ink-primary);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: var(--thrisus-text-sm);
+}
+
+.thrisus-nav-drawer__link:hover {
+  background: var(--thrisus-surface-soft);
+  color: var(--thrisus-brand-plum);
+}
+
+.thrisus-search-drawer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: var(--thrisus-z-drawer);
+  background: var(--thrisus-surface-primary);
+  border-bottom: 2px solid var(--thrisus-accent-gold);
+  box-shadow: var(--thrisus-shadow-lg);
+  padding-block: var(--thrisus-space-4) var(--thrisus-space-5);
+}
+
+.thrisus-search-drawer__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--thrisus-space-3);
+  margin-bottom: var(--thrisus-space-3);
+}
+
+.thrisus-search-drawer__title {
+  margin: 0;
+  font-family: var(--thrisus-font-display);
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--thrisus-brand-plum);
+}
+
+.thrisus-search-drawer__form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--thrisus-space-2);
+}
+
+.thrisus-search-drawer__input-wrap {
+  position: relative;
+  flex: 1 1 13rem;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+}
+
+.thrisus-search-drawer__input {
+  width: 100%;
+  min-height: var(--thrisus-touch-min);
+  padding: 0.625rem 2.75rem 0.625rem 0.875rem;
+  border: 1px solid var(--thrisus-border-strong);
+  border-radius: var(--thrisus-radius-md);
+  background: var(--thrisus-bg-canvas);
+  color: var(--thrisus-ink-primary);
+  font-size: var(--thrisus-text-base);
+}
+
+.thrisus-search-drawer__clear {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.thrisus-search-drawer__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--thrisus-space-2);
+  margin-top: var(--thrisus-space-3);
+}
+
+.thrisus-chip-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--thrisus-touch-min);
+  padding: 0.5rem 0.875rem;
+  border-radius: var(--thrisus-radius-pill);
+  border: 1px solid var(--thrisus-border-subtle);
+  background: var(--thrisus-surface-soft);
+  color: var(--thrisus-brand-plum);
+  font-size: var(--thrisus-text-xs);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.thrisus-chip-link:hover {
+  background: var(--thrisus-surface-tint);
+}
+
+/* --- Mobile Bottom Navigation --- */
+
+.thrisus-bottom-nav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: var(--thrisus-z-bottom-nav);
+  background: rgba(255, 255, 255, 0.98);
+  backdrop-filter: blur(10px);
+  border-top: 1px solid var(--thrisus-border-subtle);
+  box-shadow: 0 -4px 16px rgba(45, 14, 69, 0.08);
+  padding-bottom: var(--thrisus-safe-bottom);
+}
+
+.thrisus-bottom-nav__list {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  list-style: none;
+  margin: 0;
+  padding: 0.25rem 0.25rem;
+}
+
+.thrisus-bottom-nav__item {
+  display: flex;
+  justify-content: center;
+}
+
+.thrisus-bottom-nav__action {
+  position: relative;
+  width: 100%;
+  min-width: var(--thrisus-touch-min);
+  min-height: 3rem; /* 48px >= 44px */
+  padding: 0.375rem 0.25rem;
+  border: 0;
+  border-radius: var(--thrisus-radius-md);
+  background: transparent;
+  color: var(--thrisus-ink-secondary);
+  text-decoration: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.1875rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1.1;
+  cursor: pointer;
+}
+
+.thrisus-bottom-nav__action[aria-current="page"],
+.thrisus-bottom-nav__action[aria-expanded="true"] {
+  color: var(--thrisus-brand-plum);
+  background: var(--thrisus-surface-soft);
+}
+
+.thrisus-bottom-nav__action[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 22%;
+  right: 22%;
+  height: 2px;
+  border-radius: var(--thrisus-radius-pill);
+  background: var(--thrisus-accent-gold);
+}
+
+/* --- Footer --- */
+
+.thrisus-footer {
+  background: var(--thrisus-surface-soft);
+  border-top: 2px solid var(--thrisus-accent-gold);
+  color: var(--thrisus-ink-primary);
+  padding-block: var(--thrisus-space-8) var(--thrisus-space-6);
+}
+
+.thrisus-footer__grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--thrisus-space-6);
+}
+
+.thrisus-footer__brand-title {
+  margin: 0 0 var(--thrisus-space-2);
+  font-family: var(--thrisus-font-display);
+  font-size: 1.375rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--thrisus-brand-plum);
+}
+
+.thrisus-footer__brand-copy {
+  margin: 0 0 var(--thrisus-space-3);
+  font-size: var(--thrisus-text-sm);
+  color: var(--thrisus-ink-secondary);
+  max-width: 38ch;
+}
+
+.thrisus-footer__heading {
+  margin: 0 0 var(--thrisus-space-3);
+  font-size: var(--thrisus-text-xs);
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--thrisus-brand-plum);
+}
+
+.thrisus-footer__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.125rem;
+}
+
+.thrisus-footer__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--thrisus-touch-min);
+  color: var(--thrisus-ink-secondary);
+  text-decoration: none;
+  font-size: var(--thrisus-text-sm);
+}
+
+.thrisus-footer__link:hover {
+  color: var(--thrisus-brand-plum);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.thrisus-footer__newsletter {
+  display: grid;
+  align-content: start;
+  gap: var(--thrisus-space-2);
+}
+
+.thrisus-footer__newsletter-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--thrisus-space-2);
+}
+
+.thrisus-footer__input {
+  flex: 1 1 12rem;
+  min-width: 0;
+  min-height: var(--thrisus-touch-min);
+  padding: 0.625rem 0.875rem;
+  border-radius: var(--thrisus-radius-md);
+  border: 1px solid var(--thrisus-border-strong);
+  background: var(--thrisus-surface-primary);
+  color: var(--thrisus-ink-primary);
+  font-size: var(--thrisus-text-sm);
+}
+
+.thrisus-footer__status {
+  margin: 0;
+  font-size: var(--thrisus-text-xs);
+  color: var(--thrisus-brand-plum);
+}
+
+.thrisus-footer__bottom {
+  margin-top: var(--thrisus-space-6);
+  padding-top: var(--thrisus-space-4);
+  border-top: 1px solid var(--thrisus-border-strong);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--thrisus-space-2);
+  font-size: var(--thrisus-text-xs);
+  color: var(--thrisus-ink-secondary);
+}
+
+/* ==========================================================================
+ * Responsive Breakpoints (Mobile-first: 360px -> 768px -> 1024px)
+ * ========================================================================== */
+
+@media (min-width: 48rem) {
+  .thrisus-container {
+    padding-inline: var(--thrisus-space-6);
+  }
+
+  .thrisus-shell {
+    padding-bottom: 0;
+  }
+
+  .thrisus-bottom-nav {
+    display: none;
+  }
+
+  .thrisus-header__account-desktop {
+    display: inline-flex;
+  }
+
+  .thrisus-footer__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 64rem) {
+  .thrisus-container {
+    padding-inline: var(--thrisus-space-8);
+  }
+
+  .thrisus-header__row {
+    grid-template-columns: auto auto 1fr auto;
+    gap: var(--thrisus-space-4);
+  }
+
+  .thrisus-header__menu-btn {
+    display: none;
+  }
+
+  .thrisus-brand-link {
+    justify-self: start;
+  }
+
+  .thrisus-desktop-nav {
+    display: flex;
+    justify-content: center;
+  }
+
+  .thrisus-footer__grid {
+    grid-template-columns: 1.3fr 1fr 1fr 1.3fr;
+  }
+}
+
+/* ==========================================================================
+ * T0.1 / T0.2 Baseline Classes (Updated to THRISUS Luxury Purple Tokens)
+ * ========================================================================== */
+
+.smoke-shell {
+  min-height: 100dvh;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+}
+
+.smoke-header,
+.smoke-main,
+.smoke-footer {
+  width: 100%;
+  max-width: var(--thrisus-container-max);
+  margin-inline: auto;
+  padding-inline: 1rem;
+}
+
+.smoke-header {
+  padding-block: 1rem;
+  border-bottom: 1px solid var(--thrisus-border-subtle);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.smoke-brand {
+  font-family: var(--thrisus-font-display);
+  font-size: 1.125rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--thrisus-brand-plum);
+  margin: 0;
+}
+
+.smoke-badge {
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.25rem 0.625rem;
+  border-radius: 999px;
+  border: 1px solid var(--thrisus-border-strong);
+  background: var(--thrisus-surface-soft);
+  color: var(--thrisus-brand-plum);
+}
+
+.smoke-main {
+  padding-block: 1.5rem;
+  display: grid;
+  gap: 1rem;
+  align-content: start;
+}
+
+.smoke-hero {
+  background: var(--thrisus-surface-primary);
+  border: 1px solid var(--thrisus-border-subtle);
+  border-top: 3px solid var(--thrisus-accent-gold);
+  border-radius: var(--thrisus-radius-lg);
+  padding: 1.25rem;
+  box-shadow: var(--thrisus-shadow-sm);
+}
+
+.smoke-hero h1 {
+  margin: 0 0 0.5rem;
+  font-family: var(--thrisus-font-display);
+  font-size: clamp(1.375rem, 3vw, 2rem);
+  line-height: 1.2;
+  color: var(--thrisus-brand-plum);
+}
+
+.smoke-hero p {
+  margin: 0 0 1rem;
+  color: var(--thrisus-ink-secondary);
+  max-width: 60ch;
+}
+
+.smoke-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.smoke-action-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0.625rem 1rem;
+  border-radius: var(--thrisus-radius-md);
+  background: var(--thrisus-brand-plum);
+  color: var(--thrisus-ink-on-plum);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.9375rem;
+}
+
+.smoke-action-link:hover {
+  background: var(--thrisus-brand-plum-hover);
+}
+
+.smoke-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.875rem;
+  margin-top: var(--thrisus-space-4);
+}
+
+.smoke-card {
+  background: var(--thrisus-surface-primary);
+  border: 1px solid var(--thrisus-border-subtle);
+  border-radius: var(--thrisus-radius-lg);
+  padding: 1rem;
+  box-shadow: var(--thrisus-shadow-sm);
+}
+
+.smoke-card--lavender {
+  background: var(--thrisus-surface-soft);
+}
+
+.smoke-card h2 {
+  margin: 0 0 0.375rem;
+  font-size: 1rem;
+  color: var(--thrisus-brand-plum);
+}
+
+.smoke-card p {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--thrisus-ink-secondary);
+  overflow-wrap: anywhere;
+}
+
+.smoke-footer {
+  padding-block: 1rem;
+  border-top: 1px solid var(--thrisus-border-subtle);
+  font-size: 0.8125rem;
+  color: var(--thrisus-ink-secondary);
+}
+
+@media (min-width: 48rem) {
+  .smoke-header,
+  .smoke-main,
+  .smoke-footer {
+    padding-inline: 1.5rem;
+  }
+
+  .smoke-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 64rem) {
+  .smoke-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Mobile-first auth & profile forms (T0.2) */
+.auth-card {
+  background: var(--thrisus-surface-primary);
+  border: 1px solid var(--thrisus-border-subtle);
+  border-radius: var(--thrisus-radius-lg);
+  padding: 1.25rem;
+  width: 100%;
+  max-width: 30rem;
+  box-shadow: var(--thrisus-shadow-sm);
+}
+
+.auth-card h1 {
+  margin: 0 0 0.375rem;
+  font-family: var(--thrisus-font-display);
+  font-size: clamp(1.25rem, 3vw, 1.625rem);
+  line-height: 1.25;
+  color: var(--thrisus-brand-plum);
+}
+
+.auth-lead {
+  margin: 0 0 1rem;
+  color: var(--thrisus-ink-secondary);
+  font-size: 0.9375rem;
+}
+
+.auth-stack,
+.auth-form {
+  display: grid;
+  gap: 0.875rem;
+}
+
+.auth-field {
+  display: grid;
+  gap: 0.375rem;
+}
+
+.auth-field label {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.auth-field input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.625rem 0.75rem;
+  border: 1px solid var(--thrisus-border-strong);
+  border-radius: 0.5rem;
+  background: var(--thrisus-surface-primary);
+  color: var(--thrisus-ink-primary);
+  font-size: 1rem;
+}
+
+.auth-field input[readonly] {
+  background: var(--thrisus-surface-soft);
+  color: var(--thrisus-ink-secondary);
+}
+
+.auth-submit {
+  width: 100%;
+  border: 0;
+  cursor: pointer;
+}
+
+.auth-submit:disabled {
+  opacity: 0.7;
+  cursor: progress;
+}
+
+.auth-secondary-btn {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.625rem 1rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--thrisus-border-strong);
+  background: var(--thrisus-surface-primary);
+  color: var(--thrisus-ink-primary);
+  font-weight: 600;
+  font-size: 0.9375rem;
+  cursor: pointer;
+}
+
+.auth-alert {
+  margin: 0;
+  padding: 0.625rem 0.75rem;
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
+}
+
+.auth-alert-error {
+  background: var(--thrisus-status-error-bg);
+  border: 1px solid var(--thrisus-status-error-border);
+  color: var(--thrisus-status-error-ink);
+}
+
+.auth-alert-success {
+  background: var(--thrisus-status-success-bg);
+  border: 1px solid var(--thrisus-status-success-border);
+  color: var(--thrisus-status-success-ink);
+}
+
+.auth-switch {
+  margin: 0.25rem 0 0;
+  font-size: 0.875rem;
+  color: var(--thrisus-ink-secondary);
+}
+
+.auth-switch a {
+  color: var(--thrisus-brand-plum);
+  font-weight: 600;
+}
+
+
+/* ==========================================================================
+ * Home Storefront Sections (T1.2) — Mobile-First (360px -> 768px -> 1280px)
+ * ========================================================================== */
+
+.thrisus-home-section {
+  margin-top: var(--thrisus-space-10);
+}
+
+/* --- 1. Hero Banner --- */
+.thrisus-hero {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--thrisus-space-6);
+  padding: var(--thrisus-space-5);
+  border-radius: var(--thrisus-radius-lg);
+  background: linear-gradient(155deg, #ffffff 0%, #f5f0f9 100%);
+  border: 1px solid var(--thrisus-border-subtle);
+  border-top: 3px solid var(--thrisus-accent-gold);
+  box-shadow: var(--thrisus-shadow-sm);
+}
+
+.thrisus-hero__copy {
+  display: grid;
+  align-content: center;
+  gap: var(--thrisus-space-4);
+}
+
+.thrisus-hero__eyebrow {
+  justify-self: start;
+}
+
+.thrisus-hero__title {
+  margin: 0;
+  font-family: var(--thrisus-font-display);
+  font-size: clamp(1.875rem, 5.5vw, 3.125rem);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+  color: var(--thrisus-brand-plum);
+}
+
+.thrisus-hero__subtitle {
+  margin: 0;
+  font-size: var(--thrisus-text-base);
+  color: var(--thrisus-ink-secondary);
+  max-width: 52ch;
+}
+
+.thrisus-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--thrisus-space-3);
+}
+
+.thrisus-hero__visual {
+  display: flex;
+  justify-content: center;
+}
+
+.thrisus-hero__frame {
+  position: relative;
+  width: 100%;
+  max-width: 22rem;
+  aspect-ratio: 4 / 5;
+  border-radius: 11rem 11rem var(--thrisus-radius-lg) var(--thrisus-radius-lg);
+  overflow: hidden;
+  background: var(--thrisus-brand-plum);
+  border: 2px solid var(--thrisus-accent-gold);
+  box-shadow: var(--thrisus-shadow-md);
+}
+
+.thrisus-hero__ornament,
+.thrisus-hero__svg {
+  width: 100%;
+  height: 100%;
+}
+
+.thrisus-hero__caption {
+  position: absolute;
+  left: var(--thrisus-space-3);
+  right: var(--thrisus-space-3);
+  bottom: var(--thrisus-space-3);
+  padding: var(--thrisus-space-3);
+  border-radius: var(--thrisus-radius-md);
+  background: rgba(252, 251, 249, 0.94);
+  backdrop-filter: blur(6px);
+  border: 1px solid var(--thrisus-accent-gold);
+}
+
+.thrisus-hero__caption-tag {
+  display: block;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--thrisus-accent-gold-ink);
+}
+
+.thrisus-hero__caption-title {
+  margin: 0.125rem 0 0;
+  font-family: var(--thrisus-font-display);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  color: var(--thrisus-brand-plum);
+}
+
+/* --- 2. Curated Categories Arch Scroller --- */
+.thrisus-category-strip {
+  display: flex;
+  gap: var(--thrisus-space-3);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  list-style: none;
+  margin: 0;
+  padding: 0 0 var(--thrisus-space-2);
+  scrollbar-width: thin;
+}
+
+.thrisus-category-strip__item {
+  flex: 0 0 6.5rem;
+  scroll-snap-align: start;
+}
+
+.thrisus-category-arch {
+  display: grid;
+  justify-items: center;
+  gap: var(--thrisus-space-2);
+  min-width: var(--thrisus-touch-min);
+  min-height: var(--thrisus-touch-min);
+  padding: 0.25rem;
+  text-decoration: none;
+  color: var(--thrisus-ink-primary);
+}
+
+.thrisus-category-arch__frame {
+  width: 5.5rem;
+  aspect-ratio: 4 / 5;
+  border-radius: 999px 999px var(--thrisus-radius-md) var(--thrisus-radius-md);
+  background: linear-gradient(180deg, var(--thrisus-surface-soft) 0%, #ffffff 100%);
+  border: 1.5px solid var(--thrisus-accent-gold);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  box-shadow: var(--thrisus-shadow-sm);
+  transition: transform 160ms ease, border-color 160ms ease;
+}
+
+.thrisus-category-arch:hover .thrisus-category-arch__frame {
+  transform: translateY(-2px);
+  border-color: var(--thrisus-brand-plum);
+}
+
+.thrisus-category-arch__monogram {
+  font-family: var(--thrisus-font-display);
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--thrisus-brand-plum);
+}
+
+.thrisus-category-arch__index {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--thrisus-accent-gold-ink);
+}
+
+.thrisus-category-arch__label {
+  font-size: var(--thrisus-text-xs);
+  font-weight: 600;
+  text-align: center;
+  line-height: 1.25;
+}
+
+/* --- 3. Bestsellers & Featured Product Cards --- */
+.thrisus-catalog-notice {
+  margin: 0 0 var(--thrisus-space-4);
+  padding: var(--thrisus-space-3) var(--thrisus-space-4);
+  border-radius: var(--thrisus-radius-md);
+  background: var(--thrisus-accent-gold-soft);
+  border: 1px solid var(--thrisus-accent-gold);
+  color: var(--thrisus-ink-primary);
+  font-size: var(--thrisus-text-xs);
+}
+
+.thrisus-empty-state {
+  padding: var(--thrisus-space-8) var(--thrisus-space-5);
+  border-radius: var(--thrisus-radius-lg);
+  background: var(--thrisus-surface-soft);
+  border: 1px dashed var(--thrisus-border-strong);
+  text-align: center;
+  display: grid;
+  justify-items: center;
+  gap: var(--thrisus-space-3);
+}
+
+.thrisus-empty-state__title {
+  margin: 0;
+  font-family: var(--thrisus-font-display);
+  font-size: 1.375rem;
+  color: var(--thrisus-brand-plum);
+}
+
+.thrisus-empty-state__copy {
+  margin: 0;
+  font-size: var(--thrisus-text-sm);
+  color: var(--thrisus-ink-secondary);
+  max-width: 48ch;
+}
+
+.thrisus-product-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--thrisus-space-3);
+}
+
+.thrisus-product-card {
+  display: flex;
+  flex-direction: column;
+  background: var(--thrisus-surface-primary);
+  border: 1px solid var(--thrisus-border-subtle);
+  border-radius: var(--thrisus-radius-lg);
+  overflow: hidden;
+  box-shadow: var(--thrisus-shadow-sm);
+}
+
+.thrisus-product-card__media {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  background: var(--thrisus-surface-soft);
+  overflow: hidden;
+  text-decoration: none;
+}
+
+.thrisus-product-card__img {
+  object-fit: cover;
+}
+
+.thrisus-product-card__placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--thrisus-space-2);
+  padding: var(--thrisus-space-3);
+  background: linear-gradient(180deg, #fcfbf9 0%, #f5f0f9 100%);
+}
+
+.thrisus-product-card__placeholder-svg {
+  width: 58%;
+  height: auto;
+}
+
+.thrisus-product-card__placeholder-caption {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--thrisus-ink-secondary);
+  text-align: center;
+}
+
+.thrisus-product-card__tag {
+  position: absolute;
+  top: var(--thrisus-space-2);
+  left: var(--thrisus-space-2);
+  padding: 0.25rem 0.5rem;
+  border-radius: var(--thrisus-radius-pill);
+  background: var(--thrisus-tag-lavender);
+  color: var(--thrisus-brand-plum);
+  border: 1px solid var(--thrisus-border-strong);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.thrisus-product-card__body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  padding: var(--thrisus-space-3);
+}
+
+.thrisus-product-card__category {
+  margin: 0;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--thrisus-accent-gold-ink);
+}
+
+.thrisus-product-card__title {
+  margin: 0;
+  font-family: var(--thrisus-font-display);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.thrisus-product-card__title-link {
+  color: var(--thrisus-ink-primary);
+  text-decoration: none;
+}
+
+.thrisus-product-card__title-link:hover {
+  color: var(--thrisus-brand-plum);
+  text-decoration: underline;
+}
+
+.thrisus-product-card__pricing {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.375rem;
+  margin-top: auto;
+  padding-top: 0.25rem;
+}
+
+.thrisus-product-card__price {
+  font-size: var(--thrisus-text-base);
+  font-weight: 700;
+  color: var(--thrisus-brand-plum);
+}
+
+.thrisus-product-card__mrp {
+  font-size: var(--thrisus-text-xs);
+  color: var(--thrisus-ink-muted);
+  text-decoration: line-through;
+}
+
+.thrisus-product-card__discount {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  color: var(--thrisus-accent-gold-ink);
+}
+
+.thrisus-product-card__footer {
+  margin-top: 0.25rem;
+}
+
+/* --- 4. Shop by Occasion Bento Grid --- */
+.thrisus-bento-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--thrisus-space-3);
+}
+
+.thrisus-bento-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--thrisus-space-4);
+  min-height: 11rem;
+  padding: var(--thrisus-space-5);
+  border-radius: var(--thrisus-radius-lg);
+  background: var(--thrisus-surface-soft);
+  border: 1px solid var(--thrisus-border-subtle);
+  text-decoration: none;
+  color: var(--thrisus-ink-primary);
+  box-shadow: var(--thrisus-shadow-sm);
+  transition: transform 150ms ease, border-color 150ms ease;
+}
+
+.thrisus-bento-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--thrisus-accent-gold);
+}
+
+.thrisus-bento-card--featured {
+  background: linear-gradient(145deg, #2d0e45 0%, #431866 100%);
+  color: var(--thrisus-ink-on-plum);
+  border-color: var(--thrisus-accent-gold);
+}
+
+.thrisus-bento-card__eyebrow {
+  display: block;
+  font-size: var(--thrisus-text-xs);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--thrisus-accent-gold-ink);
+}
+
+.thrisus-bento-card--featured .thrisus-bento-card__eyebrow {
+  color: var(--thrisus-accent-gold);
+}
+
+.thrisus-bento-card__title {
+  margin: 0.25rem 0;
+  font-family: var(--thrisus-font-display);
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: inherit;
+}
+
+.thrisus-bento-card__desc {
+  margin: 0;
+  font-size: var(--thrisus-text-sm);
+  color: var(--thrisus-ink-secondary);
+}
+
+.thrisus-bento-card--featured .thrisus-bento-card__desc {
+  color: rgba(252, 251, 249, 0.88);
+}
+
+.thrisus-bento-card__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-height: var(--thrisus-touch-min);
+  font-size: var(--thrisus-text-sm);
+  font-weight: 700;
+  color: var(--thrisus-brand-plum);
+}
+
+.thrisus-bento-card--featured .thrisus-bento-card__cta {
+  color: var(--thrisus-accent-gold);
+}
+
+/* --- 5. Sparkle in Motion 9:16 Reels --- */
+.thrisus-reel-strip {
+  display: flex;
+  gap: var(--thrisus-space-3);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding-bottom: var(--thrisus-space-2);
+  scrollbar-width: thin;
+}
+
+.thrisus-reel-card {
+  position: relative;
+  flex: 0 0 13.75rem;
+  scroll-snap-align: start;
+  aspect-ratio: 9 / 16;
+  border-radius: var(--thrisus-radius-lg);
+  overflow: hidden;
+  background: linear-gradient(170deg, #2d0e45 0%, #4b1d70 60%, #1d082d 100%);
+  border: 1px solid var(--thrisus-accent-gold);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: var(--thrisus-space-3);
+  box-shadow: var(--thrisus-shadow-sm);
+}
+
+.thrisus-reel-card__visual {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  color: var(--thrisus-ink-on-plum);
+}
+
+.thrisus-reel-card__badge {
+  align-self: flex-start;
+  padding: 0.25rem 0.625rem;
+  border-radius: var(--thrisus-radius-pill);
+  background: rgba(252, 251, 249, 0.14);
+  border: 1px solid rgba(198, 163, 101, 0.65);
+  color: var(--thrisus-accent-gold);
+  font-size: 0.6875rem;
+  font-weight: 700;
+}
+
+.thrisus-reel-card__motif {
+  display: flex;
+  justify-content: center;
+  opacity: 0.85;
+}
+
+.thrisus-reel-card__caption {
+  margin: 0 0 var(--thrisus-space-3);
+  font-size: var(--thrisus-text-sm);
+  line-height: 1.35;
+  color: rgba(252, 251, 249, 0.92);
+}
+
+.thrisus-reel-card__tag {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--thrisus-space-2);
+  min-height: var(--thrisus-touch-min);
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--thrisus-radius-md);
+  background: rgba(252, 251, 249, 0.96);
+  border: 1px solid var(--thrisus-accent-gold);
+  text-decoration: none;
+  color: var(--thrisus-brand-plum);
+}
+
+.thrisus-reel-card__tag-title {
+  font-size: var(--thrisus-text-xs);
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.thrisus-reel-card__tag-price {
+  flex-shrink: 0;
+  font-size: var(--thrisus-text-xs);
+  font-weight: 700;
+  color: var(--thrisus-accent-gold-ink);
+}
+
+/* --- 6. Brand Promise & Trust Ribbon --- */
+.thrisus-trust-ribbon {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--thrisus-space-3);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.thrisus-trust-ribbon__link {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.375rem;
+  height: 100%;
+  min-height: var(--thrisus-touch-min);
+  padding: var(--thrisus-space-4);
+  border-radius: var(--thrisus-radius-lg);
+  background: var(--thrisus-surface-primary);
+  border: 1px solid var(--thrisus-border-subtle);
+  text-decoration: none;
+  color: var(--thrisus-ink-primary);
+  box-shadow: var(--thrisus-shadow-sm);
+}
+
+.thrisus-trust-ribbon__link:hover {
+  border-color: var(--thrisus-accent-gold);
+}
+
+.thrisus-trust-ribbon__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--thrisus-radius-pill);
+  background: var(--thrisus-brand-plum);
+  color: var(--thrisus-accent-gold);
+}
+
+.thrisus-trust-ribbon__title {
+  font-size: var(--thrisus-text-sm);
+  font-weight: 700;
+  color: var(--thrisus-brand-plum);
+}
+
+.thrisus-trust-ribbon__detail {
+  font-size: var(--thrisus-text-xs);
+  color: var(--thrisus-ink-secondary);
+}
+
+/* --- 7. Bridal Stylist Banner --- */
+.thrisus-stylist-banner {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--thrisus-space-4);
+  padding: var(--thrisus-space-6);
+  border-radius: var(--thrisus-radius-lg);
+  background: var(--thrisus-brand-plum);
+  color: var(--thrisus-ink-on-plum);
+  border: 1.5px solid var(--thrisus-accent-gold);
+  box-shadow: var(--thrisus-shadow-md);
+}
+
+.thrisus-stylist-banner__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: var(--thrisus-text-xs);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--thrisus-accent-gold);
+}
+
+.thrisus-stylist-banner__title {
+  margin: 0.375rem 0;
+  font-family: var(--thrisus-font-display);
+  font-size: clamp(1.375rem, 3vw, 2rem);
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.thrisus-stylist-banner__desc {
+  margin: 0;
+  font-size: var(--thrisus-text-sm);
+  color: rgba(252, 251, 249, 0.9);
+  max-width: 56ch;
+}
+
+.thrisus-stylist-banner__action {
+  display: flex;
+  align-items: center;
+}
+
+/* --- 8. Testimonials --- */
+.thrisus-testimonial-controls {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.thrisus-testimonial-track {
+  display: flex;
+  gap: var(--thrisus-space-3);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding-bottom: var(--thrisus-space-2);
+  scrollbar-width: thin;
+}
+
+.thrisus-testimonial-card {
+  flex: 0 0 min(84vw, 20rem);
+  scroll-snap-align: start;
+  margin: 0;
+  padding: var(--thrisus-space-5);
+  border-radius: var(--thrisus-radius-lg);
+  background: var(--thrisus-surface-primary);
+  border: 1px solid var(--thrisus-border-subtle);
+  box-shadow: var(--thrisus-shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: var(--thrisus-space-3);
+}
+
+.thrisus-testimonial-card__stars {
+  margin: 0;
+  color: var(--thrisus-accent-gold-ink);
+  letter-spacing: 0.1em;
+  font-size: var(--thrisus-text-sm);
+}
+
+.thrisus-testimonial-card__quote {
+  margin: 0;
+  font-size: var(--thrisus-text-sm);
+  color: var(--thrisus-ink-primary);
+  line-height: 1.55;
+}
+
+.thrisus-testimonial-card__meta {
+  margin-top: auto;
+  font-size: var(--thrisus-text-xs);
+  color: var(--thrisus-ink-secondary);
+}
+
+/* --- Skeletons --- */
+.thrisus-skeleton-stack {
+  display: grid;
+  gap: var(--thrisus-space-6);
+  margin-top: var(--thrisus-space-6);
+}
+
+.thrisus-skeleton-row {
+  display: flex;
+  gap: var(--thrisus-space-3);
+  overflow: hidden;
+}
+
+.thrisus-skeleton-arch {
+  flex: 0 0 5.5rem;
+  aspect-ratio: 4 / 5;
+  border-radius: 999px 999px var(--thrisus-radius-md) var(--thrisus-radius-md);
+  background: var(--thrisus-surface-soft);
+}
+
+.thrisus-skeleton-card {
+  display: grid;
+  gap: var(--thrisus-space-2);
+  padding: var(--thrisus-space-3);
+  border-radius: var(--thrisus-radius-lg);
+  background: var(--thrisus-surface-primary);
+  border: 1px solid var(--thrisus-border-subtle);
+}
+
+.thrisus-skeleton-card__media {
+  aspect-ratio: 4 / 5;
+  border-radius: var(--thrisus-radius-md);
+  background: var(--thrisus-surface-soft);
+}
+
+.thrisus-skeleton-card__line {
+  height: 0.875rem;
+  border-radius: var(--thrisus-radius-sm);
+  background: var(--thrisus-surface-soft);
+}
+
+.thrisus-skeleton-card__line--wide {
+  width: 82%;
+}
+
+.thrisus-skeleton-card__line--short {
+  width: 48%;
+}
+
+/* --- Responsive Enhancements (Tablet 768px & Desktop 1024px/1280px) --- */
+@media (min-width: 48rem) {
+  .thrisus-hero {
+    grid-template-columns: 1.15fr 0.85fr;
+    align-items: center;
+    padding: var(--thrisus-space-8);
+  }
+
+  .thrisus-category-strip {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    overflow-x: visible;
+  }
+
+  .thrisus-product-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--thrisus-space-4);
+  }
+
+  .thrisus-bento-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .thrisus-bento-card--featured {
+    grid-row: span 2;
+  }
+
+  .thrisus-trust-ribbon {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .thrisus-stylist-banner {
+    grid-template-columns: 1fr auto;
+    align-items: center;
+  }
+}
+
+@media (min-width: 64rem) {
+  .thrisus-product-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .thrisus-reel-strip {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    overflow-x: visible;
+  }
+
+  .thrisus-reel-card {
+    flex: initial;
+  }
+
+  .thrisus-testimonial-track {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    overflow-x: visible;
+  }
+
+  .thrisus-testimonial-card {
+    flex: initial;
+  }
+
+  .thrisus-testimonial-controls {
+    display: none;
+  }
+}
