@@ -48,6 +48,17 @@ function buildQuickAddKey(): string {
   return `quick-${globalThis.crypto.randomUUID()}`;
 }
 
+async function readCartTotalQuantity(res: Response): Promise<number | null> {
+  if (!res.ok) return null;
+  const payload = (await res.json()) as {
+    ok?: boolean;
+    cart?: { totalQuantity?: number };
+  } | null;
+  return payload?.ok && typeof payload.cart?.totalQuantity === "number"
+    ? payload.cart.totalQuantity
+    : null;
+}
+
 export function StorefrontShell({
   children,
   bagCount = 0,
@@ -72,10 +83,10 @@ export function StorefrontShell({
 
     if (bagCount === 0) {
       fetch("/api/cart", { cache: "no-store" })
-        .then((res) => (res.ok ? res.json() : null))
-        .then((payload: { ok?: boolean; cart?: { totalQuantity?: number } } | null) => {
-          if (payload?.ok && typeof payload.cart?.totalQuantity === "number" && payload.cart.totalQuantity > 0) {
-            setSyncedBagCount((prev) => prev ?? payload.cart!.totalQuantity!);
+        .then(readCartTotalQuantity)
+        .then((totalQuantity) => {
+          if (totalQuantity !== null && totalQuantity > 0) {
+            setSyncedBagCount((prev) => prev ?? totalQuantity);
           }
         })
         .catch(() => {});
@@ -135,10 +146,10 @@ export function StorefrontShell({
           idempotencyKey: buildQuickAddKey(),
         }),
       })
-        .then((res) => (res.ok ? res.json() : null))
-        .then((payload: { ok?: boolean; cart?: { totalQuantity?: number } } | null) => {
-          if (payload?.ok && typeof payload.cart?.totalQuantity === "number") {
-            setSyncedBagCount(payload.cart.totalQuantity);
+        .then(readCartTotalQuantity)
+        .then((totalQuantity) => {
+          if (totalQuantity !== null) {
+            setSyncedBagCount(totalQuantity);
             setPreviewBagCount((prev) => Math.max(0, prev - 1));
           }
         })
