@@ -8,7 +8,9 @@ import {
   signInSchema,
   signUpSchema,
 } from "@/lib/auth/schemas";
-import { requireUser } from "@/lib/auth/session";
+import {
+  getCurrentSessionContext,
+} from "@/lib/auth/session";
 import { hasPublicSupabaseEnv } from "@/lib/env.public";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -114,7 +116,12 @@ export async function updateProfileAction(
   _prevState: AuthActionState,
   formData: FormData
 ): Promise<AuthActionState> {
-  const session = await requireUser("/account");
+  const session = await getCurrentSessionContext();
+  if (!session) {
+    return {
+      error: "Your session has expired. Please sign in again to save profile changes.",
+    };
+  }
 
   const parsed = profileUpdateSchema.safeParse({
     displayName: formData.get("displayName"),

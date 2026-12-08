@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { SignUpForm } from "@/components/auth/SignUpForm";
+import { StorefrontShell } from "@/components/layout/StorefrontShell";
 import { sanitizeRedirectPath } from "@/lib/auth/redirects";
 import { getCurrentSessionContext } from "@/lib/auth/session";
 
@@ -20,25 +21,19 @@ export default async function SignUpPage({
   }
 
   return (
-    <div className="smoke-shell">
-      <header className="smoke-header">
-        <p className="smoke-brand">THRISUS Royal Adornments</p>
-        <span className="smoke-badge">Create Account</span>
-      </header>
-
-      <main className="smoke-main">
+    <StorefrontShell>
+      <div className="thrisus-account-page">
         <section className="auth-card" aria-labelledby="signup-heading">
-          <h1 id="signup-heading">Create your THRISUS account</h1>
+          <div className="thrisus-account-card__head">
+            <h1 id="signup-heading">Create your THRISUS account</h1>
+            <span className="smoke-badge">Create Account</span>
+          </div>
           <p className="auth-lead">
-            Save delivery details and view your order history.
+            Save delivery addresses and keep your wishlist synced across devices.
           </p>
           <SignUpForm nextPath={nextPath} />
         </section>
-      </main>
-
-      <footer className="smoke-footer">
-        THRISUS Auth Baseline (T0.2) — Cookie sessions via Supabase SSR
-      </footer>
-    </div>
+      </div>
+    </StorefrontShell>
   );
 }

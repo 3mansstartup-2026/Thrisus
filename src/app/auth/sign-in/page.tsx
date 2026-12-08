@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { SignInForm } from "@/components/auth/SignInForm";
+import { StorefrontShell } from "@/components/layout/StorefrontShell";
 import { sanitizeRedirectPath } from "@/lib/auth/redirects";
 import { getCurrentSessionContext } from "@/lib/auth/session";
 
@@ -14,6 +15,7 @@ export default async function SignInPage({
   const rawNext = typeof params.next === "string" ? params.next : undefined;
   const nextPath = sanitizeRedirectPath(rawNext, "/account");
   const errorParam = typeof params.error === "string" ? params.error : null;
+  const reasonParam = typeof params.reason === "string" ? params.reason : null;
 
   const session = await getCurrentSessionContext();
   if (session) {
@@ -21,18 +23,22 @@ export default async function SignInPage({
   }
 
   return (
-    <div className="smoke-shell">
-      <header className="smoke-header">
-        <p className="smoke-brand">THRISUS Royal Adornments</p>
-        <span className="smoke-badge">Customer Sign In</span>
-      </header>
-
-      <main className="smoke-main">
+    <StorefrontShell>
+      <div className="thrisus-account-page">
         <section className="auth-card" aria-labelledby="signin-heading">
-          <h1 id="signin-heading">Sign in to your account</h1>
+          <div className="thrisus-account-card__head">
+            <h1 id="signin-heading">Sign in to your account</h1>
+            <span className="smoke-badge">Customer Sign In</span>
+          </div>
           <p className="auth-lead">
-            Access your saved profile, addresses, and orders.
+            Access your saved profile, delivery addresses, and wishlist.
           </p>
+
+          {reasonParam === "session_expired" ? (
+            <p className="auth-alert auth-alert-error" role="alert">
+              Your session has expired. Please sign in again to continue.
+            </p>
+          ) : null}
 
           {errorParam === "callback_failed" ? (
             <p className="auth-alert auth-alert-error" role="alert">
@@ -42,11 +48,7 @@ export default async function SignInPage({
 
           <SignInForm nextPath={nextPath} />
         </section>
-      </main>
-
-      <footer className="smoke-footer">
-        THRISUS Auth Baseline (T0.2) — Cookie sessions via Supabase SSR
-      </footer>
-    </div>
+      </div>
+    </StorefrontShell>
   );
 }

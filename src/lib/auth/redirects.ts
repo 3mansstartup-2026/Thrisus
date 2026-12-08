@@ -22,3 +22,15 @@ export function sanitizeRedirectPath(
 
   return trimmed;
 }
+
+export function buildSignInRedirectPath(
+  nextPath: string,
+  reason?: "session_expired"
+): string {
+  const safeNext = sanitizeRedirectPath(nextPath, "/account");
+  const params = new URLSearchParams({ next: safeNext });
+  if (reason) {
+    params.set("reason", reason);
+  }
+  return `/auth/sign-in?${params.toString()}`;
+}
