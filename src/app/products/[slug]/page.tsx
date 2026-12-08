@@ -1,0 +1,67 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { loadProductDetail } from "@/components/pdp/load-product";
+import { buildProductJsonLd } from "@/components/pdp/preview-fixtures";
+import { ProductDetailView } from "@/components/pdp/ProductDetailView";
+
+export const dynamic = "force-dynamic";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const result = await loadProductDetail(slug);
+
+  if (result.status !== "ok") {
+    return {
+      title: "Product Not Found — THRISUS Royal Adornments",
+    };
+  }
+
+  return {
+    title: `${result.product.title} — THRISUS Royal Adornments`,
+    description:
+      result.product.description ??
+      `Explore ${result.product.title} from THRISUS Royal Adornments.`,
+  };
+}
+
+/**
+ * Mobile-first Product Detail Page (`/products/[slug]`) consuming published
+ * product data via `getPublishedProductBySlug` with graceful 404 handling.
+ */
+export default async function ProductDetailPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
+  const result = await loadProductDetail(slug);
+
+  if (result.status !== "ok") {
+    notFound();
+  }
+
+  const initialVariant =
+    result.product.variants.find((v) => v.inStock) ??
+    result.product.variants[0] ??
+    null;
+  const jsonLd = buildProductJsonLd(result.product, initialVariant);
+
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+        }}
+      />
+      <ProductDetailView
+        product={result.product}
+        isPreviewFallback={result.isPreviewFallback}
+      />
+    </>
+  );
+}
