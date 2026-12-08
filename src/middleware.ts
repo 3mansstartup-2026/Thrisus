@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { buildSignInRedirectPath } from "@/lib/auth/redirects";
 import { getPublicSupabaseEnv, hasPublicSupabaseEnv } from "@/lib/env.public";
 import type { Database } from "@/types/database.types";
 
@@ -9,6 +10,12 @@ function isProtectedPath(pathname: string): boolean {
   return PROTECTED_PREFIXES.some(
     (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
   );
+}
+
+function hasSupabaseSessionCookie(request: NextRequest): boolean {
+  return request.cookies
+    .getAll()
+    .some((cookie) => cookie.name.startsWith("sb-") && cookie.name.includes("-auth-token"));
 }
 
 /**
@@ -61,9 +68,11 @@ export async function middleware(request: NextRequest) {
   } = await supabase.auth.getUser();
 
   if (!user && isProtectedPath(request.nextUrl.pathname)) {
-    const signInUrl = new URL("/auth/sign-in", request.url);
-    signInUrl.searchParams.set("next", request.nextUrl.pathname);
-    return NextResponse.redirect(signInUrl);
+    const reason = hasSupabaseSessionCookie(request)
+      ? "session_expired"
+      : undefined;
+    const target = buildSignInRedirectPath(request.nextUrl.pathname, reason);
+    return NextResponse.redirect(new URL(target, request.url));
   }
 
   return response;

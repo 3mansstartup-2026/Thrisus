@@ -33,7 +33,7 @@ for (const vp of VIEWPORTS) {
       }));
       expect(overflow.scrollWidth).toBeLessThanOrEqual(overflow.innerWidth);
 
-      const submitBtn = page.locator('button[type="submit"]');
+      const submitBtn = page.locator('main button[type="submit"]');
       await expect(submitBtn).toBeVisible();
       const box = await submitBtn.boundingBox();
       expect(box).not.toBeNull();
@@ -54,9 +54,10 @@ test("live sign-in, session persistence, and profile update flow @auth", async (
   const password = process.env.E2E_CUSTOMER_PASSWORD ?? "ThrisusSeed#2026";
 
   await page.goto("/auth/sign-in?next=%2Faccount");
-  await page.getByLabel("Email").fill(email);
-  await page.getByLabel("Password").fill(password);
-  await page.getByRole("button", { name: "Sign in" }).click();
+  const main = page.locator("main");
+  await main.getByLabel("Email", { exact: true }).fill(email);
+  await main.getByLabel("Password", { exact: true }).fill(password);
+  await main.getByRole("button", { name: "Sign in" }).click();
 
   await expect(page).toHaveURL(/\/account/);
   await expect(page.getByTestId("account-role-badge")).toHaveText("Customer");

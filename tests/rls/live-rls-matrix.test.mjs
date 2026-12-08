@@ -96,6 +96,19 @@ describe("@rls live Supabase allow/deny matrix", () => {
       .eq("id", userA.id);
     assert.deepEqual(bReadsAProfile, [], "Customer B cannot read Customer A profile");
 
+    const { data: bReadsAWishlist } = await custB
+      .from("wishlist_items")
+      .select("id")
+      .eq("user_id", userA.id);
+    assert.deepEqual(bReadsAWishlist, [], "Customer B cannot read Customer A wishlist items");
+
+    const { data: bUpdatesAAddress } = await custB
+      .from("addresses")
+      .update({ city: "Tampered" })
+      .eq("user_id", userA.id)
+      .select("id");
+    assert.deepEqual(bUpdatesAAddress, [], "Customer B cannot update Customer A addresses");
+
     // 3. Staff roles
     const { client: owner } = await signInAs("owner@thrisus.test");
     const { data: ownerStaffList } = await owner.from("staff_members").select("user_id");

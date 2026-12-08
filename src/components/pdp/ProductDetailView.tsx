@@ -10,12 +10,14 @@ import { ProductAccordions } from "@/components/pdp/ProductAccordions";
 import { SpecPillsGrid } from "@/components/pdp/SpecPillsGrid";
 import { StickyBuyBar } from "@/components/pdp/StickyBuyBar";
 import { VariantSwatches } from "@/components/pdp/VariantSwatches";
+import { WishlistToggleButton } from "@/components/pdp/WishlistToggleButton";
 import { Badge } from "@/components/ui/Badge";
 import type { PublicProductDetailDTO } from "@/lib/catalog/types";
 
 export interface ProductDetailViewProps {
   product: PublicProductDetailDTO;
   isPreviewFallback: boolean;
+  initialWishlisted?: boolean;
 }
 
 /**
@@ -25,6 +27,7 @@ export interface ProductDetailViewProps {
 export function ProductDetailView({
   product,
   isPreviewFallback,
+  initialWishlisted = false,
 }: ProductDetailViewProps) {
   const firstAvailable =
     product.variants.find((v) => v.inStock) ?? product.variants[0] ?? null;
@@ -128,6 +131,13 @@ export function ProductDetailView({
                 inStock={effectiveInStock}
                 justAdded={justAdded}
                 onAddToBag={handleAddToBag}
+              />
+
+              <WishlistToggleButton
+                productId={product.id}
+                productSlug={product.slug}
+                productTitle={product.title}
+                initialSaved={initialWishlisted}
               />
 
               {bagNotice ? (

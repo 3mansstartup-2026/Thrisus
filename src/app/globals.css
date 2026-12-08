@@ -3032,3 +3032,263 @@ textarea {
     flex-direction: column;
   }
 }
+
+/* ==========================================================================
+ * Customer Account, Address Book & Wishlist (T2.1) — Mobile-First (360px+)
+ * ========================================================================== */
+
+.thrisus-account-page {
+  display: grid;
+  gap: var(--thrisus-space-5);
+  padding-block: var(--thrisus-space-4) var(--thrisus-space-8);
+}
+
+.thrisus-account-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--thrisus-space-3);
+}
+
+.thrisus-account-header h1 {
+  margin: 0 0 0.25rem;
+  font-family: var(--thrisus-font-display);
+  font-size: clamp(1.375rem, 3vw, 1.875rem);
+  line-height: 1.2;
+  color: var(--thrisus-brand-plum);
+}
+
+.thrisus-account-nav__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--thrisus-space-2);
+}
+
+.thrisus-account-nav__link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--thrisus-touch-min);
+  padding: 0.5rem 0.9375rem;
+  border-radius: var(--thrisus-radius-pill);
+  border: 1px solid var(--thrisus-border-strong);
+  background: var(--thrisus-surface-primary);
+  color: var(--thrisus-ink-primary);
+  font-size: var(--thrisus-text-sm);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.thrisus-account-nav__link--active {
+  background: var(--thrisus-brand-plum);
+  border-color: var(--thrisus-brand-plum);
+  color: var(--thrisus-ink-on-plum);
+}
+
+.thrisus-account-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--thrisus-space-5);
+  align-items: start;
+}
+
+.thrisus-account-overview {
+  display: grid;
+  gap: var(--thrisus-space-4);
+}
+
+.thrisus-account-grid .auth-card {
+  max-width: 100%;
+}
+
+.thrisus-account-card__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--thrisus-space-2);
+  margin-bottom: var(--thrisus-space-3);
+}
+
+.thrisus-account-card__head h1,
+.thrisus-account-card__head h2,
+.thrisus-account-section-title {
+  margin: 0;
+  font-family: var(--thrisus-font-display);
+  color: var(--thrisus-brand-plum);
+}
+
+.thrisus-link-btn {
+  min-height: var(--thrisus-touch-min);
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--thrisus-border-strong);
+  border-radius: var(--thrisus-radius-md);
+  background: transparent;
+  color: var(--thrisus-brand-plum);
+  font-size: var(--thrisus-text-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.thrisus-checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: var(--thrisus-space-3);
+  min-height: var(--thrisus-touch-min);
+  font-size: var(--thrisus-text-sm);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.thrisus-checkbox-row input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--thrisus-brand-plum);
+}
+
+.thrisus-address-list {
+  display: grid;
+  gap: var(--thrisus-space-3);
+}
+
+.thrisus-address-cards,
+.thrisus-wishlist-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--thrisus-space-4);
+}
+
+.thrisus-address-card {
+  display: grid;
+  gap: var(--thrisus-space-3);
+}
+
+.thrisus-address-card__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--thrisus-space-2);
+}
+
+.thrisus-address-card__lines {
+  margin: 0;
+  color: var(--thrisus-ink-secondary);
+  font-size: var(--thrisus-text-sm);
+  overflow-wrap: anywhere;
+}
+
+.thrisus-address-card__actions,
+.thrisus-account-cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--thrisus-space-2);
+}
+
+.thrisus-address-card__actions .auth-secondary-btn {
+  width: auto;
+  flex: 1 1 6.5rem;
+}
+
+.thrisus-btn-danger {
+  color: var(--thrisus-status-error-ink);
+  border-color: var(--thrisus-status-error-border);
+}
+
+.thrisus-wishlist-item {
+  display: grid;
+  grid-template-columns: 5.5rem 1fr;
+  gap: var(--thrisus-space-3);
+  align-items: start;
+}
+
+.thrisus-wishlist-item__media {
+  display: block;
+  border-radius: var(--thrisus-radius-md);
+  overflow: hidden;
+  background: var(--thrisus-surface-soft);
+}
+
+.thrisus-wishlist-item__img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+}
+
+.thrisus-wishlist-item__placeholder {
+  aspect-ratio: 4 / 5;
+  display: grid;
+  place-items: center;
+  font-family: var(--thrisus-font-display);
+  font-size: var(--thrisus-text-xs);
+  color: var(--thrisus-brand-plum);
+}
+
+.thrisus-wishlist-item__body {
+  display: grid;
+  gap: var(--thrisus-space-2);
+  min-width: 0;
+}
+
+.thrisus-wishlist-item__title {
+  margin: 0;
+  font-size: var(--thrisus-text-base);
+}
+
+.thrisus-wishlist-item__title a {
+  color: var(--thrisus-ink-primary);
+  text-decoration: none;
+}
+
+.thrisus-wishlist-item__stock {
+  margin: 0;
+  font-size: var(--thrisus-text-xs);
+  color: var(--thrisus-ink-secondary);
+}
+
+.thrisus-pdp-wishlist {
+  display: grid;
+  gap: var(--thrisus-space-2);
+}
+
+.thrisus-pdp-wishlist__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--thrisus-space-2);
+}
+
+.thrisus-pdp-wishlist__btn--saved {
+  background: var(--thrisus-surface-soft);
+  border-color: var(--thrisus-brand-plum);
+  color: var(--thrisus-brand-plum);
+}
+
+.thrisus-pdp-wishlist__status {
+  margin: 0;
+  font-size: var(--thrisus-text-xs);
+  color: var(--thrisus-ink-secondary);
+}
+
+.thrisus-pdp-wishlist__status a {
+  color: var(--thrisus-brand-plum);
+  font-weight: 600;
+}
+
+@media (min-width: 48rem) {
+  .thrisus-account-grid {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  }
+
+  .thrisus-wishlist-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

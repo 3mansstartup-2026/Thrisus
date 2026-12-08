@@ -218,5 +218,16 @@ BEGIN
   ON CONFLICT (variant_id) DO UPDATE SET
     stock_quantity = EXCLUDED.stock_quantity,
     reserved_quantity = EXCLUDED.reserved_quantity;
+
+  -- 9. Seed synthetic wishlist for Customer A (for Customer A/B isolation checks)
+  INSERT INTO public.wishlists (id, user_id)
+  VALUES
+    ('ffffffff-ffff-4fff-8fff-fffffffffff1', v_customer_a)
+  ON CONFLICT (user_id) DO NOTHING;
+
+  INSERT INTO public.wishlist_items (id, wishlist_id, user_id, product_id)
+  VALUES
+    ('ffffffff-ffff-4fff-8fff-fffffffffff2', 'ffffffff-ffff-4fff-8fff-fffffffffff1', v_customer_a, v_prod_active)
+  ON CONFLICT (user_id, product_id) DO NOTHING;
 END
 $$;
