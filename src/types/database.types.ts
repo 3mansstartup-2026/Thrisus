@@ -71,6 +71,42 @@ export type Database = {
         };
         Relationships: [];
       };
+      audit_log: {
+        Row: {
+          action: string;
+          actor_role: StaffRole | null;
+          actor_user_id: string | null;
+          created_at: string;
+          id: string;
+          request_id: string;
+          summary: Json;
+          target_id: string | null;
+          target_type: string;
+        };
+        Insert: {
+          action: string;
+          actor_role?: StaffRole | null;
+          actor_user_id?: string | null;
+          created_at?: string;
+          id?: string;
+          request_id?: string;
+          summary?: Json;
+          target_id?: string | null;
+          target_type: string;
+        };
+        Update: {
+          action?: string;
+          actor_role?: StaffRole | null;
+          actor_user_id?: string | null;
+          created_at?: string;
+          id?: string;
+          request_id?: string;
+          summary?: Json;
+          target_id?: string | null;
+          target_type?: string;
+        };
+        Relationships: [];
+      };
       categories: {
         Row: {
           active: boolean;
@@ -478,3 +514,4 @@ export type StaffMemberRow = Database["public"]["Tables"]["staff_members"]["Row"
 export type AddressRow = Database["public"]["Tables"]["addresses"]["Row"];
 export type WishlistRow = Database["public"]["Tables"]["wishlists"]["Row"];
 export type WishlistItemRow = Database["public"]["Tables"]["wishlist_items"]["Row"];
+export type AuditLogRow = Database["public"]["Tables"]["audit_log"]["Row"];

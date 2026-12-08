@@ -72,6 +72,11 @@ describe("@rls live Supabase allow/deny matrix", () => {
       .select("variant_id");
     assert.ok(anonInvErr, "anon must be denied product_inventory");
 
+    const { error: anonAuditErr } = await anonClient
+      .from("audit_log")
+      .select("id");
+    assert.ok(anonAuditErr, "anon must be denied audit_log");
+
     // 2. Customer A & Customer B isolation
     const { client: custA, user: userA } = await signInAs("customer-a@thrisus.test");
     const { client: custB, user: userB } = await signInAs("customer-b@thrisus.test");
@@ -127,6 +132,11 @@ describe("@rls live Supabase allow/deny matrix", () => {
       price_paise: 100,
     });
     assert.ok(fulfillCreateProd, "Fulfillment cannot create catalog products");
+
+    const { error: fulfillElevate } = await fulfillment
+      .from("staff_members")
+      .insert({ user_id: "55555555-5555-4555-8555-555555555555", role: "owner" });
+    assert.ok(fulfillElevate, "Fulfillment cannot elevate own role in staff_members");
 
     const { client: support } = await signInAs("support@thrisus.test");
     const { data: supportReadA } = await support
