@@ -284,6 +284,7 @@ export type Database = {
           badge_label: ProductBadge | null;
           care_instructions: string | null;
           category_id: string | null;
+          claims_approved: boolean;
           created_at: string;
           currency: string;
           description: string | null;
@@ -296,6 +297,8 @@ export type Database = {
           plating_disclosure: string | null;
           price_paise: number;
           primary_color: string | null;
+          seo_description: string | null;
+          seo_title: string | null;
           sku: string;
           slug: string;
           status: CatalogStatus;
@@ -307,6 +310,7 @@ export type Database = {
           badge_label?: ProductBadge | null;
           care_instructions?: string | null;
           category_id?: string | null;
+          claims_approved?: boolean;
           created_at?: string;
           currency?: string;
           description?: string | null;
@@ -319,6 +323,8 @@ export type Database = {
           plating_disclosure?: string | null;
           price_paise: number;
           primary_color?: string | null;
+          seo_description?: string | null;
+          seo_title?: string | null;
           sku: string;
           slug: string;
           status?: CatalogStatus;
@@ -330,6 +336,7 @@ export type Database = {
           badge_label?: ProductBadge | null;
           care_instructions?: string | null;
           category_id?: string | null;
+          claims_approved?: boolean;
           created_at?: string;
           currency?: string;
           description?: string | null;
@@ -342,6 +349,8 @@ export type Database = {
           plating_disclosure?: string | null;
           price_paise?: number;
           primary_color?: string | null;
+          seo_description?: string | null;
+          seo_title?: string | null;
           sku?: string;
           slug?: string;
           status?: CatalogStatus;
