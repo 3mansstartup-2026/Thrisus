@@ -22,7 +22,7 @@ SELECT set_config('request.jwt.claims', '{}', true);
 
 SELECT is(
   (SELECT count(*)::int FROM public.products WHERE status = 'active'),
-  1,
+  4,
   'anon can read active products'
 );
 SELECT is(
@@ -134,7 +134,7 @@ SELECT set_config(
 
 SELECT is(public.current_staff_role()::text, 'owner', 'Owner staff role resolved');
 SELECT is((SELECT count(*)::int FROM public.staff_members), 4, 'Owner can read all staff memberships');
-SELECT is((SELECT count(*)::int FROM public.products), 2, 'Owner can read draft and active products');
+SELECT is((SELECT count(*)::int FROM public.products), 6, 'Owner can read draft, archived, and active products');
 
 -- ---------------------------------------------------------------------------
 -- 5. CATALOG MANAGER
@@ -153,7 +153,7 @@ SELECT is(
 );
 SELECT is(
   (SELECT count(*)::int FROM public.product_inventory),
-  2,
+  8,
   'Catalog Manager can read product_inventory'
 );
 
