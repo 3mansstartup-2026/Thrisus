@@ -500,10 +500,16 @@ export async function listCustomerOrders(
   }
 
   const orderIds = rows.map((r) => r.id);
-  const { data: itemRows } = await supabase
-    .from("order_items")
-    .select("order_id, quantity")
-    .in("order_id", orderIds);
+  const [{ data: itemRows }, { data: shipRows }] = await Promise.all([
+    supabase
+      .from("order_items")
+      .select("order_id, quantity")
+      .in("order_id", orderIds),
+    supabase
+      .from("shipments")
+      .select("order_id, status, awb_number, courier_name")
+      .in("order_id", orderIds),
+  ]);
 
   const qtyByOrderId = new Map<string, number>();
   for (const item of itemRows ?? []) {
@@ -513,15 +519,37 @@ export async function listCustomerOrders(
     );
   }
 
-  return rows.map((row) => ({
-    id: row.id,
-    orderNumber: row.order_number,
-    createdAt: row.created_at,
-    totalPaise: row.total_paise,
-    currency: row.currency,
-    status: row.status,
-    paymentMethod: row.payment_method,
-    paymentStatus: row.payment_status,
-    itemCount: qtyByOrderId.get(row.id) ?? 0,
-  }));
+  const shipByOrderId = new Map<
+    string,
+    {
+      status: CustomerOrderSummaryDTO["shipmentStatus"];
+      awbNumber: string | null;
+      courierName: string | null;
+    }
+  >();
+  for (const s of shipRows ?? []) {
+    shipByOrderId.set(s.order_id, {
+      status: s.status,
+      awbNumber: s.awb_number,
+      courierName: s.courier_name,
+    });
+  }
+
+  return rows.map((row) => {
+    const ship = shipByOrderId.get(row.id);
+    return {
+      id: row.id,
+      orderNumber: row.order_number,
+      createdAt: row.created_at,
+      totalPaise: row.total_paise,
+      currency: row.currency,
+      status: row.status,
+      paymentMethod: row.payment_method,
+      paymentStatus: row.payment_status,
+      itemCount: qtyByOrderId.get(row.id) ?? 0,
+      shipmentStatus: ship?.status ?? null,
+      awbNumber: ship?.awbNumber ?? null,
+      courierName: ship?.courierName ?? null,
+    };
+  });
 }

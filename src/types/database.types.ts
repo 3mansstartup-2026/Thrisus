@@ -28,6 +28,20 @@ export type WebhookProcessingStatus =
   | "ignored_out_of_order"
   | "reconciliation_required"
   | "failed";
+export type ShipmentStatus =
+  | "not_created"
+  | "label_created"
+  | "pickup_scheduled"
+  | "in_transit"
+  | "delivered"
+  | "exception"
+  | "rto";
+export type CodReconciliationStatus =
+  | "not_applicable"
+  | "pending"
+  | "matched"
+  | "mismatch"
+  | "missing_collection";
 
 export type StaffRole = "owner" | "catalog_manager" | "fulfillment" | "support";
 export type CatalogStatus = "draft" | "active" | "archived";
@@ -472,6 +486,7 @@ export type Database = {
           created_at: string;
           from_status: OrderStatus | null;
           id: string;
+          is_customer_visible: boolean;
           note: string | null;
           order_id: string;
           reason_code: string | null;
@@ -483,6 +498,7 @@ export type Database = {
           created_at?: string;
           from_status?: OrderStatus | null;
           id?: string;
+          is_customer_visible?: boolean;
           note?: string | null;
           order_id: string;
           reason_code?: string | null;
@@ -494,6 +510,7 @@ export type Database = {
           created_at?: string;
           from_status?: OrderStatus | null;
           id?: string;
+          is_customer_visible?: boolean;
           note?: string | null;
           order_id?: string;
           reason_code?: string | null;
@@ -904,6 +921,27 @@ export type Database = {
         };
         Relationships: [];
       };
+      provider_tokens: {
+        Row: {
+          expires_at: string;
+          provider: string;
+          token_value: string;
+          updated_at: string;
+        };
+        Insert: {
+          expires_at: string;
+          provider: string;
+          token_value: string;
+          updated_at?: string;
+        };
+        Update: {
+          expires_at?: string;
+          provider?: string;
+          token_value?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
       promotion_redemptions: {
         Row: {
           created_at: string;
@@ -1102,6 +1140,194 @@ export type Database = {
         };
         Relationships: [];
       };
+      shipment_events: {
+        Row: {
+          activity: string | null;
+          created_at: string;
+          event_fingerprint: string;
+          event_timestamp: string | null;
+          id: string;
+          location: string | null;
+          mapped_status: ShipmentStatus | null;
+          order_id: string;
+          provider_status_code: number | null;
+          provider_status_label: string | null;
+          safe_summary: Json;
+          shipment_id: string;
+          source: string;
+        };
+        Insert: {
+          activity?: string | null;
+          created_at?: string;
+          event_fingerprint: string;
+          event_timestamp?: string | null;
+          id?: string;
+          location?: string | null;
+          mapped_status?: ShipmentStatus | null;
+          order_id: string;
+          provider_status_code?: number | null;
+          provider_status_label?: string | null;
+          safe_summary?: Json;
+          shipment_id: string;
+          source: string;
+        };
+        Update: {
+          activity?: string | null;
+          created_at?: string;
+          event_fingerprint?: string;
+          event_timestamp?: string | null;
+          id?: string;
+          location?: string | null;
+          mapped_status?: ShipmentStatus | null;
+          order_id?: string;
+          provider_status_code?: number | null;
+          provider_status_label?: string | null;
+          safe_summary?: Json;
+          shipment_id?: string;
+          source?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "shipment_events_order_id_fkey";
+            columns: ["order_id"];
+            isOneToOne: false;
+            referencedRelation: "orders";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "shipment_events_shipment_id_fkey";
+            columns: ["shipment_id"];
+            isOneToOne: false;
+            referencedRelation: "shipments";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      shipments: {
+        Row: {
+          attempt_count: number;
+          awb_number: string | null;
+          cod_expected_paise: number;
+          cod_reconciliation_status: CodReconciliationStatus;
+          cod_reported_paise: number | null;
+          courier_company_id: number | null;
+          courier_name: string | null;
+          created_at: string;
+          delivered_at: string | null;
+          dispatch_lock_token: string | null;
+          dispatch_locked_at: string | null;
+          id: string;
+          idempotency_key: string;
+          label_url: string | null;
+          last_attempt_at: string | null;
+          last_error_code: string | null;
+          last_error_message: string | null;
+          latest_event_at: string | null;
+          needs_reconciliation: boolean;
+          next_retry_at: string | null;
+          order_id: string;
+          package_breadth_cm: number;
+          package_height_cm: number;
+          package_length_cm: number;
+          package_weight_grams: number;
+          pickup_scheduled_at: string | null;
+          provider: string;
+          provider_order_id: string | null;
+          provider_shipment_id: string | null;
+          provider_status_code: number | null;
+          provider_status_label: string | null;
+          reconciliation_reason: string | null;
+          shipped_at: string | null;
+          status: ShipmentStatus;
+          tracking_url: string | null;
+          updated_at: string;
+        };
+        Insert: {
+          attempt_count?: number;
+          awb_number?: string | null;
+          cod_expected_paise?: number;
+          cod_reconciliation_status?: CodReconciliationStatus;
+          cod_reported_paise?: number | null;
+          courier_company_id?: number | null;
+          courier_name?: string | null;
+          created_at?: string;
+          delivered_at?: string | null;
+          dispatch_lock_token?: string | null;
+          dispatch_locked_at?: string | null;
+          id?: string;
+          idempotency_key: string;
+          label_url?: string | null;
+          last_attempt_at?: string | null;
+          last_error_code?: string | null;
+          last_error_message?: string | null;
+          latest_event_at?: string | null;
+          needs_reconciliation?: boolean;
+          next_retry_at?: string | null;
+          order_id: string;
+          package_breadth_cm: number;
+          package_height_cm: number;
+          package_length_cm: number;
+          package_weight_grams: number;
+          pickup_scheduled_at?: string | null;
+          provider?: string;
+          provider_order_id?: string | null;
+          provider_shipment_id?: string | null;
+          provider_status_code?: number | null;
+          provider_status_label?: string | null;
+          reconciliation_reason?: string | null;
+          shipped_at?: string | null;
+          status?: ShipmentStatus;
+          tracking_url?: string | null;
+          updated_at?: string;
+        };
+        Update: {
+          attempt_count?: number;
+          awb_number?: string | null;
+          cod_expected_paise?: number;
+          cod_reconciliation_status?: CodReconciliationStatus;
+          cod_reported_paise?: number | null;
+          courier_company_id?: number | null;
+          courier_name?: string | null;
+          created_at?: string;
+          delivered_at?: string | null;
+          dispatch_lock_token?: string | null;
+          dispatch_locked_at?: string | null;
+          id?: string;
+          idempotency_key?: string;
+          label_url?: string | null;
+          last_attempt_at?: string | null;
+          last_error_code?: string | null;
+          last_error_message?: string | null;
+          latest_event_at?: string | null;
+          needs_reconciliation?: boolean;
+          next_retry_at?: string | null;
+          order_id?: string;
+          package_breadth_cm?: number;
+          package_height_cm?: number;
+          package_length_cm?: number;
+          package_weight_grams?: number;
+          pickup_scheduled_at?: string | null;
+          provider?: string;
+          provider_order_id?: string | null;
+          provider_shipment_id?: string | null;
+          provider_status_code?: number | null;
+          provider_status_label?: string | null;
+          reconciliation_reason?: string | null;
+          shipped_at?: string | null;
+          status?: ShipmentStatus;
+          tracking_url?: string | null;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "shipments_order_id_fkey";
+            columns: ["order_id"];
+            isOneToOne: true;
+            referencedRelation: "orders";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       staff_members: {
         Row: {
           active: boolean;
@@ -1144,6 +1370,7 @@ export type Database = {
           received_at: string;
           safe_error_code: string | null;
           safe_summary: Json;
+          shipment_id: string | null;
         };
         Insert: {
           attempt_count?: number;
@@ -1159,6 +1386,7 @@ export type Database = {
           received_at?: string;
           safe_error_code?: string | null;
           safe_summary?: Json;
+          shipment_id?: string | null;
         };
         Update: {
           attempt_count?: number;
@@ -1174,6 +1402,7 @@ export type Database = {
           received_at?: string;
           safe_error_code?: string | null;
           safe_summary?: Json;
+          shipment_id?: string | null;
         };
         Relationships: [];
       };
@@ -1248,6 +1477,30 @@ export type Database = {
       };
     };
     Functions: {
+      acquire_shipment_dispatch_lock_atomic: {
+        Args: {
+          p_allow_reconcile?: boolean;
+          p_breadth_cm: number;
+          p_height_cm: number;
+          p_idempotency_key: string;
+          p_length_cm: number;
+          p_lock_token: string;
+          p_order_id: string;
+          p_weight_grams: number;
+        };
+        Returns: {
+          already_dispatched: boolean;
+          awb_number: string | null;
+          cod_expected_paise: number;
+          needs_reconciliation: boolean;
+          order_id: string;
+          order_number: string;
+          provider_order_id: string | null;
+          provider_shipment_id: string | null;
+          shipment_id: string;
+          status: ShipmentStatus;
+        }[];
+      };
       adjust_variant_stock: {
         Args: {
           p_delta: number;
@@ -1262,6 +1515,23 @@ export type Database = {
           reserved_quantity: number;
           stock_quantity: number;
           variant_id: string;
+        }[];
+      };
+      apply_admin_order_action_atomic: {
+        Args: {
+          p_action: string;
+          p_actor_role: StaffRole;
+          p_actor_user_id: string;
+          p_note?: string | null;
+          p_order_id: string;
+        };
+        Returns: {
+          applied: boolean;
+          disposition: string;
+          needs_reconciliation: boolean;
+          new_status: OrderStatus;
+          order_id: string;
+          previous_status: OrderStatus;
         }[];
       };
       apply_payment_outcome_atomic: {
@@ -1284,6 +1554,34 @@ export type Database = {
           order_id: string;
           order_status: OrderStatus;
           payment_status: PaymentStatus;
+        }[];
+      };
+      apply_shipment_tracking_update_atomic: {
+        Args: {
+          p_activity?: string | null;
+          p_awb_number?: string | null;
+          p_cod_reported_paise?: number | null;
+          p_courier_name?: string | null;
+          p_event_fingerprint: string;
+          p_event_timestamp?: string | null;
+          p_is_unknown_status?: boolean;
+          p_location?: string | null;
+          p_mapped_status?: ShipmentStatus | null;
+          p_provider_shipment_id?: string | null;
+          p_provider_status_code?: number | null;
+          p_provider_status_label?: string | null;
+          p_shipment_id: string;
+          p_source: string;
+          p_tracking_url?: string | null;
+        };
+        Returns: {
+          applied: boolean;
+          cod_reconciliation_status: CodReconciliationStatus;
+          disposition: string;
+          order_id: string;
+          order_status: OrderStatus;
+          shipment_id: string;
+          shipment_status: ShipmentStatus;
         }[];
       };
       bind_razorpay_order_atomic: {
@@ -1357,6 +1655,68 @@ export type Database = {
         };
         Returns: string;
       };
+      record_shipment_dispatch_result_atomic: {
+        Args: {
+          p_actor_user_id?: string | null;
+          p_awb_number?: string | null;
+          p_courier_company_id?: number | null;
+          p_courier_name?: string | null;
+          p_error_code?: string | null;
+          p_error_message?: string | null;
+          p_event_fingerprint?: string | null;
+          p_label_url?: string | null;
+          p_lock_token: string;
+          p_needs_reconciliation?: boolean;
+          p_pickup_scheduled?: boolean;
+          p_provider_order_id?: string | null;
+          p_provider_shipment_id?: string | null;
+          p_provider_status_code?: number | null;
+          p_provider_status_label?: string | null;
+          p_reconciliation_reason?: string | null;
+          p_shipment_id: string;
+          p_status?: ShipmentStatus | null;
+          p_succeeded: boolean;
+          p_tracking_url?: string | null;
+        };
+        Returns: {
+          attempt_count: number;
+          awb_number: string | null;
+          cod_expected_paise: number;
+          cod_reconciliation_status: CodReconciliationStatus;
+          cod_reported_paise: number | null;
+          courier_company_id: number | null;
+          courier_name: string | null;
+          created_at: string;
+          delivered_at: string | null;
+          dispatch_lock_token: string | null;
+          dispatch_locked_at: string | null;
+          id: string;
+          idempotency_key: string;
+          label_url: string | null;
+          last_attempt_at: string | null;
+          last_error_code: string | null;
+          last_error_message: string | null;
+          latest_event_at: string | null;
+          needs_reconciliation: boolean;
+          next_retry_at: string | null;
+          order_id: string;
+          package_breadth_cm: number;
+          package_height_cm: number;
+          package_length_cm: number;
+          package_weight_grams: number;
+          pickup_scheduled_at: string | null;
+          provider: string;
+          provider_order_id: string | null;
+          provider_shipment_id: string | null;
+          provider_status_code: number | null;
+          provider_status_label: string | null;
+          reconciliation_reason: string | null;
+          shipped_at: string | null;
+          status: ShipmentStatus;
+          tracking_url: string | null;
+          updated_at: string;
+        };
+      };
       redeem_promotion_atomic: {
         Args: {
           p_code: string;
@@ -1405,11 +1765,13 @@ export type Database = {
     };
     Enums: {
       catalog_status: CatalogStatus;
+      cod_reconciliation_status: CodReconciliationStatus;
       image_role: ImageRole;
       order_payment_method: OrderPaymentMethod;
       order_status: OrderStatus;
       payment_status: PaymentStatus;
       refund_status: RefundStatus;
+      shipment_status: ShipmentStatus;
       staff_role: StaffRole;
       webhook_processing_status: WebhookProcessingStatus;
     };
@@ -1429,4 +1791,6 @@ export type OrderRow = Database["public"]["Tables"]["orders"]["Row"];
 export type OrderItemRow = Database["public"]["Tables"]["order_items"]["Row"];
 export type PaymentRow = Database["public"]["Tables"]["payments"]["Row"];
 export type RefundRow = Database["public"]["Tables"]["refunds"]["Row"];
+export type ShipmentRow = Database["public"]["Tables"]["shipments"]["Row"];
+export type ShipmentEventRow = Database["public"]["Tables"]["shipment_events"]["Row"];
 export type WebhookEventRow = Database["public"]["Tables"]["webhook_events"]["Row"];

@@ -18,6 +18,7 @@ import {
 } from "@/lib/checkout/pricing";
 import type { CookieMutation } from "@/lib/checkout/service";
 import { hasPublicSupabaseEnv } from "@/lib/env.public";
+import { buildCustomerShipmentTrackingDTO } from "@/lib/shipping/state-machine";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import type {
   OrderItemRow,
@@ -363,7 +364,7 @@ function mapRefundRow(row: RefundRow): OrderRefundSummaryDTO {
 
 export async function hydrateDbOrderById(orderId: string): Promise<OrderDTO> {
   const admin = createSupabaseAdminClient();
-  const [orderRes, itemsRes, paymentsRes, refundsRes, historyRes] =
+  const [orderRes, itemsRes, paymentsRes, refundsRes, historyRes, shipmentRes, shipmentEventsRes] =
     await Promise.all([
       admin.from("orders").select("*").eq("id", orderId).maybeSingle(),
       admin
@@ -384,6 +385,15 @@ export async function hydrateDbOrderById(orderId: string): Promise<OrderDTO> {
       admin
         .from("order_status_history")
         .select("id, from_status, to_status, source, reason_code, note, created_at")
+        .eq("order_id", orderId)
+        .eq("is_customer_visible", true)
+        .order("created_at", { ascending: true }),
+      admin.from("shipments").select("*").eq("order_id", orderId).maybeSingle(),
+      admin
+        .from("shipment_events")
+        .select(
+          "id, source, provider_status_label, mapped_status, location, activity, event_timestamp, created_at"
+        )
         .eq("order_id", orderId)
         .order("created_at", { ascending: true }),
     ]);
@@ -438,6 +448,13 @@ export async function hydrateDbOrderById(orderId: string): Promise<OrderDTO> {
     confirmedAt: o.confirmed_at,
     createdAt: o.created_at,
     updatedAt: o.updated_at,
+    shipment: shipmentRes.data
+      ? buildCustomerShipmentTrackingDTO({
+          orderNumber: o.order_number,
+          shipment: shipmentRes.data,
+          events: shipmentEventsRes.data ?? [],
+        })
+      : null,
   };
 }
 

@@ -32,6 +32,9 @@ describe("@security server-only service-role boundary", () => {
       path.join(SRC_DIR, "lib", "auth", "session.ts"),
       path.join(SRC_DIR, "lib", "orders", "service.ts"),
       path.join(SRC_DIR, "lib", "payments", "razorpay.ts"),
+      path.join(SRC_DIR, "lib", "shipping", "shiprocket.ts"),
+      path.join(SRC_DIR, "lib", "shipping", "service.ts"),
+      path.join(SRC_DIR, "lib", "admin", "order-operations-service.ts"),
     ];
 
     for (const filePath of serverOnlyModules) {
@@ -51,6 +54,9 @@ describe("@security server-only service-role boundary", () => {
       "CLOUDINARY_API_SECRET",
       "RAZORPAY_KEY_SECRET",
       "RAZORPAY_WEBHOOK_SECRET",
+      "SHIPROCKET_API_EMAIL",
+      "SHIPROCKET_API_PASSWORD",
+      "SHIPROCKET_WEBHOOK_SECRET",
       "@/lib/supabase/admin",
       "@/lib/env.server",
       "@/lib/supabase/server",
@@ -58,8 +64,12 @@ describe("@security server-only service-role boundary", () => {
       "@/lib/media/cloudinary",
       "@/lib/orders/service",
       "@/lib/payments/razorpay",
+      "@/lib/shipping/shiprocket",
+      "@/lib/shipping/service",
+      "@/lib/admin/order-operations-service",
       "createSupabaseAdminClient",
       "createSignedCloudinaryUpload",
+      "executeWithShiprocketToken",
     ];
 
     for (const filePath of files) {

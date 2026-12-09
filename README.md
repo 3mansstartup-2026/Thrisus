@@ -9,6 +9,8 @@ Mobile-first imitation-jewelry e-commerce storefront built with **Next.js + Type
 - Runtime ADR: [ADR-001-opennext-cloudflare-workers.md](docs/adr/ADR-001-opennext-cloudflare-workers.md)
 - Supabase & RLS testing guide: [supabase-testing.md](docs/supabase-testing.md)
 - Orders, COD & Razorpay contract (T3.2): [T3.2-orders-razorpay.md](docs/T3.2-orders-razorpay.md)
+- Shiprocket fulfilment & tracking contract (T3.3): [T3.3-shiprocket.md](docs/T3.3-shiprocket.md)
+- Admin order operations & customer timeline (T3.4): [T3.4-order-operations.md](docs/T3.4-order-operations.md)
 
 ## Prerequisites
 

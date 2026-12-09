@@ -16,11 +16,23 @@ interface AdminNavItem {
   href: string;
   label: string;
   permission: AdminPermission;
+  hiddenForRoles?: readonly StaffRole[];
 }
 
 const ADMIN_NAV_ITEMS: readonly AdminNavItem[] = [
   { href: "/admin", label: "Overview", permission: "admin_access" },
-  { href: "/admin/orders", label: "Order Lookup", permission: "orders_read" },
+  {
+    href: "/admin/orders",
+    label: "Order Lookup",
+    permission: "orders_read",
+    hiddenForRoles: ["catalog_manager"],
+  },
+  {
+    href: "/admin/shipping",
+    label: "Shiprocket",
+    permission: "orders_read",
+    hiddenForRoles: ["catalog_manager"],
+  },
   { href: "/admin/catalog", label: "Catalog Ops", permission: "catalog_read" },
   { href: "/admin/operations", label: "Operations", permission: "catalog_read" },
   { href: "/admin/audit", label: "Audit Log", permission: "audit_read_own" },
@@ -46,8 +58,10 @@ export function AdminShell({
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  const visibleLinks = ADMIN_NAV_ITEMS.filter((item) =>
-    hasAdminPermission(staffRole, item.permission)
+  const visibleLinks = ADMIN_NAV_ITEMS.filter(
+    (item) =>
+      hasAdminPermission(staffRole, item.permission) &&
+      (!item.hiddenForRoles || !item.hiddenForRoles.includes(staffRole))
   );
 
   const isCurrent = (href: string) =>

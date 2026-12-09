@@ -41,8 +41,8 @@ jobs:
       - name: Build OpenNext Worker bundle
         run: npm run build:worker
 
-      - name: Run security, auth, admin, customer, catalog, checkout, static RLS, and unit checks
-        run: npm run test:security && npm run test:auth && npm run test:admin && npm run test:customer && npm run test:catalog && npm run test:checkout && npm run test:rls:static && npm run test:unit
+      - name: Run security, auth, admin, customer, catalog, checkout, shipping, static RLS, and unit checks
+        run: npm run test:security && npm run test:auth && npm run test:admin && npm run test:customer && npm run test:catalog && npm run test:checkout && npm run test:shipping && npm run test:rls:static && npm run test:unit
 
       - name: Install Playwright Chromium for E2E checks
         run: npx playwright install --with-deps chromium

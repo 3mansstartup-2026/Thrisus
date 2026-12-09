@@ -11,6 +11,7 @@ import {
   ORDER_STATUS_META,
   PAYMENT_STATUS_META,
 } from "@/lib/orders/state-machine";
+import { getShipmentStatusMeta } from "@/lib/shipping/state-machine";
 
 export const dynamic = "force-dynamic";
 
@@ -94,14 +95,30 @@ export default async function AccountOrdersPage() {
                     >
                       Payment: {payMeta.label}
                     </span>
+                    {order.shipmentStatus ? (
+                      <span
+                        className={`thrisus-status-badge thrisus-status-badge--${
+                          getShipmentStatusMeta(order.shipmentStatus).tone
+                        }`}
+                      >
+                        Shipping: {getShipmentStatusMeta(order.shipmentStatus).label}
+                      </span>
+                    ) : null}
                   </div>
+
+                  {order.awbNumber ? (
+                    <p className="thrisus-address-card__lines" style={{ margin: 0 }}>
+                      Courier: {order.courierName ?? "Assigned"} · AWB{" "}
+                      <code>{order.awbNumber}</code>
+                    </p>
+                  ) : null}
 
                   <Link
                     href={`/orders/${encodeURIComponent(order.id)}`}
                     className="smoke-action-link"
                     style={{ width: "fit-content" }}
                   >
-                    View Order Details
+                    View Order &amp; Track
                   </Link>
                 </li>
               );
