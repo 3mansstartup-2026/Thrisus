@@ -3,7 +3,6 @@ import { Container } from "@/components/ui/Container";
 import { IconButton } from "@/components/ui/IconButton";
 import {
   BagIcon,
-  CrownCrestIcon,
   HeartIcon,
   MenuIcon,
   SearchIcon,
@@ -21,9 +20,9 @@ export interface HeaderProps {
 }
 
 /**
- * Sticky storefront header. Mobile viewports (360px/390px) display thumb-safe
- * menu/search triggers on the left, the THRISUS Champagne Gold crest wordmark
- * centered, and wishlist/bag actions on the right. Desktop expands inline links.
+ * Sticky frosted-ivory storefront header matching the clean centered wordmark,
+ * subtle gold ROYAL ADORNMENTS sub-caption, thumb-safe icon buttons, and
+ * overflow-free 360px mobile layout expanding to inline navigation on desktop.
  */
 export function Header({
   isMenuOpen,
@@ -64,9 +63,6 @@ export function Header({
           className="thrisus-brand-link"
           aria-label="THRISUS Royal Adornments — Home"
         >
-          <span className="thrisus-brand-crest" aria-hidden="true">
-            <CrownCrestIcon />
-          </span>
           <span className="thrisus-brand-text">
             <span className="thrisus-brand-wordmark">THRISUS</span>
             <span className="thrisus-brand-submark">Royal Adornments</span>
@@ -96,21 +92,21 @@ export function Header({
           </IconButton>
 
           <IconButton
-            href="/account"
-            aria-label="Customer account and sign in"
-            className="thrisus-header__account-desktop"
-            data-testid="header-account-link"
-          >
-            <UserIcon />
-          </IconButton>
-
-          <IconButton
             href="/cart"
             aria-label={`Shopping bag (${bagCount} items)`}
             badgeCount={bagCount}
             data-testid="header-bag-link"
           >
             <BagIcon />
+          </IconButton>
+
+          <IconButton
+            href="/account"
+            aria-label="Customer account and sign in"
+            className="thrisus-header__account-desktop thrisus-header__account-pill"
+            data-testid="header-account-link"
+          >
+            <UserIcon />
           </IconButton>
         </div>
       </Container>

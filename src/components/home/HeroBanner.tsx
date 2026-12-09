@@ -1,11 +1,9 @@
-import { Badge } from "@/components/ui/Badge";
+import Link from "next/link";
 import { Button } from "@/components/ui/Button";
-import { CrownCrestIcon } from "@/components/ui/icons";
 
 /**
- * Mobile-first editorial hero banner for THRISUS Royal Adornments.
- * Stacks cleanly at 360px/390px and splits into an editorial two-column layout
- * at tablet/desktop viewports with an explicit 4:5 portrait showcase frame.
+ * Rounded royal editorial hero card aligned with the reference screenshot:
+ * solid satin-gold pill badge, white serif headline, and dual gold/bordered CTAs.
  */
 export function HeroBanner() {
   return (
@@ -14,94 +12,96 @@ export function HeroBanner() {
       aria-labelledby="thrisus-hero-heading"
       data-testid="home-hero"
     >
-      <div className="thrisus-hero__copy">
-        <Badge tone="gold" className="thrisus-hero__eyebrow">
-          <CrownCrestIcon width={14} height={14} />
-          <span>The Royal Bridal &amp; Festive Edit</span>
-        </Badge>
+      <div className="thrisus-hero__backdrop" aria-hidden="true">
+        <svg
+          viewBox="0 0 640 520"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          className="thrisus-hero__art"
+          preserveAspectRatio="xMidYMid slice"
+        >
+          <defs>
+            <radialGradient id="thrisusHeroGlow" cx="62%" cy="32%" r="58%">
+              <stop offset="0%" stopColor="#FDD177" stopOpacity="0.32" />
+              <stop offset="45%" stopColor="#5B2A82" stopOpacity="0.38" />
+              <stop offset="100%" stopColor="#250045" stopOpacity="0" />
+            </radialGradient>
+            <linearGradient id="thrisusHeroArch" x1="320" y1="36" x2="320" y2="480" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#FFDF9F" stopOpacity="0.65" />
+              <stop offset="100%" stopColor="#FDD177" stopOpacity="0.12" />
+            </linearGradient>
+          </defs>
+          <rect width="640" height="520" fill="#250045" />
+          <rect width="640" height="520" fill="url(#thrisusHeroGlow)" />
+          <path
+            d="M190 488V210C190 118.32 264.32 44 356 44C447.68 44 522 118.32 522 210V488"
+            stroke="url(#thrisusHeroArch)"
+            strokeWidth="1.75"
+          />
+          <path
+            d="M222 488V216C222 142 282 82 356 82C430 82 490 142 490 216V488"
+            stroke="#FFDF9F"
+            strokeOpacity="0.24"
+            strokeWidth="1"
+            strokeDasharray="4 6"
+          />
+          <path
+            d="M276 196C296 266 324 294 356 294C388 294 416 266 436 196"
+            stroke="#FDD177"
+            strokeWidth="3.5"
+            strokeLinecap="round"
+          />
+          <path
+            d="M294 214C312 272 332 296 356 296C380 296 400 272 418 214"
+            stroke="#FDF9F2"
+            strokeOpacity="0.72"
+            strokeWidth="1.5"
+            strokeDasharray="4 5"
+          />
+          <circle cx="356" cy="316" r="18" stroke="#FDD177" strokeWidth="2.5" />
+          <circle cx="356" cy="316" r="7" fill="#FDD177" />
+          <path d="M356 334V360" stroke="#FDD177" strokeWidth="2" />
+          <circle cx="356" cy="368" r="6" fill="#FFDF9F" />
+          <circle cx="316" cy="276" r="5" fill="#FDD177" />
+          <circle cx="396" cy="276" r="5" fill="#FDD177" />
+          <circle cx="290" cy="236" r="4" fill="#FFDF9F" />
+          <circle cx="422" cy="236" r="4" fill="#FFDF9F" />
+        </svg>
+      </div>
+
+      <div className="thrisus-hero__scrim" aria-hidden="true" />
+
+      <div className="thrisus-hero__content">
+        <span className="thrisus-hero__pill">
+          <span className="thrisus-hero__pill-dot" aria-hidden="true" />
+          <span>Festive Edit</span>
+        </span>
 
         <h1 id="thrisus-hero-heading" className="thrisus-hero__title">
-          Heirloom Splendor, Crafted for Modern Royalty
+          Jewellery That Makes Every Moment Yours
         </h1>
 
         <p className="thrisus-hero__subtitle">
-          Discover lightweight kundan chokers, temple-inspired harams, and
-          champagne-gold toned accents designed for weddings, sangeet nights, and
-          effortless everyday grace.
+          Handcrafted royal kundan chokers, temple harams, and pearl drops for
+          modern celebrations.
         </p>
 
         <div className="thrisus-hero__actions">
           <Button
             href="/collections/bridal"
-            variant="primary"
+            variant="gold"
             size="lg"
             data-testid="hero-primary-cta"
           >
-            Explore Bridal Edit
+            Shop Festive Edit
           </Button>
-          <Button
-            href="#featured-adornments"
-            variant="secondary"
-            size="lg"
+          <Link
+            href="/collections/bridal"
+            className="thrisus-hero__text-cta"
             data-testid="hero-secondary-cta"
           >
-            Shop Bestsellers
-          </Button>
-        </div>
-      </div>
-
-      <div className="thrisus-hero__visual" aria-label="Featured bridal jewelry silhouette">
-        <div className="thrisus-hero__frame">
-          <div className="thrisus-hero__ornament" aria-hidden="true">
-            <svg
-              viewBox="0 0 320 400"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-              className="thrisus-hero__svg"
-            >
-              <defs>
-                <radialGradient id="thrisusGlow" cx="50%" cy="38%" r="55%">
-                  <stop offset="0%" stopColor="#F5F0F9" stopOpacity="0.28" />
-                  <stop offset="100%" stopColor="#2D0E45" stopOpacity="0" />
-                </radialGradient>
-              </defs>
-              <rect width="320" height="400" fill="#2D0E45" />
-              <rect width="320" height="400" fill="url(#thrisusGlow)" />
-              <path
-                d="M28 372V160C28 87.098 87.098 28 160 28C232.902 28 292 87.098 292 160V372H28Z"
-                stroke="#C6A365"
-                strokeOpacity="0.55"
-                strokeWidth="1.5"
-              />
-              <path
-                d="M84 148C104 206 130 232 160 232C190 232 216 206 236 148"
-                stroke="#C6A365"
-                strokeWidth="3"
-                strokeLinecap="round"
-              />
-              <path
-                d="M98 162C116 212 136 234 160 234C184 234 204 212 222 162"
-                stroke="#E9DDF4"
-                strokeOpacity="0.85"
-                strokeWidth="1.5"
-                strokeDasharray="4 6"
-              />
-              <circle cx="160" cy="248" r="14" stroke="#C6A365" strokeWidth="2.5" />
-              <circle cx="160" cy="248" r="5" fill="#C6A365" />
-              <path d="M160 262V282" stroke="#C6A365" strokeWidth="2" />
-              <circle cx="160" cy="288" r="6" fill="#E9DDF4" />
-              <circle cx="122" cy="222" r="5" fill="#C6A365" />
-              <circle cx="198" cy="222" r="5" fill="#C6A365" />
-              <circle cx="98" cy="184" r="4" fill="#C6A365" />
-              <circle cx="222" cy="184" r="4" fill="#C6A365" />
-            </svg>
-          </div>
-          <div className="thrisus-hero__caption">
-            <span className="thrisus-hero__caption-tag">Signature Suite</span>
-            <p className="thrisus-hero__caption-title">
-              Maharani Kundan &amp; Antique Gold Finish
-            </p>
-          </div>
+            Explore Bridal
+          </Link>
         </div>
       </div>
     </section>

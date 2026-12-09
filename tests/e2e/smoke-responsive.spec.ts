@@ -17,7 +17,7 @@ test("root storefront home and health endpoint respond cleanly @smoke", async ({
   await expect(
     page.getByRole("heading", {
       level: 1,
-      name: /Heirloom Splendor, Crafted for Modern Royalty/i,
+      name: /Jewellery That Makes Every Moment Yours/i,
     })
   ).toBeVisible();
   await expect(page.getByTestId("hero-primary-cta")).toBeVisible();

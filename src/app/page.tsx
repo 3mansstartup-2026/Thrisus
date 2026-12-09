@@ -9,6 +9,7 @@ import { HeroBanner } from "@/components/home/HeroBanner";
 import { OccasionBentoGrid } from "@/components/home/OccasionBentoGrid";
 import { SparkleReelSection } from "@/components/home/SparkleReelSection";
 import { TestimonialsSection } from "@/components/home/TestimonialsSection";
+import { ThrisusPromiseSection } from "@/components/home/ThrisusPromiseSection";
 import { TrustRibbon } from "@/components/home/TrustRibbon";
 import {
   PREVIEW_CATEGORIES,
@@ -65,6 +66,7 @@ async function loadHomeCatalog(): Promise<{
 
 async function HomeCatalogSections() {
   const { categories, products, isPreviewFallback } = await loadHomeCatalog();
+  const newArrivals = [...products].reverse().slice(0, 4);
 
   return (
     <>
@@ -72,28 +74,43 @@ async function HomeCatalogSections() {
       <FeaturedProductsSection
         products={products}
         isPreviewFallback={isPreviewFallback}
+        title="Bestsellers"
+        subtitle="Curated royal adornments with transparent INR pricing"
       />
+      <BridalStylistBanner />
       <OccasionBentoGrid />
+      <FeaturedProductsSection
+        id="new-arrivals"
+        headingId="new-arrivals-heading"
+        testId="home-new-arrivals"
+        title="New Arrivals"
+        subtitle="Fresh from our artisan curation"
+        viewAllHref="/collections/new-arrivals"
+        products={newArrivals}
+        isPreviewFallback={isPreviewFallback}
+        showNotice={false}
+        cardTestIdPrefix="new-arrival-"
+      />
+      <TestimonialsSection />
       <SparkleReelSection products={products} />
+      <ThrisusPromiseSection />
     </>
   );
 }
 
 /**
- * THRISUS Royal Adornments home storefront page (T1.2).
+ * THRISUS Royal Adornments home storefront page matching the full vertical
+ * sequence of the reference mobile-first layout.
  */
 export default function StorefrontHomePage() {
   return (
     <StorefrontShell>
       <HeroBanner />
+      <TrustRibbon />
 
       <Suspense fallback={<HomeCatalogSkeleton />}>
         <HomeCatalogSections />
       </Suspense>
-
-      <TrustRibbon />
-      <BridalStylistBanner />
-      <TestimonialsSection />
     </StorefrontShell>
   );
 }

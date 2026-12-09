@@ -171,13 +171,14 @@ textarea {
 }
 
 .thrisus-btn--gold {
-  background: var(--thrisus-accent-gold-soft);
-  color: var(--thrisus-brand-plum);
-  border-color: var(--thrisus-accent-gold);
+  background: var(--thrisus-accent-gold);
+  color: var(--thrisus-brand-plum-deep);
+  border-color: rgba(121, 89, 5, 0.25);
+  font-weight: 700;
 }
 
 .thrisus-btn--gold:hover {
-  background: #efe2cb;
+  background: var(--thrisus-accent-gold-soft);
 }
 
 .thrisus-btn:disabled {
@@ -286,7 +287,7 @@ textarea {
   font-size: var(--thrisus-text-2xl);
   font-weight: 600;
   line-height: 1.15;
-  color: var(--thrisus-brand-plum);
+  color: var(--thrisus-brand-plum-deep);
 }
 
 .thrisus-section-heading__subtitle {
@@ -314,14 +315,14 @@ textarea {
 
 .thrisus-main {
   flex: 1 0 auto;
-  padding-block: var(--thrisus-space-5);
+  padding-block: var(--thrisus-space-3) var(--thrisus-space-8);
 }
 
 .thrisus-announcement {
   background: var(--thrisus-brand-plum);
   color: var(--thrisus-ink-on-plum);
-  border-bottom: 1px solid rgba(198, 163, 101, 0.35);
-  font-size: var(--thrisus-text-xs);
+  border-bottom: 1px solid rgba(255, 223, 159, 0.22);
+  font-size: 0.6875rem;
 }
 
 .thrisus-announcement__inner {
@@ -329,14 +330,16 @@ textarea {
   align-items: center;
   justify-content: space-between;
   gap: var(--thrisus-space-2);
-  min-height: 2.25rem;
+  min-height: 2.5rem;
   padding-block: 0.375rem;
 }
 
 .thrisus-announcement__text {
   margin: 0;
   color: var(--thrisus-ink-on-plum);
-  letter-spacing: 0.02em;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -352,22 +355,22 @@ textarea {
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
-  padding: 0.125rem 0.5rem;
+  padding: 0.1875rem 0.625rem;
   border-radius: var(--thrisus-radius-pill);
-  border: 1px solid rgba(198, 163, 101, 0.55);
-  color: var(--thrisus-accent-gold);
+  background: rgba(37, 0, 69, 0.65);
+  border: 1px solid rgba(255, 223, 159, 0.35);
+  color: var(--thrisus-accent-gold-soft);
   font-weight: 600;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.05em;
 }
 
 .thrisus-header {
   position: sticky;
   top: 0;
   z-index: var(--thrisus-z-header);
-  background: rgba(252, 251, 249, 0.96);
-  backdrop-filter: blur(10px);
-  border-bottom: 1px solid var(--thrisus-border-subtle);
-  box-shadow: var(--thrisus-shadow-sm);
+  background: rgba(253, 249, 242, 0.95);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid rgba(230, 226, 219, 0.7);
 }
 
 .thrisus-header__row {
@@ -393,48 +396,47 @@ textarea {
   display: none;
 }
 
+.thrisus-header__account-pill {
+  background: var(--thrisus-brand-plum-deep);
+  color: var(--thrisus-accent-gold-soft);
+  border: 1px solid rgba(255, 223, 159, 0.35);
+}
+
+.thrisus-header__account-pill:hover {
+  background: var(--thrisus-brand-plum);
+  color: #ffffff;
+}
+
 .thrisus-brand-link {
   justify-self: center;
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
+  justify-content: center;
   min-height: var(--thrisus-touch-min);
   padding-inline: 0.375rem;
   text-decoration: none;
   border-radius: var(--thrisus-radius-md);
 }
 
-.thrisus-brand-crest {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 2rem;
-  height: 2rem;
-  border-radius: var(--thrisus-radius-pill);
-  background: var(--thrisus-brand-plum);
-  color: var(--thrisus-accent-gold);
-  border: 1px solid var(--thrisus-accent-gold);
-  flex-shrink: 0;
-}
-
 .thrisus-brand-text {
   display: flex;
   flex-direction: column;
+  align-items: center;
   line-height: 1.05;
 }
 
 .thrisus-brand-wordmark {
   font-family: var(--thrisus-font-display);
-  font-size: 1.25rem;
+  font-size: 1.3125rem;
   font-weight: 700;
-  letter-spacing: 0.12em;
-  color: var(--thrisus-brand-plum);
+  letter-spacing: 0.14em;
+  color: var(--thrisus-brand-plum-deep);
 }
 
 .thrisus-brand-submark {
   font-size: 0.5625rem;
   font-weight: 700;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.2em;
   text-transform: uppercase;
   color: var(--thrisus-accent-gold-ink);
 }
@@ -644,10 +646,10 @@ textarea {
   right: 0;
   bottom: 0;
   z-index: var(--thrisus-z-bottom-nav);
-  background: rgba(255, 255, 255, 0.98);
-  backdrop-filter: blur(10px);
-  border-top: 1px solid var(--thrisus-border-subtle);
-  box-shadow: 0 -4px 16px rgba(45, 14, 69, 0.08);
+  background: rgba(253, 249, 242, 0.95);
+  backdrop-filter: blur(18px);
+  border-top: 1px solid rgba(230, 226, 219, 0.85);
+  box-shadow: 0 -4px 16px rgba(59, 26, 90, 0.06);
   padding-bottom: var(--thrisus-safe-bottom);
 }
 
@@ -668,8 +670,8 @@ textarea {
   position: relative;
   width: 100%;
   min-width: var(--thrisus-touch-min);
-  min-height: 3rem; /* 48px >= 44px */
-  padding: 0.375rem 0.25rem;
+  min-height: 3.125rem;
+  padding: 0.375rem 0.25rem 0.5rem;
   border: 0;
   border-radius: var(--thrisus-radius-md);
   background: transparent;
@@ -688,67 +690,111 @@ textarea {
 
 .thrisus-bottom-nav__action[aria-current="page"],
 .thrisus-bottom-nav__action[aria-expanded="true"] {
-  color: var(--thrisus-brand-plum);
-  background: var(--thrisus-surface-soft);
+  color: var(--thrisus-brand-plum-deep);
+  font-weight: 700;
 }
 
-.thrisus-bottom-nav__action[aria-current="page"]::before {
+.thrisus-bottom-nav__action[aria-current="page"]::after {
   content: "";
   position: absolute;
-  top: 0;
-  left: 22%;
-  right: 22%;
-  height: 2px;
+  bottom: 0.1875rem;
+  width: 0.3125rem;
+  height: 0.3125rem;
   border-radius: var(--thrisus-radius-pill);
-  background: var(--thrisus-accent-gold);
+  background: var(--thrisus-accent-gold-ink);
 }
 
 /* --- Footer --- */
 
 .thrisus-footer {
   background: var(--thrisus-surface-soft);
-  border-top: 2px solid var(--thrisus-accent-gold);
+  border-top: 1px solid var(--thrisus-border-subtle);
   color: var(--thrisus-ink-primary);
   padding-block: var(--thrisus-space-8) var(--thrisus-space-6);
 }
 
-.thrisus-footer__grid {
+.thrisus-footer__vault-card {
+  max-width: 34rem;
+  margin-inline: auto;
   display: grid;
-  grid-template-columns: 1fr;
-  gap: var(--thrisus-space-6);
+  justify-items: center;
+  text-align: center;
+  gap: var(--thrisus-space-3);
+  padding: var(--thrisus-space-6) var(--thrisus-space-5);
+  border-radius: var(--thrisus-radius-lg);
+  background: var(--thrisus-brand-plum-deep);
+  color: #ffffff;
+  box-shadow: var(--thrisus-shadow-md);
 }
 
-.thrisus-footer__brand-title {
-  margin: 0 0 var(--thrisus-space-2);
+.thrisus-footer__vault-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--thrisus-radius-pill);
+  background: rgba(255, 223, 159, 0.14);
+  border: 1px solid rgba(255, 223, 159, 0.35);
+  color: var(--thrisus-accent-gold-soft);
+}
+
+.thrisus-footer__vault-title {
+  margin: 0;
   font-family: var(--thrisus-font-display);
-  font-size: 1.375rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  color: var(--thrisus-brand-plum);
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: #ffffff;
 }
 
-.thrisus-footer__brand-copy {
-  margin: 0 0 var(--thrisus-space-3);
-  font-size: var(--thrisus-text-sm);
-  color: var(--thrisus-ink-secondary);
-  max-width: 38ch;
-}
-
-.thrisus-footer__heading {
-  margin: 0 0 var(--thrisus-space-3);
+.thrisus-footer__vault-copy {
+  margin: 0;
   font-size: var(--thrisus-text-xs);
-  font-weight: 700;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-  color: var(--thrisus-brand-plum);
+  color: rgba(253, 249, 242, 0.85);
+  max-width: 34ch;
 }
 
-.thrisus-footer__list {
+.thrisus-footer__vault-form {
+  width: 100%;
+  display: grid;
+  gap: var(--thrisus-space-2);
+}
+
+.thrisus-footer__vault-input {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--thrisus-touch-min);
+  padding: 0.625rem 0.875rem;
+  border-radius: var(--thrisus-radius-md);
+  border: 1px solid transparent;
+  background: #ffffff;
+  color: var(--thrisus-ink-primary);
+  font-size: var(--thrisus-text-sm);
+}
+
+.thrisus-footer__vault-status {
+  margin: 0;
+  font-size: var(--thrisus-text-xs);
+  color: var(--thrisus-accent-gold-soft);
+}
+
+.thrisus-footer__links-wrap {
+  margin-top: var(--thrisus-space-6);
+  display: grid;
+  gap: var(--thrisus-space-2);
+  justify-items: center;
+  text-align: center;
+}
+
+.thrisus-footer__inline-list {
   list-style: none;
   margin: 0;
   padding: 0;
-  display: grid;
-  gap: 0.125rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.125rem 0.875rem;
 }
 
 .thrisus-footer__link {
@@ -757,57 +803,46 @@ textarea {
   min-height: var(--thrisus-touch-min);
   color: var(--thrisus-ink-secondary);
   text-decoration: none;
-  font-size: var(--thrisus-text-sm);
+  font-size: var(--thrisus-text-xs);
+  font-weight: 500;
 }
 
 .thrisus-footer__link:hover {
-  color: var(--thrisus-brand-plum);
+  color: var(--thrisus-brand-plum-deep);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 
-.thrisus-footer__newsletter {
-  display: grid;
-  align-content: start;
-  gap: var(--thrisus-space-2);
-}
-
-.thrisus-footer__newsletter-form {
+.thrisus-footer__payments {
+  margin-top: var(--thrisus-space-3);
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  justify-content: center;
   gap: var(--thrisus-space-2);
 }
 
-.thrisus-footer__input {
-  flex: 1 1 12rem;
-  min-width: 0;
-  min-height: var(--thrisus-touch-min);
-  padding: 0.625rem 0.875rem;
-  border-radius: var(--thrisus-radius-md);
-  border: 1px solid var(--thrisus-border-strong);
-  background: var(--thrisus-surface-primary);
-  color: var(--thrisus-ink-primary);
-  font-size: var(--thrisus-text-sm);
-}
-
-.thrisus-footer__status {
-  margin: 0;
-  font-size: var(--thrisus-text-xs);
-  color: var(--thrisus-brand-plum);
+.thrisus-footer__payment-pill {
+  padding: 0.375rem 0.75rem;
+  border-radius: var(--thrisus-radius-sm);
+  background: var(--thrisus-surface-tint);
+  color: var(--thrisus-ink-secondary);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
 }
 
 .thrisus-footer__bottom {
-  margin-top: var(--thrisus-space-6);
+  margin-top: var(--thrisus-space-4);
   padding-top: var(--thrisus-space-4);
-  border-top: 1px solid var(--thrisus-border-strong);
+  border-top: 1px solid var(--thrisus-border-subtle);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--thrisus-space-2);
+  justify-content: center;
+  gap: var(--thrisus-space-2) var(--thrisus-space-4);
+  text-align: center;
   font-size: var(--thrisus-text-xs);
-  color: var(--thrisus-ink-secondary);
+  color: var(--thrisus-ink-muted);
 }
 
 /* ==========================================================================
@@ -829,10 +864,6 @@ textarea {
 
   .thrisus-header__account-desktop {
     display: inline-flex;
-  }
-
-  .thrisus-footer__grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -857,10 +888,6 @@ textarea {
   .thrisus-desktop-nav {
     display: flex;
     justify-content: center;
-  }
-
-  .thrisus-footer__grid {
-    grid-template-columns: 1.3fr 1fr 1fr 1.3fr;
   }
 }
 
@@ -1142,108 +1169,198 @@ textarea {
  * ========================================================================== */
 
 .thrisus-home-section {
-  margin-top: var(--thrisus-space-10);
+  margin-top: var(--thrisus-space-8);
 }
 
-/* --- 1. Hero Banner --- */
+.thrisus-inline-view-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-height: var(--thrisus-touch-min);
+  padding-inline: 0.25rem;
+  font-size: var(--thrisus-text-xs);
+  font-weight: 700;
+  color: var(--thrisus-accent-gold-ink);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.thrisus-inline-view-all:hover {
+  color: var(--thrisus-brand-plum-deep);
+}
+
+/* --- 1. Hero Banner (AI Studio Full-Bleed Dark Imperial Plum + Satin Gold) --- */
 .thrisus-hero {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: var(--thrisus-space-6);
-  padding: var(--thrisus-space-5);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 25rem;
+  padding: var(--thrisus-space-6) var(--thrisus-space-5) var(--thrisus-space-6);
   border-radius: var(--thrisus-radius-lg);
-  background: linear-gradient(155deg, #ffffff 0%, #f5f0f9 100%);
-  border: 1px solid var(--thrisus-border-subtle);
-  border-top: 3px solid var(--thrisus-accent-gold);
-  box-shadow: var(--thrisus-shadow-sm);
+  overflow: hidden;
+  background: var(--thrisus-brand-plum-deep);
+  color: #ffffff;
+  box-shadow: var(--thrisus-shadow-md);
 }
 
-.thrisus-hero__copy {
+.thrisus-hero__backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.thrisus-hero__art {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.thrisus-hero__scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(
+    to top,
+    rgba(37, 0, 69, 0.94) 8%,
+    rgba(37, 0, 69, 0.56) 55%,
+    rgba(37, 0, 69, 0.22) 100%
+  );
+}
+
+.thrisus-hero__content {
+  position: relative;
+  z-index: 2;
   display: grid;
-  align-content: center;
-  gap: var(--thrisus-space-4);
+  justify-items: start;
+  gap: var(--thrisus-space-3);
+  max-width: 38rem;
 }
 
-.thrisus-hero__eyebrow {
-  justify-self: start;
+.thrisus-hero__pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4375rem;
+  padding: 0.3125rem 0.75rem;
+  border-radius: var(--thrisus-radius-pill);
+  background: var(--thrisus-accent-gold);
+  color: var(--thrisus-brand-plum-deep);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.thrisus-hero__pill-dot {
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: var(--thrisus-radius-pill);
+  background: var(--thrisus-brand-plum-deep);
 }
 
 .thrisus-hero__title {
   margin: 0;
   font-family: var(--thrisus-font-display);
-  font-size: clamp(1.875rem, 5.5vw, 3.125rem);
+  font-size: clamp(1.75rem, 5.2vw, 2.5rem);
   font-weight: 600;
-  line-height: 1.08;
+  line-height: 1.12;
   letter-spacing: -0.01em;
-  color: var(--thrisus-brand-plum);
+  color: #ffffff;
 }
 
 .thrisus-hero__subtitle {
   margin: 0;
-  font-size: var(--thrisus-text-base);
-  color: var(--thrisus-ink-secondary);
-  max-width: 52ch;
+  font-size: var(--thrisus-text-sm);
+  line-height: 1.5;
+  color: rgba(253, 249, 242, 0.88);
+  max-width: 48ch;
 }
 
 .thrisus-hero__actions {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: var(--thrisus-space-3);
+  margin-top: 0.25rem;
 }
 
-.thrisus-hero__visual {
-  display: flex;
-  justify-content: center;
-}
-
-.thrisus-hero__frame {
-  position: relative;
-  width: 100%;
-  max-width: 22rem;
-  aspect-ratio: 4 / 5;
-  border-radius: 11rem 11rem var(--thrisus-radius-lg) var(--thrisus-radius-lg);
-  overflow: hidden;
-  background: var(--thrisus-brand-plum);
-  border: 2px solid var(--thrisus-accent-gold);
-  box-shadow: var(--thrisus-shadow-md);
-}
-
-.thrisus-hero__ornament,
-.thrisus-hero__svg {
-  width: 100%;
-  height: 100%;
-}
-
-.thrisus-hero__caption {
-  position: absolute;
-  left: var(--thrisus-space-3);
-  right: var(--thrisus-space-3);
-  bottom: var(--thrisus-space-3);
-  padding: var(--thrisus-space-3);
+.thrisus-hero__text-cta {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--thrisus-touch-min);
+  padding: 0.625rem 1.125rem;
   border-radius: var(--thrisus-radius-md);
-  background: rgba(252, 251, 249, 0.94);
-  backdrop-filter: blur(6px);
-  border: 1px solid var(--thrisus-accent-gold);
+  border: 1px solid rgba(255, 223, 159, 0.45);
+  background: rgba(37, 0, 69, 0.55);
+  font-size: var(--thrisus-text-sm);
+  font-weight: 600;
+  color: #ffffff;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: rgba(253, 209, 119, 0.75);
 }
 
-.thrisus-hero__caption-tag {
-  display: block;
+.thrisus-hero__text-cta:hover {
+  color: var(--thrisus-accent-gold-soft);
+  border-color: var(--thrisus-accent-gold);
+}
+
+/* --- 2. Trust Strip Card Below Hero --- */
+.thrisus-trust-wrap {
+  margin-top: var(--thrisus-space-4);
+}
+
+.thrisus-trust-ribbon {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.25rem;
+  list-style: none;
+  margin: 0;
+  padding: 0.875rem 0.5rem;
+  border-radius: var(--thrisus-radius-lg);
+  background: var(--thrisus-surface-primary);
+  border: 1px solid rgba(230, 226, 219, 0.9);
+  box-shadow: var(--thrisus-shadow-sm);
+}
+
+.thrisus-trust-ribbon__link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 0.375rem;
+  height: 100%;
+  min-height: var(--thrisus-touch-min);
+  padding: 0.25rem;
+  border-radius: var(--thrisus-radius-md);
+  text-decoration: none;
+  color: var(--thrisus-ink-primary);
+}
+
+.thrisus-trust-ribbon__link:hover {
+  background: var(--thrisus-surface-soft);
+}
+
+.thrisus-trust-ribbon__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.375rem;
+  height: 2.375rem;
+  border-radius: var(--thrisus-radius-pill);
+  background: var(--thrisus-surface-soft);
+  color: var(--thrisus-brand-plum-deep);
+}
+
+.thrisus-trust-ribbon__title {
   font-size: 0.6875rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--thrisus-accent-gold-ink);
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--thrisus-brand-plum-deep);
 }
 
-.thrisus-hero__caption-title {
-  margin: 0.125rem 0 0;
-  font-family: var(--thrisus-font-display);
-  font-size: 1.0625rem;
-  font-weight: 700;
-  color: var(--thrisus-brand-plum);
-}
-
-/* --- 2. Curated Categories Arch Scroller --- */
+/* --- 3. Circular Shop-by-Category Scroller --- */
 .thrisus-category-strip {
   display: flex;
   gap: var(--thrisus-space-3);
@@ -1256,60 +1373,74 @@ textarea {
 }
 
 .thrisus-category-strip__item {
-  flex: 0 0 6.5rem;
+  flex: 0 0 5rem;
   scroll-snap-align: start;
 }
 
-.thrisus-category-arch {
+.thrisus-category-circle {
   display: grid;
   justify-items: center;
-  gap: var(--thrisus-space-2);
+  gap: 0.5rem;
   min-width: var(--thrisus-touch-min);
   min-height: var(--thrisus-touch-min);
-  padding: 0.25rem;
+  padding: 0.125rem;
   text-decoration: none;
   color: var(--thrisus-ink-primary);
 }
 
-.thrisus-category-arch__frame {
-  width: 5.5rem;
-  aspect-ratio: 4 / 5;
-  border-radius: 999px 999px var(--thrisus-radius-md) var(--thrisus-radius-md);
-  background: linear-gradient(180deg, var(--thrisus-surface-soft) 0%, #ffffff 100%);
-  border: 1.5px solid var(--thrisus-accent-gold);
+.thrisus-category-circle__ring {
+  width: 4.25rem;
+  height: 4.25rem;
+  padding: 0.1875rem;
+  border-radius: var(--thrisus-radius-pill);
+  border: 2px solid rgba(121, 89, 5, 0.35);
+  background: var(--thrisus-surface-primary);
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 0.25rem;
-  box-shadow: var(--thrisus-shadow-sm);
   transition: transform 160ms ease, border-color 160ms ease;
 }
 
-.thrisus-category-arch:hover .thrisus-category-arch__frame {
+.thrisus-category-circle:hover .thrisus-category-circle__ring {
   transform: translateY(-2px);
   border-color: var(--thrisus-brand-plum);
 }
 
-.thrisus-category-arch__monogram {
-  font-family: var(--thrisus-font-display);
-  font-size: 1.5rem;
-  font-weight: 700;
-  color: var(--thrisus-brand-plum);
+.thrisus-category-circle__inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--thrisus-radius-pill);
+  background: var(--thrisus-surface-soft);
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
-.thrisus-category-arch__index {
-  font-size: 0.6875rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  color: var(--thrisus-accent-gold-ink);
+.thrisus-category-circle__motif {
+  width: 2.375rem;
+  height: 2.375rem;
 }
 
-.thrisus-category-arch__label {
+.thrisus-category-circle__monogram {
+  position: absolute;
+  bottom: 0.1875rem;
+  right: 0.1875rem;
+  padding: 0.0625rem 0.25rem;
+  border-radius: var(--thrisus-radius-pill);
+  background: var(--thrisus-brand-plum-deep);
+  color: var(--thrisus-accent-gold-soft);
+  font-size: 0.5625rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.thrisus-category-circle__label {
   font-size: var(--thrisus-text-xs);
   font-weight: 600;
   text-align: center;
   line-height: 1.25;
+  color: var(--thrisus-ink-primary);
 }
 
 /* --- 3. Bestsellers & Featured Product Cards --- */
@@ -1358,10 +1489,15 @@ textarea {
   display: flex;
   flex-direction: column;
   background: var(--thrisus-surface-primary);
-  border: 1px solid var(--thrisus-border-subtle);
-  border-radius: var(--thrisus-radius-lg);
+  border: 1px solid rgba(230, 226, 219, 0.9);
+  border-radius: var(--thrisus-radius-md);
+  padding: 0.5625rem;
   overflow: hidden;
   box-shadow: var(--thrisus-shadow-sm);
+}
+
+.thrisus-product-card__media-wrap {
+  position: relative;
 }
 
 .thrisus-product-card__media {
@@ -1369,9 +1505,33 @@ textarea {
   display: block;
   width: 100%;
   aspect-ratio: 4 / 5;
+  border-radius: var(--thrisus-radius-sm);
   background: var(--thrisus-surface-soft);
   overflow: hidden;
   text-decoration: none;
+}
+
+.thrisus-product-card__wish {
+  position: absolute;
+  top: 0.4375rem;
+  right: 0.4375rem;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--thrisus-radius-pill);
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--thrisus-brand-plum-deep);
+  border: 1px solid rgba(230, 226, 219, 0.8);
+  text-decoration: none;
+  box-shadow: var(--thrisus-shadow-sm);
+}
+
+.thrisus-product-card__wish:hover {
+  background: #ffffff;
+  color: var(--thrisus-brand-plum);
 }
 
 .thrisus-product-card__img {
@@ -1387,18 +1547,18 @@ textarea {
   justify-content: center;
   gap: var(--thrisus-space-2);
   padding: var(--thrisus-space-3);
-  background: linear-gradient(180deg, #fcfbf9 0%, #f5f0f9 100%);
+  background: radial-gradient(circle at 50% 38%, #ffffff 0%, #f7f3ec 100%);
 }
 
 .thrisus-product-card__placeholder-svg {
-  width: 58%;
+  width: 56%;
   height: auto;
 }
 
 .thrisus-product-card__placeholder-caption {
-  font-size: 0.6875rem;
-  font-weight: 600;
-  letter-spacing: 0.06em;
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--thrisus-ink-secondary);
   text-align: center;
@@ -1406,338 +1566,281 @@ textarea {
 
 .thrisus-product-card__tag {
   position: absolute;
-  top: var(--thrisus-space-2);
+  bottom: var(--thrisus-space-2);
   left: var(--thrisus-space-2);
-  padding: 0.25rem 0.5rem;
-  border-radius: var(--thrisus-radius-pill);
-  background: var(--thrisus-tag-lavender);
-  color: var(--thrisus-brand-plum);
-  border: 1px solid var(--thrisus-border-strong);
-  font-size: 0.6875rem;
+  padding: 0.1875rem 0.5rem;
+  border-radius: var(--thrisus-radius-sm);
+  background: var(--thrisus-brand-plum-deep);
+  color: var(--thrisus-accent-gold-soft);
+  font-size: 0.625rem;
   font-weight: 700;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 
 .thrisus-product-card__body {
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 0.375rem;
-  padding: var(--thrisus-space-3);
+  gap: 0.3125rem;
+  padding: 0.5625rem 0.125rem 0.125rem;
 }
 
+.thrisus-product-card__meta,
 .thrisus-product-card__category {
   margin: 0;
   font-size: 0.6875rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-weight: 600;
+  color: var(--thrisus-ink-secondary);
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.thrisus-product-card__star {
   color: var(--thrisus-accent-gold-ink);
 }
 
 .thrisus-product-card__title {
   margin: 0;
-  font-family: var(--thrisus-font-display);
-  font-size: 1.0625rem;
+  font-family: var(--thrisus-font-sans);
+  font-size: 0.84375rem;
   font-weight: 600;
-  line-height: 1.2;
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .thrisus-product-card__title-link {
-  color: var(--thrisus-ink-primary);
+  color: var(--thrisus-brand-plum-deep);
   text-decoration: none;
 }
 
 .thrisus-product-card__title-link:hover {
-  color: var(--thrisus-brand-plum);
   text-decoration: underline;
 }
 
 .thrisus-product-card__pricing {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.375rem;
+  align-items: center;
+  gap: 0.3125rem;
   margin-top: auto;
   padding-top: 0.25rem;
 }
 
 .thrisus-product-card__price {
-  font-size: var(--thrisus-text-base);
+  font-size: 0.9375rem;
   font-weight: 700;
-  color: var(--thrisus-brand-plum);
+  color: var(--thrisus-brand-plum-deep);
 }
 
 .thrisus-product-card__mrp {
-  font-size: var(--thrisus-text-xs);
+  font-size: 0.75rem;
   color: var(--thrisus-ink-muted);
   text-decoration: line-through;
 }
 
 .thrisus-product-card__discount {
-  font-size: 0.6875rem;
+  padding: 0.125rem 0.375rem;
+  border-radius: 0.3125rem;
+  background: var(--thrisus-accent-gold);
+  color: var(--thrisus-brand-plum-deep);
+  font-size: 0.625rem;
+  font-weight: 700;
+}
+
+.thrisus-product-card__footer {
+  margin-top: 0.375rem;
+}
+
+/* --- 4. Shop by Budget & Occasion Strip --- */
+.thrisus-budget-block {
+  margin-bottom: var(--thrisus-space-4);
+}
+
+.thrisus-budget-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.625rem;
+}
+
+.thrisus-budget-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 6.25rem;
+  padding: 0.875rem 1rem;
+  border-radius: var(--thrisus-radius-md);
+  background: var(--thrisus-surface-primary);
+  border: 1px solid rgba(230, 226, 219, 0.9);
+  box-shadow: var(--thrisus-shadow-sm);
+  text-decoration: none;
+  transition: transform 150ms ease, border-color 150ms ease;
+}
+
+.thrisus-budget-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--thrisus-brand-plum);
+}
+
+.thrisus-budget-card__label {
+  display: block;
+  font-family: var(--thrisus-font-display);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  color: var(--thrisus-brand-plum-deep);
+}
+
+.thrisus-budget-card__hint {
+  display: block;
+  margin-top: 0.1875rem;
+  font-size: 0.75rem;
+  color: var(--thrisus-ink-secondary);
+}
+
+.thrisus-budget-card__cta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.75rem;
   font-weight: 700;
   color: var(--thrisus-accent-gold-ink);
 }
 
-.thrisus-product-card__footer {
-  margin-top: 0.25rem;
-}
-
-/* --- 4. Shop by Occasion Bento Grid --- */
-.thrisus-bento-grid {
+.thrisus-occasion-strip {
   display: grid;
   grid-template-columns: 1fr;
-  gap: var(--thrisus-space-3);
+  gap: 0.5rem;
 }
 
-.thrisus-bento-card {
+.thrisus-occasion-pill-card {
   display: flex;
-  flex-direction: column;
+  align-items: center;
   justify-content: space-between;
-  gap: var(--thrisus-space-4);
-  min-height: 11rem;
-  padding: var(--thrisus-space-5);
-  border-radius: var(--thrisus-radius-lg);
+  gap: var(--thrisus-space-3);
+  min-height: var(--thrisus-touch-min);
+  padding: 0.75rem 1rem;
+  border-radius: var(--thrisus-radius-md);
   background: var(--thrisus-surface-soft);
   border: 1px solid var(--thrisus-border-subtle);
   text-decoration: none;
-  color: var(--thrisus-ink-primary);
-  box-shadow: var(--thrisus-shadow-sm);
-  transition: transform 150ms ease, border-color 150ms ease;
+  color: var(--thrisus-brand-plum-deep);
 }
 
-.thrisus-bento-card:hover {
-  transform: translateY(-2px);
-  border-color: var(--thrisus-accent-gold);
-}
-
-.thrisus-bento-card--featured {
-  background: linear-gradient(145deg, #2d0e45 0%, #431866 100%);
-  color: var(--thrisus-ink-on-plum);
-  border-color: var(--thrisus-accent-gold);
-}
-
-.thrisus-bento-card__eyebrow {
+.thrisus-occasion-pill-card__eyebrow {
   display: block;
-  font-size: var(--thrisus-text-xs);
+  font-size: 0.625rem;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--thrisus-accent-gold-ink);
 }
 
-.thrisus-bento-card--featured .thrisus-bento-card__eyebrow {
-  color: var(--thrisus-accent-gold);
-}
-
-.thrisus-bento-card__title {
-  margin: 0.25rem 0;
+.thrisus-occasion-pill-card__title {
+  display: block;
   font-family: var(--thrisus-font-display);
-  font-size: 1.5rem;
-  font-weight: 600;
-  color: inherit;
+  font-size: 1rem;
+  font-weight: 700;
 }
 
-.thrisus-bento-card__desc {
-  margin: 0;
-  font-size: var(--thrisus-text-sm);
-  color: var(--thrisus-ink-secondary);
-}
-
-.thrisus-bento-card--featured .thrisus-bento-card__desc {
-  color: rgba(252, 251, 249, 0.88);
-}
-
-.thrisus-bento-card__cta {
+/* --- 5. @ThrisusJewels 4-Square Gallery --- */
+.thrisus-follow-pill {
   display: inline-flex;
   align-items: center;
-  gap: 0.25rem;
-  min-height: var(--thrisus-touch-min);
-  font-size: var(--thrisus-text-sm);
-  font-weight: 700;
-  color: var(--thrisus-brand-plum);
-}
-
-.thrisus-bento-card--featured .thrisus-bento-card__cta {
-  color: var(--thrisus-accent-gold);
-}
-
-/* --- 5. Sparkle in Motion 9:16 Reels --- */
-.thrisus-reel-strip {
-  display: flex;
-  gap: var(--thrisus-space-3);
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  padding-bottom: var(--thrisus-space-2);
-  scrollbar-width: thin;
-}
-
-.thrisus-reel-card {
-  position: relative;
-  flex: 0 0 13.75rem;
-  scroll-snap-align: start;
-  aspect-ratio: 9 / 16;
-  border-radius: var(--thrisus-radius-lg);
-  overflow: hidden;
-  background: linear-gradient(170deg, #2d0e45 0%, #4b1d70 60%, #1d082d 100%);
-  border: 1px solid var(--thrisus-accent-gold);
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: var(--thrisus-space-3);
-  box-shadow: var(--thrisus-shadow-sm);
-}
-
-.thrisus-reel-card__visual {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  color: var(--thrisus-ink-on-plum);
-}
-
-.thrisus-reel-card__badge {
-  align-self: flex-start;
-  padding: 0.25rem 0.625rem;
-  border-radius: var(--thrisus-radius-pill);
-  background: rgba(252, 251, 249, 0.14);
-  border: 1px solid rgba(198, 163, 101, 0.65);
-  color: var(--thrisus-accent-gold);
-  font-size: 0.6875rem;
-  font-weight: 700;
-}
-
-.thrisus-reel-card__motif {
-  display: flex;
   justify-content: center;
-  opacity: 0.85;
-}
-
-.thrisus-reel-card__caption {
-  margin: 0 0 var(--thrisus-space-3);
-  font-size: var(--thrisus-text-sm);
-  line-height: 1.35;
-  color: rgba(252, 251, 249, 0.92);
-}
-
-.thrisus-reel-card__tag {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--thrisus-space-2);
   min-height: var(--thrisus-touch-min);
-  padding: 0.5rem 0.75rem;
-  border-radius: var(--thrisus-radius-md);
-  background: rgba(252, 251, 249, 0.96);
-  border: 1px solid var(--thrisus-accent-gold);
-  text-decoration: none;
-  color: var(--thrisus-brand-plum);
-}
-
-.thrisus-reel-card__tag-title {
-  font-size: var(--thrisus-text-xs);
-  font-weight: 700;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.thrisus-reel-card__tag-price {
-  flex-shrink: 0;
-  font-size: var(--thrisus-text-xs);
-  font-weight: 700;
-  color: var(--thrisus-accent-gold-ink);
-}
-
-/* --- 6. Brand Promise & Trust Ribbon --- */
-.thrisus-trust-ribbon {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--thrisus-space-3);
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.thrisus-trust-ribbon__link {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.375rem;
-  height: 100%;
-  min-height: var(--thrisus-touch-min);
-  padding: var(--thrisus-space-4);
-  border-radius: var(--thrisus-radius-lg);
+  padding: 0.375rem 1rem;
+  border-radius: var(--thrisus-radius-pill);
   background: var(--thrisus-surface-primary);
-  border: 1px solid var(--thrisus-border-subtle);
+  border: 1px solid var(--thrisus-border-strong);
+  color: var(--thrisus-brand-plum-deep);
+  font-size: var(--thrisus-text-xs);
+  font-weight: 700;
   text-decoration: none;
-  color: var(--thrisus-ink-primary);
-  box-shadow: var(--thrisus-shadow-sm);
 }
 
-.thrisus-trust-ribbon__link:hover {
-  border-color: var(--thrisus-accent-gold);
+.thrisus-social-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.5rem;
 }
 
-.thrisus-trust-ribbon__icon {
-  display: inline-flex;
+.thrisus-social-tile {
+  position: relative;
+  display: block;
+  aspect-ratio: 1 / 1;
+  border-radius: var(--thrisus-radius-md);
+  overflow: hidden;
+  background: linear-gradient(155deg, #250045 0%, #3b1a5a 100%);
+  border: 1px solid rgba(230, 226, 219, 0.85);
+  text-decoration: none;
+}
+
+.thrisus-social-tile__img {
+  object-fit: cover;
+}
+
+.thrisus-social-tile__fallback {
+  width: 100%;
+  height: 100%;
+  padding: 0.375rem;
+  display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  width: 2.5rem;
-  height: 2.5rem;
-  border-radius: var(--thrisus-radius-pill);
-  background: var(--thrisus-brand-plum);
-  color: var(--thrisus-accent-gold);
+  gap: 0.25rem;
+  text-align: center;
 }
 
-.thrisus-trust-ribbon__title {
-  font-size: var(--thrisus-text-sm);
-  font-weight: 700;
-  color: var(--thrisus-brand-plum);
+.thrisus-social-tile__caption {
+  font-size: 0.625rem;
+  font-weight: 600;
+  color: var(--thrisus-accent-gold-soft);
+  line-height: 1.2;
 }
 
-.thrisus-trust-ribbon__detail {
-  font-size: var(--thrisus-text-xs);
-  color: var(--thrisus-ink-secondary);
-}
-
-/* --- 7. Bridal Stylist Banner --- */
+/* --- 6. Bridal Stylist & Promo Card --- */
 .thrisus-stylist-banner {
   display: grid;
   grid-template-columns: 1fr;
   gap: var(--thrisus-space-4);
-  padding: var(--thrisus-space-6);
+  padding: var(--thrisus-space-6) var(--thrisus-space-5);
   border-radius: var(--thrisus-radius-lg);
-  background: var(--thrisus-brand-plum);
+  background: linear-gradient(150deg, #250045 0%, #3b1a5a 100%);
   color: var(--thrisus-ink-on-plum);
-  border: 1.5px solid var(--thrisus-accent-gold);
   box-shadow: var(--thrisus-shadow-md);
 }
 
-.thrisus-stylist-banner__eyebrow {
+.thrisus-stylist-banner__pill {
   display: inline-flex;
   align-items: center;
-  gap: 0.375rem;
-  font-size: var(--thrisus-text-xs);
+  padding: 0.25rem 0.6875rem;
+  border-radius: var(--thrisus-radius-pill);
+  background: var(--thrisus-accent-gold);
+  color: var(--thrisus-brand-plum-deep);
+  font-size: 0.625rem;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--thrisus-accent-gold);
 }
 
 .thrisus-stylist-banner__title {
-  margin: 0.375rem 0;
+  margin: 0.625rem 0 0.375rem;
   font-family: var(--thrisus-font-display);
-  font-size: clamp(1.375rem, 3vw, 2rem);
+  font-size: clamp(1.375rem, 3vw, 1.875rem);
   font-weight: 600;
   line-height: 1.15;
+  color: #ffffff;
 }
 
 .thrisus-stylist-banner__desc {
   margin: 0;
   font-size: var(--thrisus-text-sm);
-  color: rgba(252, 251, 249, 0.9);
+  color: rgba(253, 249, 242, 0.86);
   max-width: 56ch;
 }
 
@@ -1746,7 +1849,7 @@ textarea {
   align-items: center;
 }
 
-/* --- 8. Testimonials --- */
+/* --- 7. Testimonials --- */
 .thrisus-testimonial-controls {
   display: flex;
   gap: 0.25rem;
@@ -1766,7 +1869,7 @@ textarea {
   scroll-snap-align: start;
   margin: 0;
   padding: var(--thrisus-space-5);
-  border-radius: var(--thrisus-radius-lg);
+  border-radius: var(--thrisus-radius-md);
   background: var(--thrisus-surface-primary);
   border: 1px solid var(--thrisus-border-subtle);
   box-shadow: var(--thrisus-shadow-sm);
@@ -1784,15 +1887,104 @@ textarea {
 
 .thrisus-testimonial-card__quote {
   margin: 0;
+  font-style: italic;
   font-size: var(--thrisus-text-sm);
   color: var(--thrisus-ink-primary);
   line-height: 1.55;
 }
 
-.thrisus-testimonial-card__meta {
+.thrisus-testimonial-card__author-row {
   margin-top: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+}
+
+.thrisus-testimonial-card__avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: var(--thrisus-radius-pill);
+  background: var(--thrisus-brand-plum-deep);
+  color: var(--thrisus-accent-gold-soft);
+  font-family: var(--thrisus-font-display);
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.thrisus-testimonial-card__meta {
+  display: grid;
   font-size: var(--thrisus-text-xs);
   color: var(--thrisus-ink-secondary);
+}
+
+/* --- 8. The Thrisus Promise Centered Card --- */
+.thrisus-promise-card {
+  padding: var(--thrisus-space-6) var(--thrisus-space-4);
+  border-radius: var(--thrisus-radius-lg);
+  background: var(--thrisus-surface-primary);
+  border: 1px solid var(--thrisus-border-subtle);
+  box-shadow: var(--thrisus-shadow-sm);
+  text-align: center;
+}
+
+.thrisus-promise-card__eyebrow {
+  margin: 0 0 0.25rem;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--thrisus-accent-gold-ink);
+}
+
+.thrisus-promise-card__title {
+  margin: 0 0 var(--thrisus-space-5);
+  font-family: var(--thrisus-font-display);
+  font-size: clamp(1.375rem, 3vw, 1.875rem);
+  font-weight: 600;
+  color: var(--thrisus-brand-plum-deep);
+}
+
+.thrisus-promise-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--thrisus-space-5) var(--thrisus-space-3);
+}
+
+.thrisus-promise-item {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 0.375rem;
+}
+
+.thrisus-promise-item__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: var(--thrisus-radius-pill);
+  background: var(--thrisus-surface-soft);
+  color: var(--thrisus-brand-plum-deep);
+  border: 1px solid rgba(121, 89, 5, 0.25);
+}
+
+.thrisus-promise-item__title {
+  margin: 0.125rem 0 0;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--thrisus-brand-plum-deep);
+}
+
+.thrisus-promise-item__desc {
+  margin: 0;
+  font-size: var(--thrisus-text-xs);
+  color: var(--thrisus-ink-secondary);
+  line-height: 1.45;
+  max-width: 26ch;
 }
 
 /* --- Skeletons --- */
@@ -1809,9 +2001,9 @@ textarea {
 }
 
 .thrisus-skeleton-arch {
-  flex: 0 0 5.5rem;
-  aspect-ratio: 4 / 5;
-  border-radius: 999px 999px var(--thrisus-radius-md) var(--thrisus-radius-md);
+  flex: 0 0 4.25rem;
+  height: 4.25rem;
+  border-radius: var(--thrisus-radius-pill);
   background: var(--thrisus-surface-soft);
 }
 
@@ -1819,14 +2011,14 @@ textarea {
   display: grid;
   gap: var(--thrisus-space-2);
   padding: var(--thrisus-space-3);
-  border-radius: var(--thrisus-radius-lg);
+  border-radius: var(--thrisus-radius-md);
   background: var(--thrisus-surface-primary);
   border: 1px solid var(--thrisus-border-subtle);
 }
 
 .thrisus-skeleton-card__media {
   aspect-ratio: 4 / 5;
-  border-radius: var(--thrisus-radius-md);
+  border-radius: var(--thrisus-radius-sm);
   background: var(--thrisus-surface-soft);
 }
 
@@ -1847,9 +2039,16 @@ textarea {
 /* --- Responsive Enhancements (Tablet 768px & Desktop 1024px/1280px) --- */
 @media (min-width: 48rem) {
   .thrisus-hero {
-    grid-template-columns: 1.15fr 0.85fr;
-    align-items: center;
+    min-height: 28rem;
     padding: var(--thrisus-space-8);
+  }
+
+  .thrisus-trust-ribbon {
+    padding: 1rem 1.25rem;
+  }
+
+  .thrisus-trust-ribbon__title {
+    font-size: var(--thrisus-text-xs);
   }
 
   .thrisus-category-strip {
@@ -1863,16 +2062,8 @@ textarea {
     gap: var(--thrisus-space-4);
   }
 
-  .thrisus-bento-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .thrisus-bento-card--featured {
-    grid-row: span 2;
-  }
-
-  .thrisus-trust-ribbon {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+  .thrisus-occasion-strip {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
   .thrisus-stylist-banner {
@@ -1882,18 +2073,13 @@ textarea {
 }
 
 @media (min-width: 64rem) {
+  .thrisus-budget-grid,
+  .thrisus-promise-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
   .thrisus-product-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-
-  .thrisus-reel-strip {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    overflow-x: visible;
-  }
-
-  .thrisus-reel-card {
-    flex: initial;
   }
 
   .thrisus-testimonial-track {
@@ -1926,7 +2112,7 @@ textarea {
   gap: var(--thrisus-space-3);
   padding: var(--thrisus-space-5);
   border-radius: var(--thrisus-radius-lg);
-  background: linear-gradient(155deg, #ffffff 0%, #f5f0f9 100%);
+  background: linear-gradient(155deg, #ffffff 0%, #f7f3ec 100%);
   border: 1px solid var(--thrisus-border-subtle);
   border-top: 3px solid var(--thrisus-accent-gold);
   box-shadow: var(--thrisus-shadow-sm);
@@ -2761,17 +2947,17 @@ textarea {
   min-height: var(--thrisus-touch-min);
   padding: 0.75rem 1rem;
   border-radius: var(--thrisus-radius-md);
-  border: 1.5px solid var(--thrisus-accent-gold);
-  background: var(--thrisus-brand-plum);
-  color: var(--thrisus-ink-on-plum);
+  border: 1px solid rgba(121, 89, 5, 0.3);
+  background: var(--thrisus-accent-gold);
+  color: var(--thrisus-brand-plum-deep);
   font-size: var(--thrisus-text-sm);
   font-weight: 700;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.05em;
   cursor: pointer;
 }
 
 .thrisus-pdp-buybar__cta:hover:not(:disabled) {
-  background: var(--thrisus-brand-plum-hover);
+  background: var(--thrisus-accent-gold-soft);
 }
 
 .thrisus-pdp-buybar__cta:disabled {
