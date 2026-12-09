@@ -637,6 +637,16 @@ TESTS: Run all applicable tags listed above and the complete CI suite. Include
 direct DB/API attempts, not only UI hiding. Report exact commands and output.
 FILES: tests and minimal security fixes only. Each fix needs own review scope;
 do not make broad refactors under a security-test ticket.
+
+Before marking this feature complete, verify its authorization and data
+boundaries using these identities: Anonymous, Customer A, Customer B, Owner,
+Catalog Manager, Fulfillment, Support. For each applicable table and API,
+prove both allowed behavior and denied behavior. At minimum attempt cross-user
+profile/address/wishlist/order access, guessed IDs, role escalation, client
+price/stock/payment/shipping-state tampering, direct writes bypassing the UI,
+duplicate callback delivery, and invalid callback authentication. Use test
+fixtures only. Report each attempted case as PASS/FAIL/NOT RUN with the real
+test output or request evidence. Do not summarize unrun cases as passing.
 ```
 
 #### T4.2 — Mobile performance, accessibility and device UAT
@@ -661,13 +671,46 @@ Core Web Vitals/Lighthouse evidence if tooling is available.
 TESTS: @mobile purchase path at both mobile widths; @responsive tablet/desktop;
 @a11y keyboard, labels, focus, zoom/reduced motion; @smoke all main routes.
 FILES: storefront styles/components and browser tests only; no backend rules.
+
+Before marking this feature complete, verify its authorization and data
+boundaries using these identities: Anonymous, Customer A, Customer B, Owner,
+Catalog Manager, Fulfillment, Support. For each applicable table and API,
+prove both allowed behavior and denied behavior. At minimum attempt cross-user
+profile/address/wishlist/order access, guessed IDs, role escalation, client
+price/stock/payment/shipping-state tampering, direct writes bypassing the UI,
+duplicate callback delivery, and invalid callback authentication. Use test
+fixtures only. Report each attempted case as PASS/FAIL/NOT RUN with the real
+test output or request evidence. Do not summarize unrun cases as passing.
+ANTIGRAVITY-SPECIFIC ADDITIONS
+- Run in Planning mode if available. First return the plan and wait for the
+  human's explicit “approved” before editing files. If Planning mode is not
+  available, return a plan-only response and stop for approval.
+- Work on a new milestone branch from the named base branch. Do not merge,
+  push to main, deploy production, or change production data/secrets.
+- Touch only the accepted Files/Areas list. Do not overwrite teammate work,
+  alter a deployed migration, add major dependencies, or make unrelated
+  refactors. Raise shared-contract conflicts before editing.
+- For UI milestones, use the browser to inspect actual previews at 360 px,
+  390 px, tablet, and desktop as listed. Report which were truly inspected.
+- For test milestones, run the exact @tags requested plus relevant existing
+  checks. Show command and real summary. A test that was authored but not run
+  must be reported as not run. Never fabricate test results.
+- Use synthetic customer, address, product, order, payment and webhook data.
+  Do not paste secrets, production PII, provider payloads, or private client
+  files into prompts or logs.
+- Do not perform a live payment/refund, create a real shipment, transmit
+  customer data to a new service, weaken security, or deploy production.
+- Before handoff, review scope, migrations/RLS, auth/IDOR, secret exposure,
+  PII logging, idempotency/races, mobile UI and negative tests relevant to
+  the change. Return files changed, verification evidence, limitations and
+  the next unblocked milestone.
 ```
 
 #### T4.3 — Production monitoring, alerts and runbooks
 
 ```text
 FEATURE: Cloudflare/Supabase/provider observability and operational runbooks
-OWNER: Yathish (operations), Munees (Worker/providers)
+OWNER: munees (operations), Munees (Worker/providers)
 REVIEWER: KeerthiVasan
 ROADMAP PHASE: 4 — Hardening
 BASE: feature/thrisus-T4.3-monitoring after operational flows merge
@@ -687,6 +730,39 @@ TESTS: @monitoring simulate a staging error, duplicate webhook and provider
 timeout; confirm alert is observable, duplicate is deduped, and runbook works.
 @security inspect emitted log fields for PII/secrets using synthetic canaries.
 FILES: Worker config, logger/health checks, admin dashboard/runbooks/tests.
+
+Before marking this feature complete, verify its authorization and data
+boundaries using these identities: Anonymous, Customer A, Customer B, Owner,
+Catalog Manager, Fulfillment, Support. For each applicable table and API,
+prove both allowed behavior and denied behavior. At minimum attempt cross-user
+profile/address/wishlist/order access, guessed IDs, role escalation, client
+price/stock/payment/shipping-state tampering, direct writes bypassing the UI,
+duplicate callback delivery, and invalid callback authentication. Use test
+fixtures only. Report each attempted case as PASS/FAIL/NOT RUN with the real
+test output or request evidence. Do not summarize unrun cases as passing.
+ANTIGRAVITY-SPECIFIC ADDITIONS
+- Run in Planning mode if available. First return the plan and wait for the
+  human's explicit “approved” before editing files. If Planning mode is not
+  available, return a plan-only response and stop for approval.
+- Work on a new milestone branch from the named base branch. Do not merge,
+  push to main, deploy production, or change production data/secrets.
+- Touch only the accepted Files/Areas list. Do not overwrite teammate work,
+  alter a deployed migration, add major dependencies, or make unrelated
+  refactors. Raise shared-contract conflicts before editing.
+- For UI milestones, use the browser to inspect actual previews at 360 px,
+  390 px, tablet, and desktop as listed. Report which were truly inspected.
+- For test milestones, run the exact @tags requested plus relevant existing
+  checks. Show command and real summary. A test that was authored but not run
+  must be reported as not run. Never fabricate test results.
+- Use synthetic customer, address, product, order, payment and webhook data.
+  Do not paste secrets, production PII, provider payloads, or private client
+  files into prompts or logs.
+- Do not perform a live payment/refund, create a real shipment, transmit
+  customer data to a new service, weaken security, or deploy production.
+- Before handoff, review scope, migrations/RLS, auth/IDOR, secret exposure,
+  PII logging, idempotency/races, mobile UI and negative tests relevant to
+  the change. Return files changed, verification evidence, limitations and
+  the next unblocked milestone.
 ```
 
 #### T4.4 — Client UAT, release and handover
@@ -713,6 +789,40 @@ test-mode, COD and tracking scenarios; attach actual logs/screenshots. List
 untested areas plainly and do not call the system production-ready until the
 client and release owner sign off.
 FILES: UAT/release/runbook docs and only approved blocking fixes.
+
+
+Before marking this feature complete, verify its authorization and data
+boundaries using these identities: Anonymous, Customer A, Customer B, Owner,
+Catalog Manager, Fulfillment, Support. For each applicable table and API,
+prove both allowed behavior and denied behavior. At minimum attempt cross-user
+profile/address/wishlist/order access, guessed IDs, role escalation, client
+price/stock/payment/shipping-state tampering, direct writes bypassing the UI,
+duplicate callback delivery, and invalid callback authentication. Use test
+fixtures only. Report each attempted case as PASS/FAIL/NOT RUN with the real
+test output or request evidence. Do not summarize unrun cases as passing.
+ANTIGRAVITY-SPECIFIC ADDITIONS
+- Run in Planning mode if available. First return the plan and wait for the
+  human's explicit “approved” before editing files. If Planning mode is not
+  available, return a plan-only response and stop for approval.
+- Work on a new milestone branch from the named base branch. Do not merge,
+  push to main, deploy production, or change production data/secrets.
+- Touch only the accepted Files/Areas list. Do not overwrite teammate work,
+  alter a deployed migration, add major dependencies, or make unrelated
+  refactors. Raise shared-contract conflicts before editing.
+- For UI milestones, use the browser to inspect actual previews at 360 px,
+  390 px, tablet, and desktop as listed. Report which were truly inspected.
+- For test milestones, run the exact @tags requested plus relevant existing
+  checks. Show command and real summary. A test that was authored but not run
+  must be reported as not run. Never fabricate test results.
+- Use synthetic customer, address, product, order, payment and webhook data.
+  Do not paste secrets, production PII, provider payloads, or private client
+  files into prompts or logs.
+- Do not perform a live payment/refund, create a real shipment, transmit
+  customer data to a new service, weaken security, or deploy production.
+- Before handoff, review scope, migrations/RLS, auth/IDOR, secret exposure,
+  PII logging, idempotency/races, mobile UI and negative tests relevant to
+  the change. Return files changed, verification evidence, limitations and
+  the next unblocked milestone.
 ```
 
 ---
