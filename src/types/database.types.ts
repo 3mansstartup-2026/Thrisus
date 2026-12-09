@@ -6,6 +6,29 @@ export type Json =
   | { [key: string]: Json | undefined }
   | Json[];
 
+export type OrderStatus =
+  | "draft"
+  | "pending_payment"
+  | "confirmed"
+  | "processing"
+  | "shipped"
+  | "delivered"
+  | "cancelled"
+  | "payment_failed"
+  | "return_requested"
+  | "returned"
+  | "refunded";
+export type PaymentStatus = "unpaid" | "authorized" | "captured" | "failed";
+export type OrderPaymentMethod = "prepaid" | "cod";
+export type RefundStatus = "pending" | "processed" | "failed";
+export type WebhookProcessingStatus =
+  | "received"
+  | "processed"
+  | "ignored_duplicate"
+  | "ignored_out_of_order"
+  | "reconciliation_required"
+  | "failed";
+
 export type StaffRole = "owner" | "catalog_manager" | "fulfillment" | "support";
 export type CatalogStatus = "draft" | "active" | "archived";
 export type ImageRole = "hero" | "detail" | "lifestyle";
@@ -322,7 +345,7 @@ export type Database = {
       };
       inventory_movements: {
         Row: {
-          actor_user_id: string;
+          actor_user_id: string | null;
           balance_after: number;
           created_at: string;
           delta_quantity: number;
@@ -333,7 +356,7 @@ export type Database = {
           variant_id: string;
         };
         Insert: {
-          actor_user_id: string;
+          actor_user_id?: string | null;
           balance_after: number;
           created_at?: string;
           delta_quantity: number;
@@ -344,7 +367,7 @@ export type Database = {
           variant_id: string;
         };
         Update: {
-          actor_user_id?: string;
+          actor_user_id?: string | null;
           balance_after?: number;
           created_at?: string;
           delta_quantity?: number;
@@ -389,6 +412,249 @@ export type Database = {
           released_at?: string | null;
           status?: string;
           variant_id?: string;
+        };
+        Relationships: [];
+      };
+      order_items: {
+        Row: {
+          color_label: string | null;
+          created_at: string;
+          id: string;
+          line_total_paise: number;
+          mrp_paise: number;
+          order_id: string;
+          product_id: string;
+          product_slug: string;
+          product_title: string;
+          quantity: number;
+          size_label: string | null;
+          sku: string;
+          unit_price_paise: number;
+          variant_id: string;
+        };
+        Insert: {
+          color_label?: string | null;
+          created_at?: string;
+          id?: string;
+          line_total_paise: number;
+          mrp_paise: number;
+          order_id: string;
+          product_id: string;
+          product_slug: string;
+          product_title: string;
+          quantity: number;
+          size_label?: string | null;
+          sku: string;
+          unit_price_paise: number;
+          variant_id: string;
+        };
+        Update: {
+          color_label?: string | null;
+          created_at?: string;
+          id?: string;
+          line_total_paise?: number;
+          mrp_paise?: number;
+          order_id?: string;
+          product_id?: string;
+          product_slug?: string;
+          product_title?: string;
+          quantity?: number;
+          size_label?: string | null;
+          sku?: string;
+          unit_price_paise?: number;
+          variant_id?: string;
+        };
+        Relationships: [];
+      };
+      order_status_history: {
+        Row: {
+          actor_user_id: string | null;
+          created_at: string;
+          from_status: OrderStatus | null;
+          id: string;
+          note: string | null;
+          order_id: string;
+          reason_code: string | null;
+          source: string;
+          to_status: OrderStatus;
+        };
+        Insert: {
+          actor_user_id?: string | null;
+          created_at?: string;
+          from_status?: OrderStatus | null;
+          id?: string;
+          note?: string | null;
+          order_id: string;
+          reason_code?: string | null;
+          source: string;
+          to_status: OrderStatus;
+        };
+        Update: {
+          actor_user_id?: string | null;
+          created_at?: string;
+          from_status?: OrderStatus | null;
+          id?: string;
+          note?: string | null;
+          order_id?: string;
+          reason_code?: string | null;
+          source?: string;
+          to_status?: OrderStatus;
+        };
+        Relationships: [];
+      };
+      orders: {
+        Row: {
+          address_snapshot: Json;
+          cancelled_at: string | null;
+          cart_id: string | null;
+          cod_fee_paise: number;
+          cod_verified_at: string | null;
+          confirmed_at: string | null;
+          created_at: string;
+          currency: string;
+          discount_paise: number;
+          guest_token_hash: string | null;
+          id: string;
+          idempotency_key: string;
+          needs_reconciliation: boolean;
+          order_number: string;
+          payment_method: OrderPaymentMethod;
+          payment_status: PaymentStatus;
+          postal_code: string;
+          promo_code: string | null;
+          quote_hash: string;
+          quote_id: string;
+          reconciliation_reason: string | null;
+          shipping_paise: number;
+          status: OrderStatus;
+          subtotal_paise: number;
+          tax_paise: number;
+          total_paise: number;
+          updated_at: string;
+          user_id: string | null;
+        };
+        Insert: {
+          address_snapshot: Json;
+          cancelled_at?: string | null;
+          cart_id?: string | null;
+          cod_fee_paise?: number;
+          cod_verified_at?: string | null;
+          confirmed_at?: string | null;
+          created_at?: string;
+          currency?: string;
+          discount_paise?: number;
+          guest_token_hash?: string | null;
+          id?: string;
+          idempotency_key: string;
+          needs_reconciliation?: boolean;
+          order_number: string;
+          payment_method: OrderPaymentMethod;
+          payment_status?: PaymentStatus;
+          postal_code: string;
+          promo_code?: string | null;
+          quote_hash: string;
+          quote_id: string;
+          reconciliation_reason?: string | null;
+          shipping_paise?: number;
+          status?: OrderStatus;
+          subtotal_paise: number;
+          tax_paise?: number;
+          total_paise: number;
+          updated_at?: string;
+          user_id?: string | null;
+        };
+        Update: {
+          address_snapshot?: Json;
+          cancelled_at?: string | null;
+          cart_id?: string | null;
+          cod_fee_paise?: number;
+          cod_verified_at?: string | null;
+          confirmed_at?: string | null;
+          created_at?: string;
+          currency?: string;
+          discount_paise?: number;
+          guest_token_hash?: string | null;
+          id?: string;
+          idempotency_key?: string;
+          needs_reconciliation?: boolean;
+          order_number?: string;
+          payment_method?: OrderPaymentMethod;
+          payment_status?: PaymentStatus;
+          postal_code?: string;
+          promo_code?: string | null;
+          quote_hash?: string;
+          quote_id?: string;
+          reconciliation_reason?: string | null;
+          shipping_paise?: number;
+          status?: OrderStatus;
+          subtotal_paise?: number;
+          tax_paise?: number;
+          total_paise?: number;
+          updated_at?: string;
+          user_id?: string | null;
+        };
+        Relationships: [];
+      };
+      payments: {
+        Row: {
+          amount_paise: number;
+          attempt_number: number;
+          authorized_at: string | null;
+          captured_at: string | null;
+          created_at: string;
+          currency: string;
+          failed_at: string | null;
+          id: string;
+          order_id: string;
+          payment_method_type: string | null;
+          provider: string;
+          provider_order_id: string | null;
+          provider_payment_id: string | null;
+          safe_error_code: string | null;
+          safe_error_message: string | null;
+          signature_verified: boolean;
+          status: PaymentStatus;
+          updated_at: string;
+        };
+        Insert: {
+          amount_paise: number;
+          attempt_number?: number;
+          authorized_at?: string | null;
+          captured_at?: string | null;
+          created_at?: string;
+          currency?: string;
+          failed_at?: string | null;
+          id?: string;
+          order_id: string;
+          payment_method_type?: string | null;
+          provider: string;
+          provider_order_id?: string | null;
+          provider_payment_id?: string | null;
+          safe_error_code?: string | null;
+          safe_error_message?: string | null;
+          signature_verified?: boolean;
+          status?: PaymentStatus;
+          updated_at?: string;
+        };
+        Update: {
+          amount_paise?: number;
+          attempt_number?: number;
+          authorized_at?: string | null;
+          captured_at?: string | null;
+          created_at?: string;
+          currency?: string;
+          failed_at?: string | null;
+          id?: string;
+          order_id?: string;
+          payment_method_type?: string | null;
+          provider?: string;
+          provider_order_id?: string | null;
+          provider_payment_id?: string | null;
+          safe_error_code?: string | null;
+          safe_error_message?: string | null;
+          signature_verified?: boolean;
+          status?: PaymentStatus;
+          updated_at?: string;
         };
         Relationships: [];
       };
@@ -646,6 +912,7 @@ export type Database = {
           idempotency_key: string;
           order_reference: string;
           promotion_id: string;
+          status: string;
           user_id: string | null;
         };
         Insert: {
@@ -655,6 +922,7 @@ export type Database = {
           idempotency_key: string;
           order_reference: string;
           promotion_id: string;
+          status?: string;
           user_id?: string | null;
         };
         Update: {
@@ -664,6 +932,7 @@ export type Database = {
           idempotency_key?: string;
           order_reference?: string;
           promotion_id?: string;
+          status?: string;
           user_id?: string | null;
         };
         Relationships: [];
@@ -728,6 +997,54 @@ export type Database = {
           updated_by?: string | null;
           usage_limit?: number;
           used_count?: number;
+        };
+        Relationships: [];
+      };
+      refunds: {
+        Row: {
+          amount_paise: number;
+          created_at: string;
+          currency: string;
+          id: string;
+          initiated_by: string | null;
+          order_id: string;
+          payment_id: string;
+          processed_at: string | null;
+          provider: string;
+          provider_refund_id: string | null;
+          reason: string | null;
+          status: RefundStatus;
+          updated_at: string;
+        };
+        Insert: {
+          amount_paise: number;
+          created_at?: string;
+          currency?: string;
+          id?: string;
+          initiated_by?: string | null;
+          order_id: string;
+          payment_id: string;
+          processed_at?: string | null;
+          provider: string;
+          provider_refund_id?: string | null;
+          reason?: string | null;
+          status?: RefundStatus;
+          updated_at?: string;
+        };
+        Update: {
+          amount_paise?: number;
+          created_at?: string;
+          currency?: string;
+          id?: string;
+          initiated_by?: string | null;
+          order_id?: string;
+          payment_id?: string;
+          processed_at?: string | null;
+          provider?: string;
+          provider_refund_id?: string | null;
+          reason?: string | null;
+          status?: RefundStatus;
+          updated_at?: string;
         };
         Relationships: [];
       };
@@ -809,6 +1126,54 @@ export type Database = {
           role?: StaffRole;
           updated_at?: string;
           user_id?: string;
+        };
+        Relationships: [];
+      };
+      webhook_events: {
+        Row: {
+          attempt_count: number;
+          event_type: string;
+          id: string;
+          order_id: string | null;
+          processed_at: string | null;
+          processing_status: WebhookProcessingStatus;
+          provider: string;
+          provider_event_id: string;
+          provider_order_id: string | null;
+          provider_payment_id: string | null;
+          received_at: string;
+          safe_error_code: string | null;
+          safe_summary: Json;
+        };
+        Insert: {
+          attempt_count?: number;
+          event_type: string;
+          id?: string;
+          order_id?: string | null;
+          processed_at?: string | null;
+          processing_status?: WebhookProcessingStatus;
+          provider: string;
+          provider_event_id: string;
+          provider_order_id?: string | null;
+          provider_payment_id?: string | null;
+          received_at?: string;
+          safe_error_code?: string | null;
+          safe_summary?: Json;
+        };
+        Update: {
+          attempt_count?: number;
+          event_type?: string;
+          id?: string;
+          order_id?: string | null;
+          processed_at?: string | null;
+          processing_status?: WebhookProcessingStatus;
+          provider?: string;
+          provider_event_id?: string;
+          provider_order_id?: string | null;
+          provider_payment_id?: string | null;
+          received_at?: string;
+          safe_error_code?: string | null;
+          safe_summary?: Json;
         };
         Relationships: [];
       };
@@ -899,15 +1264,98 @@ export type Database = {
           variant_id: string;
         }[];
       };
+      apply_payment_outcome_atomic: {
+        Args: {
+          p_amount_paise: number;
+          p_currency: string;
+          p_order_id: string;
+          p_outcome: string;
+          p_payment_method_type?: string | null;
+          p_provider_order_id: string;
+          p_provider_payment_id: string;
+          p_safe_error_code?: string | null;
+          p_safe_error_message?: string | null;
+          p_signature_verified: boolean;
+          p_source: string;
+        };
+        Returns: {
+          applied: boolean;
+          disposition: string;
+          order_id: string;
+          order_status: OrderStatus;
+          payment_status: PaymentStatus;
+        }[];
+      };
+      bind_razorpay_order_atomic: {
+        Args: {
+          p_amount_paise: number;
+          p_currency: string;
+          p_order_id: string;
+          p_provider_order_id: string;
+        };
+        Returns: {
+          attempt_number: number;
+          payment_id: string;
+          provider_order_id: string;
+        }[];
+      };
+      create_order_from_quote_atomic: {
+        Args: {
+          p_guest_token_hash?: string | null;
+          p_idempotency_key: string;
+          p_payment_method?: string | null;
+          p_quote_id: string;
+          p_user_id?: string | null;
+        };
+        Returns: {
+          currency: string;
+          duplicate: boolean;
+          order_id: string;
+          order_number: string;
+          payment_method: OrderPaymentMethod;
+          payment_status: PaymentStatus;
+          status: OrderStatus;
+          total_paise: number;
+        }[];
+      };
       current_staff_role: {
         Args: Record<PropertyKey, never>;
         Returns: StaffRole | null;
+      };
+      generate_thrisus_order_number: {
+        Args: Record<PropertyKey, never>;
+        Returns: string;
       };
       is_staff: {
         Args: {
           required_roles?: StaffRole[] | null;
         };
         Returns: boolean;
+      };
+      prepare_order_payment_retry_atomic: {
+        Args: {
+          p_guest_token_hash?: string | null;
+          p_order_id: string;
+          p_user_id?: string | null;
+        };
+        Returns: {
+          currency: string;
+          order_id: string;
+          order_number: string;
+          total_paise: number;
+        }[];
+      };
+      record_refund_event_atomic: {
+        Args: {
+          p_amount_paise: number;
+          p_currency: string;
+          p_order_id: string;
+          p_payment_id: string;
+          p_provider_refund_id: string;
+          p_reason?: string | null;
+          p_status: RefundStatus;
+        };
+        Returns: string;
       };
       redeem_promotion_atomic: {
         Args: {
@@ -958,7 +1406,12 @@ export type Database = {
     Enums: {
       catalog_status: CatalogStatus;
       image_role: ImageRole;
+      order_payment_method: OrderPaymentMethod;
+      order_status: OrderStatus;
+      payment_status: PaymentStatus;
+      refund_status: RefundStatus;
       staff_role: StaffRole;
+      webhook_processing_status: WebhookProcessingStatus;
     };
     CompositeTypes: {
       [_ in never]: never;
@@ -972,3 +1425,8 @@ export type AddressRow = Database["public"]["Tables"]["addresses"]["Row"];
 export type WishlistRow = Database["public"]["Tables"]["wishlists"]["Row"];
 export type WishlistItemRow = Database["public"]["Tables"]["wishlist_items"]["Row"];
 export type AuditLogRow = Database["public"]["Tables"]["audit_log"]["Row"];
+export type OrderRow = Database["public"]["Tables"]["orders"]["Row"];
+export type OrderItemRow = Database["public"]["Tables"]["order_items"]["Row"];
+export type PaymentRow = Database["public"]["Tables"]["payments"]["Row"];
+export type RefundRow = Database["public"]["Tables"]["refunds"]["Row"];
+export type WebhookEventRow = Database["public"]["Tables"]["webhook_events"]["Row"];

@@ -8,6 +8,7 @@ Mobile-first imitation-jewelry e-commerce storefront built with **Next.js + Type
 - Execution guide: [THRISUS_Build_Execution_Guide.md](docs/THRISUS_Build_Execution_Guide.md)
 - Runtime ADR: [ADR-001-opennext-cloudflare-workers.md](docs/adr/ADR-001-opennext-cloudflare-workers.md)
 - Supabase & RLS testing guide: [supabase-testing.md](docs/supabase-testing.md)
+- Orders, COD & Razorpay contract (T3.2): [T3.2-orders-razorpay.md](docs/T3.2-orders-razorpay.md)
 
 ## Prerequisites
 

@@ -113,7 +113,7 @@ export function CartView({ initialCart }: CartViewProps) {
           1. Bag
         </li>
         <li className="thrisus-checkout-progress__step">2. Delivery &amp; Quote</li>
-        <li className="thrisus-checkout-progress__step">3. Payment (T3.2)</li>
+        <li className="thrisus-checkout-progress__step">3. Payment &amp; Order</li>
       </ol>
 
       {cart.isPreviewMode ? (

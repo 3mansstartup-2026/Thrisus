@@ -36,3 +36,17 @@ export function hasPublicSupabaseEnv(): boolean {
       process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
   }).success;
 }
+
+export function getPublicRazorpayKeyId(): string | null {
+  const raw = process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID?.trim();
+  if (!raw || raw.startsWith("rzp_test_replace_") || raw.startsWith("replace_with_")) {
+    return null;
+  }
+  const appEnv = (process.env.APP_ENV ?? process.env.NEXT_PUBLIC_SITE_ENV ?? "local").trim();
+  if (appEnv !== "production" && !raw.startsWith("rzp_test_")) {
+    throw new Error(
+      "Non-production environments must use Razorpay TEST MODE keys (rzp_test_*)."
+    );
+  }
+  return raw;
+}

@@ -30,6 +30,8 @@ describe("@security server-only service-role boundary", () => {
       path.join(SRC_DIR, "lib", "supabase", "admin.ts"),
       path.join(SRC_DIR, "lib", "supabase", "server.ts"),
       path.join(SRC_DIR, "lib", "auth", "session.ts"),
+      path.join(SRC_DIR, "lib", "orders", "service.ts"),
+      path.join(SRC_DIR, "lib", "payments", "razorpay.ts"),
     ];
 
     for (const filePath of serverOnlyModules) {
@@ -47,11 +49,15 @@ describe("@security server-only service-role boundary", () => {
     const forbiddenClientRefs = [
       "SUPABASE_SERVICE_ROLE_KEY",
       "CLOUDINARY_API_SECRET",
+      "RAZORPAY_KEY_SECRET",
+      "RAZORPAY_WEBHOOK_SECRET",
       "@/lib/supabase/admin",
       "@/lib/env.server",
       "@/lib/supabase/server",
       "@/lib/auth/session",
       "@/lib/media/cloudinary",
+      "@/lib/orders/service",
+      "@/lib/payments/razorpay",
       "createSupabaseAdminClient",
       "createSignedCloudinaryUpload",
     ];

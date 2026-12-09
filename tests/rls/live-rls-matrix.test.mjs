@@ -150,5 +150,27 @@ describe("@rls live Supabase allow/deny matrix", () => {
       .update({ stock_quantity: 999 })
       .neq("stock_quantity", -1);
     assert.ok(supportWriteInv, "Support cannot modify inventory");
+
+    // 4. T3.2 Orders, Payments, Refunds & Webhook Events isolation
+    const { error: anonOrderErr } = await anonClient.from("orders").select("id");
+    assert.ok(anonOrderErr, "anon must be denied orders");
+    const { error: anonPayErr } = await anonClient.from("payments").select("id");
+    assert.ok(anonPayErr, "anon must be denied payments");
+    const { error: anonWhErr } = await anonClient.from("webhook_events").select("id");
+    assert.ok(anonWhErr, "anon must be denied webhook_events");
+
+    const { error: custWhErr } = await custA.from("webhook_events").select("id");
+    assert.ok(custWhErr, "Customer A cannot read webhook_events");
+    const { error: custOrderWriteErr } = await custA
+      .from("orders")
+      .update({ status: "confirmed", payment_status: "captured" })
+      .neq("total_paise", -1);
+    assert.ok(custOrderWriteErr, "Customer A cannot mutate order or payment state directly");
+
+    const { error: catWhErr } = await catalogMgr.from("webhook_events").select("id");
+    assert.ok(catWhErr, "Catalog Manager cannot read webhook_events directly");
+
+    const { error: ownerWhErr } = await owner.from("webhook_events").select("id");
+    assert.equal(ownerWhErr, null, "Owner can read webhook_events");
   });
 });
