@@ -33,16 +33,19 @@ export default async function AdminDashboardPage() {
       </p>
 
       <section className="thrisus-admin-cards" aria-label="Quick operations">
-        <article className="auth-card thrisus-admin-card">
-          <h2>Order Lookup</h2>
-          <p className="auth-lead">
-            Phone-friendly order search and urgent support triage shell. Full order
-            lifecycle CRUD activates in T3.4.
-          </p>
-          <Link href="/admin/orders" className="smoke-action-link">
-            Open Order Lookup
-          </Link>
-        </article>
+        {hasAdminPermission(access.staffRole, "orders_read") &&
+        access.staffRole !== "catalog_manager" ? (
+          <article className="auth-card thrisus-admin-card">
+            <h2>Order Lookup</h2>
+            <p className="auth-lead">
+              Phone-friendly order search and urgent support triage shell. Full order
+              lifecycle CRUD activates in T3.4.
+            </p>
+            <Link href="/admin/orders" className="smoke-action-link">
+              Open Order Lookup
+            </Link>
+          </article>
+        ) : null}
 
         {hasAdminPermission(access.staffRole, "orders_read") &&
         access.staffRole !== "catalog_manager" ? (

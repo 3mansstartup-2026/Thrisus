@@ -120,13 +120,22 @@ export function AdminOrdersWorkspace({
     setErrorMsg(null);
 
     setLoading(true);
-    fetch("/api/admin/orders?page=1&pageSize=20", { cache: "no-store" })
-      .then((res) => res.json())
-      .then((json: { ok: boolean; result?: AdminOrderListResultDTO }) => {
+    void (async () => {
+      try {
+        const res = await fetch("/api/admin/orders?page=1&pageSize=20", {
+          cache: "no-store",
+        });
+        const json = (await res.json()) as {
+          ok: boolean;
+          result?: AdminOrderListResultDTO;
+        };
         if (json.ok && json.result) setResult(json.result);
-      })
-      .catch(() => setErrorMsg("Unable to reset order list."))
-      .finally(() => setLoading(false));
+      } catch {
+        setErrorMsg("Unable to reset order list.");
+      } finally {
+        setLoading(false);
+      }
+    })();
   }
 
   return (

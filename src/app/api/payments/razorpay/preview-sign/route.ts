@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { hasPublicSupabaseEnv } from "@/lib/env.public";
+import { getRazorpayServerEnv } from "@/lib/env.server";
 import {
   handleOrderApiError,
   ORDER_RESPONSE_HEADERS,
@@ -20,7 +21,7 @@ const previewSignSchema = z
 
 export async function POST(request: NextRequest) {
   const appEnv = (process.env.APP_ENV ?? process.env.NEXT_PUBLIC_SITE_ENV ?? "local").trim();
-  if (hasPublicSupabaseEnv() || appEnv !== "local") {
+  if (hasPublicSupabaseEnv() || Boolean(getRazorpayServerEnv()) || appEnv !== "local") {
     return NextResponse.json(
       {
         ok: false,
