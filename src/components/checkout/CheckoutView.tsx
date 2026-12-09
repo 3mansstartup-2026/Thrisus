@@ -921,7 +921,11 @@ export function CheckoutView({
 
         <fieldset style={{ border: 0, margin: 0, padding: 0 }}>
           <legend style={{ fontWeight: 700, marginBottom: "0.5rem" }}>Payment Method</legend>
-          <div className="thrisus-radio-group">
+          <div
+            className="thrisus-radio-group"
+            role="radiogroup"
+            aria-label="Choose payment method"
+          >
             <label className="thrisus-radio-option">
               <input
                 type="radio"
