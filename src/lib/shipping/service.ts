@@ -1,6 +1,7 @@
 import "server-only";
 import { recordAdminAuditEvent } from "@/lib/admin/audit";
 import type { AuthorizedAdminSession } from "@/lib/admin/guards";
+import { hasAdminPermission } from "@/lib/admin/permissions";
 import { hasPublicSupabaseEnv } from "@/lib/env.public";
 import {
   getShiprocketServerEnv,
@@ -238,6 +239,13 @@ export async function dispatchOrderShipment(params: {
   duplicate: boolean;
   shipment: AdminShipmentRecordDTO;
 }> {
+  if (!hasAdminPermission(params.session.staffRole, "orders_fulfill")) {
+    throw new ShippingServiceError(
+      "FORBIDDEN",
+      "Your staff role cannot dispatch Shiprocket shipments.",
+      403
+    );
+  }
   const parsedInput = dispatchShipmentRequestSchema.safeParse(params.rawInput);
   if (!parsedInput.success) {
     throw new ShippingServiceError(
@@ -630,6 +638,13 @@ export async function syncShipmentTracking(params: {
   disposition: string;
   shipment: AdminShipmentRecordDTO;
 }> {
+  if (!hasAdminPermission(params.session.staffRole, "orders_fulfill")) {
+    throw new ShippingServiceError(
+      "FORBIDDEN",
+      "Your staff role cannot sync Shiprocket tracking.",
+      403
+    );
+  }
   if (!SHIPMENT_ID_REGEX.test(params.shipmentId)) {
     throw new ShippingServiceError(
       "VALIDATION_ERROR",
