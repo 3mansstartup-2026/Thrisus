@@ -189,7 +189,106 @@ describe("@rls live Supabase allow/deny matrix", () => {
 
     const { error: catShipErr } = await catalogMgr.from("shipments").select("id");
     assert.ok(catShipErr, "Catalog Manager cannot read shipments directly");
+    const { data: catOrderRows } = await catalogMgr.from("orders").select("id");
+    assert.deepEqual(catOrderRows, [], "Catalog Manager cannot read customer orders");
+    const { error: catPayErr, data: catPayRows } = await catalogMgr
+      .from("payments")
+      .select("id");
+    assert.ok(
+      Boolean(catPayErr) || (catPayRows?.length ?? 0) === 0,
+      "Catalog Manager cannot read customer payments"
+    );
+    const { error: catRefundErr, data: catRefundRows } = await catalogMgr
+      .from("refunds")
+      .select("id");
+    assert.ok(
+      Boolean(catRefundErr) || (catRefundRows?.length ?? 0) === 0,
+      "Catalog Manager cannot read customer refunds"
+    );
     const { error: fulfillShipErr } = await fulfillment.from("shipments").select("id");
     assert.equal(fulfillShipErr, null, "Fulfillment staff can read shipments");
+
+    // 6. T3.1 Cart/Quote/Reservation isolation & cross-role staff write denials
+    const { error: anonCartErr } = await anonClient.from("carts").select("id");
+    assert.ok(anonCartErr, "anon must be denied carts");
+    const { error: anonQuoteErr } = await anonClient
+      .from("checkout_quotes")
+      .select("id");
+    assert.ok(anonQuoteErr, "anon must be denied checkout_quotes");
+    const { error: anonResErr } = await anonClient
+      .from("inventory_reservations")
+      .select("id");
+    assert.ok(anonResErr, "anon must be denied inventory_reservations");
+    const { error: anonHistErr } = await anonClient
+      .from("order_status_history")
+      .select("id");
+    assert.ok(anonHistErr, "anon must be denied order_status_history");
+    const { error: anonRefundErr } = await anonClient.from("refunds").select("id");
+    assert.ok(anonRefundErr, "anon must be denied refunds");
+
+    const { data: aReadsBOrders } = await custA
+      .from("orders")
+      .select("id")
+      .eq("user_id", userB.id);
+    assert.deepEqual(aReadsBOrders, [], "Customer A cannot read Customer B orders");
+
+    const { data: aReadsBCarts } = await custA
+      .from("carts")
+      .select("id")
+      .eq("user_id", userB.id);
+    assert.deepEqual(aReadsBCarts, [], "Customer A cannot read Customer B carts");
+
+    const { data: aReadsBQuotes } = await custA
+      .from("checkout_quotes")
+      .select("id")
+      .eq("user_id", userB.id);
+    assert.deepEqual(
+      aReadsBQuotes,
+      [],
+      "Customer A cannot read Customer B checkout_quotes"
+    );
+
+    const { error: custAuditErr, data: custAuditRows } = await custA
+      .from("audit_log")
+      .select("id");
+    assert.ok(
+      Boolean(custAuditErr) || (custAuditRows?.length ?? 0) === 0,
+      "Customer A cannot read staff audit_log"
+    );
+
+    const { error: fulfillPromoErr } = await fulfillment.from("promotions").insert({
+      code: "BLKFULFILL",
+      discount_type: "fixed",
+      discount_value: 100,
+      max_discount_paise: 100,
+      min_order_paise: 1000,
+      usage_limit: 1,
+      per_user_limit: 1,
+      starts_at: new Date().toISOString(),
+      expires_at: new Date(Date.now() + 86400000).toISOString(),
+    });
+    assert.ok(fulfillPromoErr, "Fulfillment cannot create promotions");
+
+    const { error: supportOrderUpdateErr } = await support
+      .from("orders")
+      .update({ status: "cancelled" })
+      .neq("total_paise", -1);
+    assert.ok(
+      supportOrderUpdateErr,
+      "Support cannot directly mutate orders via PostgREST"
+    );
+
+    const { error: supportPromoErr } = await support.from("promotions").insert({
+      code: "BLKSUPPORT",
+      discount_type: "fixed",
+      discount_value: 100,
+      max_discount_paise: 100,
+      min_order_paise: 1000,
+      usage_limit: 1,
+      per_user_limit: 1,
+      starts_at: new Date().toISOString(),
+      expires_at: new Date(Date.now() + 86400000).toISOString(),
+    });
+    assert.ok(supportPromoErr, "Support cannot create promotions");
   });
 });

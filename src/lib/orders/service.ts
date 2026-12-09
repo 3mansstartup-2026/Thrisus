@@ -386,6 +386,7 @@ export async function hydrateDbOrderById(orderId: string): Promise<OrderDTO> {
         .from("order_status_history")
         .select("id, from_status, to_status, source, reason_code, note, created_at")
         .eq("order_id", orderId)
+        .eq("is_customer_visible", true)
         .order("created_at", { ascending: true }),
       admin.from("shipments").select("*").eq("order_id", orderId).maybeSingle(),
       admin
