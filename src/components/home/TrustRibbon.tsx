@@ -10,13 +10,15 @@ interface TrustItem {
 
 const TRUST_ITEMS: readonly TrustItem[] = [
   {
-    id: "anti-tarnish",
-    title: "Care Guide",
-    href: "/policies/care",
+    id: "shipping",
+    title: "Free Shipping",
+    href: "/policies/shipping",
     icon: (
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true">
-        <path d="M12 3 4 7v5c0 5 3.5 8.5 8 9 4.5-.5 8-4 8-9V7l-8-4Z" />
-        <path d="m9 12 2 2 4-4" />
+        <path d="M10 17h4V5H2v12h3" />
+        <path d="M14 8h4l4 4v5h-3" />
+        <circle cx="7.5" cy="17.5" r="2.5" />
+        <circle cx="16.5" cy="17.5" r="2.5" />
       </svg>
     ),
   },
@@ -32,8 +34,8 @@ const TRUST_ITEMS: readonly TrustItem[] = [
     ),
   },
   {
-    id: "exchange",
-    title: "Exchange Info",
+    id: "returns",
+    title: "Easy Returns",
     href: "/policies/returns",
     icon: (
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true">
@@ -46,8 +48,8 @@ const TRUST_ITEMS: readonly TrustItem[] = [
   },
   {
     id: "velvet-box",
-    title: "Velvet Box",
-    href: "/policies/shipping",
+    title: "Royal Velvet Box",
+    href: "/policies/care",
     icon: (
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true">
         <rect x="3" y="8" width="18" height="12" rx="2" />
@@ -60,14 +62,14 @@ const TRUST_ITEMS: readonly TrustItem[] = [
 ] as const;
 
 /**
- * Floating Trust Bar overlapping the Hero bottom edge in a compact white card
- * matching the 4-across mobile/desktop quick-assurance row of the reference UI.
+ * 4-across white Trust Strip below the Hero banner matching the reference card layout
+ * with gold-ringed circular icons and policy links.
  */
 export function TrustRibbon() {
   return (
     <section
       className="thrisus-trust-wrap"
-      aria-label="THRISUS craft and service promises"
+      aria-label="THRISUS craft and service highlights"
       data-testid="home-trust-ribbon"
     >
       <ul className="thrisus-trust-ribbon">

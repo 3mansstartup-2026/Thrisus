@@ -45,8 +45,8 @@ const TESTIMONIALS: readonly TestimonialItem[] = [
 ] as const;
 
 /**
- * Customer testimonials section using lightweight CSS scroll-snap on mobile
- * and a 3-column grid on desktop, with accessible prev/next scroll controls.
+ * Reference "Words from Our Brides" horizontal snap carousel on mobile expanding to
+ * a 3-column grid on desktop, displaying stars, italic quote, and reviewer monogram badge.
  */
 export function TestimonialsSection() {
   const trackRef = useRef<HTMLDivElement>(null);
@@ -67,9 +67,8 @@ export function TestimonialsSection() {
     >
       <SectionHeading
         id="testimonials-heading"
-        eyebrow="Bridal Voices"
-        title="Adorned Across Celebrations"
-        subtitle="Illustrative editorial wearer notes on fit, finish, and ceremony comfort."
+        title="Words from Our Brides"
+        subtitle="Expressions of royal grace"
         action={
           <div className="thrisus-testimonial-controls">
             <IconButton
@@ -100,8 +99,16 @@ export function TestimonialsSection() {
             <blockquote className="thrisus-testimonial-card__quote">
               “{item.quote}”
             </blockquote>
-            <figcaption className="thrisus-testimonial-card__meta">
-              <strong>{item.author}</strong> • {item.city} — {item.occasion}
+            <figcaption className="thrisus-testimonial-card__author-row">
+              <span className="thrisus-testimonial-card__avatar" aria-hidden="true">
+                {item.author.slice(0, 1)}
+              </span>
+              <span className="thrisus-testimonial-card__meta">
+                <strong>{item.author}</strong>
+                <span>
+                  {item.city} • {item.occasion}
+                </span>
+              </span>
             </figcaption>
           </figure>
         ))}

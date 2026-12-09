@@ -2,9 +2,8 @@ import Link from "next/link";
 import { Button } from "@/components/ui/Button";
 
 /**
- * Mobile-first royal editorial hero banner framed in Deep Imperial Plum (#250045)
- * with Satin Gold (#FDD177) primary CTA and clean bottom gradient overlay matching
- * the reference visual hierarchy while staying visible above both mobile & desktop folds.
+ * Rounded royal editorial hero card aligned with the reference screenshot:
+ * solid satin-gold pill badge, white serif headline, and dual gold/bordered CTAs.
  */
 export function HeroBanner() {
   return (
@@ -22,9 +21,9 @@ export function HeroBanner() {
           preserveAspectRatio="xMidYMid slice"
         >
           <defs>
-            <radialGradient id="thrisusHeroGlow" cx="65%" cy="35%" r="55%">
-              <stop offset="0%" stopColor="#FDD177" stopOpacity="0.30" />
-              <stop offset="45%" stopColor="#5B2A82" stopOpacity="0.35" />
+            <radialGradient id="thrisusHeroGlow" cx="62%" cy="32%" r="58%">
+              <stop offset="0%" stopColor="#FDD177" stopOpacity="0.32" />
+              <stop offset="45%" stopColor="#5B2A82" stopOpacity="0.38" />
               <stop offset="100%" stopColor="#250045" stopOpacity="0" />
             </radialGradient>
             <linearGradient id="thrisusHeroArch" x1="320" y1="36" x2="320" y2="480" gradientUnits="userSpaceOnUse">
@@ -75,16 +74,16 @@ export function HeroBanner() {
       <div className="thrisus-hero__content">
         <span className="thrisus-hero__pill">
           <span className="thrisus-hero__pill-dot" aria-hidden="true" />
-          <span>Festive &amp; Bridal Edit</span>
+          <span>Festive Edit</span>
         </span>
 
         <h1 id="thrisus-hero-heading" className="thrisus-hero__title">
-          Heirloom Splendor, Crafted for Modern Royalty
+          Jewellery That Makes Every Moment Yours
         </h1>
 
         <p className="thrisus-hero__subtitle">
-          Discover lightweight kundan chokers, temple-inspired harams, and
-          champagne-gold accents handcrafted for weddings and festive grace.
+          Handcrafted royal kundan chokers, temple harams, and pearl drops for
+          modern celebrations.
         </p>
 
         <div className="thrisus-hero__actions">
@@ -94,14 +93,14 @@ export function HeroBanner() {
             size="lg"
             data-testid="hero-primary-cta"
           >
-            Explore Bridal Edit
+            Shop Festive Edit
           </Button>
           <Link
-            href="#featured-adornments"
+            href="/collections/bridal"
             className="thrisus-hero__text-cta"
             data-testid="hero-secondary-cta"
           >
-            Shop Bestsellers
+            Explore Bridal
           </Link>
         </div>
       </div>

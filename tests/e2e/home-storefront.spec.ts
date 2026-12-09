@@ -28,7 +28,9 @@ for (const vp of VIEWPORTS) {
     await expect(page.getByTestId("home-sparkle-reels")).toBeVisible();
     await expect(page.getByTestId("home-trust-ribbon")).toBeVisible();
     await expect(page.getByTestId("home-bridal-cta")).toBeVisible();
+    await expect(page.getByTestId("home-new-arrivals")).toBeVisible();
     await expect(page.getByTestId("home-testimonials")).toBeVisible();
+    await expect(page.getByTestId("home-promise-card")).toBeVisible();
 
     // Verify deterministic INR paise pricing and >= 44px Quick Add touch target
     const firstQuickAdd = page.getByTestId("quick-add-synthetic-haram-set");
