@@ -14,8 +14,25 @@
   "images": {
     "binding": "IMAGES"
   },
+  "upload_source_maps": true,
   "observability": {
-    "enabled": true
+    "enabled": true,
+    "redact_query_string": true,
+    "issues": {
+      "enabled": true
+    },
+    "logs": {
+      "enabled": true,
+      "head_sampling_rate": 1,
+      "invocation_logs": true,
+      "persist": true,
+      "destinations": []
+    },
+    "traces": {
+      "enabled": true,
+      "head_sampling_rate": 0.25,
+      "persist": true
+    }
   },
   "vars": {
     "APP_ENV": "local"
@@ -26,11 +43,28 @@
       "images": {
         "binding": "IMAGES"
       },
+      "upload_source_maps": true,
       "vars": {
         "APP_ENV": "staging"
       },
       "observability": {
-        "enabled": true
+        "enabled": true,
+        "redact_query_string": true,
+        "issues": {
+          "enabled": true
+        },
+        "logs": {
+          "enabled": true,
+          "head_sampling_rate": 1,
+          "invocation_logs": true,
+          "persist": true,
+          "destinations": []
+        },
+        "traces": {
+          "enabled": true,
+          "head_sampling_rate": 0.25,
+          "persist": true
+        }
       }
     }
   }

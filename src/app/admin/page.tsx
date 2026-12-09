@@ -33,6 +33,18 @@ export default async function AdminDashboardPage() {
       </p>
 
       <section className="thrisus-admin-cards" aria-label="Quick operations">
+        <article className="auth-card thrisus-admin-card">
+          <h2>Monitoring &amp; Alerts</h2>
+          <p className="auth-lead">
+            {access.staffRole === "catalog_manager"
+              ? "Low/zero-stock variant alerts and integration readiness flags."
+              : "Operational alerts, provider webhook failures, stale-order reconciliation, and runbooks."}
+          </p>
+          <Link href="/admin/monitoring" className="smoke-action-link">
+            Open Monitoring
+          </Link>
+        </article>
+
         {hasAdminPermission(access.staffRole, "orders_read") &&
         access.staffRole !== "catalog_manager" ? (
           <article className="auth-card thrisus-admin-card">

@@ -8,6 +8,7 @@ import {
   getShiprocketWebhookSecret,
   type ShiprocketServerEnv,
 } from "@/lib/env.server";
+import { logStructuredEvent } from "@/lib/observability/logger";
 import {
   assertCallerOwnsDbOrder,
   readPreviewOrdersState,
@@ -591,6 +592,24 @@ export async function dispatchOrderShipment(params: {
       },
     });
 
+    logStructuredEvent({
+      level: succeeded ? "info" : needsReconciliation ? "error" : "warn",
+      event: succeeded ? "shiprocket.dispatch_succeeded" : "shiprocket.dispatch_failed",
+      route: "/api/admin/shipments",
+      requestId: params.requestId,
+      provider: "shiprocket",
+      orderId: orderRow.id,
+      shipmentId: lockRow.shipment_id,
+      status: persistedRow?.status ?? nextStatus,
+      safeErrorCode: lastErrorCode,
+      meta: {
+        succeeded,
+        needsReconciliation,
+        reconciliationReason,
+        awbLast4: maskAwbForSummary(awbNumber),
+      },
+    });
+
     if (persistErr) {
       throw new ShippingServiceError(
         "UNAVAILABLE",
@@ -1072,6 +1091,7 @@ export async function getCustomerOrderTracking(
 export async function processShiprocketWebhook(params: {
   rawBody: string;
   apiKeyHeader: string | null;
+  requestId?: string | null;
   deps?: ShippingServiceDeps;
 }): Promise<{
   duplicate: boolean;
@@ -1079,6 +1099,8 @@ export async function processShiprocketWebhook(params: {
   eventFingerprint: string;
   reason?: string;
 }> {
+  const startedAt = Date.now();
+  const requestId = params.requestId ?? crypto.randomUUID();
   if (!hasPublicSupabaseEnv()) {
     throw new ShippingServiceError(
       "SHIPROCKET_UNCONFIGURED",
@@ -1101,6 +1123,16 @@ export async function processShiprocketWebhook(params: {
   }
 
   if (!verifyShiprocketWebhookKey(params.apiKeyHeader, webhookSecret)) {
+    logStructuredEvent({
+      level: "warn",
+      event: "shiprocket.webhook_invalid_auth",
+      route: "/api/webhooks/logistics",
+      requestId,
+      provider: "shiprocket",
+      durationMs: Date.now() - startedAt,
+      status: 401,
+      safeErrorCode: "INVALID_WEBHOOK_AUTH",
+    });
     throw new ShippingServiceError(
       "INVALID_WEBHOOK_AUTH",
       "Invalid logistics webhook authentication token.",
@@ -1179,6 +1211,16 @@ export async function processShiprocketWebhook(params: {
       .maybeSingle();
 
     if (!existingWebhook || existingWebhook.processing_status !== "failed") {
+      logStructuredEvent({
+        level: "info",
+        event: "shiprocket.webhook_duplicate_ignored",
+        route: "/api/webhooks/logistics",
+        requestId,
+        provider: "shiprocket",
+        providerEventId,
+        durationMs: Date.now() - startedAt,
+        status: "ignored_duplicate",
+      });
       return {
         duplicate: true,
         processingStatus: "ignored_duplicate",
@@ -1350,6 +1392,24 @@ export async function processShiprocketWebhook(params: {
       disposition,
       mappedStatus: result?.shipment_status ?? null,
       codReconciliationStatus: result?.cod_reconciliation_status ?? null,
+    },
+  });
+
+  logStructuredEvent({
+    level: webhookStatus === "reconciliation_required" ? "warn" : "info",
+    event: `shiprocket.webhook_${webhookStatus}`,
+    route: "/api/webhooks/logistics",
+    requestId,
+    provider: "shiprocket",
+    orderId: matchedShipment.order_id,
+    shipmentId: matchedShipment.id,
+    providerEventId,
+    durationMs: Date.now() - startedAt,
+    status: webhookStatus,
+    safeErrorCode,
+    meta: {
+      disposition,
+      awbLast4: maskAwbForSummary(awb),
     },
   });
 
