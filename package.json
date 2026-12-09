@@ -27,6 +27,7 @@
     "test:rls:static": "node --test tests/rls/migration-static.test.mjs tests/rls/catalog-rls.test.mjs tests/rls/customer-rls.test.mjs tests/rls/admin-rls.test.mjs tests/rls/catalog-admin-rls.test.mjs tests/rls/operations-rls.test.mjs tests/rls/cart-quote-rls.test.mjs tests/rls/orders-payments-rls.test.mjs tests/rls/shiprocket-rls.test.mjs tests/rls/orders-operations-rls.test.mjs",
     "test:rls:live": "node --test tests/rls/live-rls-matrix.test.mjs",
     "test:security": "node --test tests/security/*.test.mjs",
+    "test:monitoring": "node --test tests/monitoring/*.test.mjs",
     "test:e2e": "playwright test",
     "test:smoke": "playwright test --grep \"@smoke\"",
     "test:responsive": "playwright test --grep \"@responsive\"",

@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { logStructuredEvent } from "@/lib/observability/logger";
 import {
   handleShippingApiError,
   SHIPPING_PUBLIC_HEADERS,
@@ -12,10 +13,20 @@ export const dynamic = "force-dynamic";
  * Shiprocket's webhook URL validation rules (no `shiprocket`, `kartrocket`, `sr`, `kr` substrings).
  */
 export async function POST(request: NextRequest) {
+  const requestId = request.headers.get("x-request-id") ?? crypto.randomUUID();
   let rawBody: string;
   try {
     rawBody = await request.text();
   } catch {
+    logStructuredEvent({
+      level: "warn",
+      event: "shiprocket.webhook_body_unreadable",
+      route: "/api/webhooks/logistics",
+      requestId,
+      provider: "shiprocket",
+      status: 400,
+      safeErrorCode: "INVALID_WEBHOOK_BODY",
+    });
     return NextResponse.json(
       {
         ok: false,
@@ -32,6 +43,7 @@ export async function POST(request: NextRequest) {
     const result = await processShiprocketWebhook({
       rawBody,
       apiKeyHeader: request.headers.get("x-api-key"),
+      requestId,
     });
 
     return NextResponse.json(

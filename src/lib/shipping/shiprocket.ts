@@ -1,5 +1,6 @@
 import "server-only";
 import type { ShiprocketServerEnv } from "@/lib/env.server";
+import { logStructuredEvent } from "@/lib/observability/logger";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import {
   redactShiprocketDiagnostic,
@@ -298,6 +299,23 @@ async function fetchJsonChecked(params: {
         true,
         timedOut && !params.idempotent
       );
+
+      logStructuredEvent({
+        level: "error",
+        event: timedOut
+          ? "shiprocket.provider_timeout"
+          : "shiprocket.provider_network_error",
+        route: "/api/admin/shipments",
+        provider: "shiprocket",
+        status: adapterErr.status,
+        safeErrorCode: adapterErr.code,
+        meta: {
+          method: params.method,
+          attempt,
+          maxAttempts,
+          idempotent: params.idempotent,
+        },
+      });
 
       if (params.idempotent && attempt < maxAttempts) {
         lastError = adapterErr;

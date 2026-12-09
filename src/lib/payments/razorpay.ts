@@ -5,6 +5,7 @@ import {
 import type { CookieMutation } from "@/lib/checkout/service";
 import { hasPublicSupabaseEnv } from "@/lib/env.public";
 import { getRazorpayServerEnv, getRazorpayWebhookSecret } from "@/lib/env.server";
+import { logStructuredEvent } from "@/lib/observability/logger";
 import {
   assertCallerOwnsDbOrder,
   buildPreviewOrdersCookieMutation,
@@ -83,22 +84,71 @@ function buildBasicAuthHeader(keyId: string, keySecret: string): string {
   return `Basic ${btoa(`${keyId}:${keySecret}`)}`;
 }
 
+async function fetchRazorpayApi(
+  url: string,
+  init: RequestInit,
+  operation: string
+): Promise<Response> {
+  const startedAt = Date.now();
+  try {
+    const res = await fetch(url, init);
+    if (!res.ok) {
+      logStructuredEvent({
+        level: "warn",
+        event: "razorpay.provider_http_error",
+        route: `/api/payments/razorpay/${operation}`,
+        provider: "razorpay",
+        durationMs: Date.now() - startedAt,
+        status: res.status,
+        safeErrorCode: "PAYMENT_GATEWAY_ERROR",
+        meta: { operation },
+      });
+    }
+    return res;
+  } catch (err) {
+    const isTimeout =
+      err instanceof Error &&
+      (err.name === "TimeoutError" || err.name === "AbortError");
+    logStructuredEvent({
+      level: "error",
+      event: isTimeout ? "razorpay.provider_timeout" : "razorpay.provider_network_error",
+      route: `/api/payments/razorpay/${operation}`,
+      provider: "razorpay",
+      durationMs: Date.now() - startedAt,
+      status: 502,
+      safeErrorCode: isTimeout ? "PROVIDER_TIMEOUT" : "PAYMENT_GATEWAY_ERROR",
+      meta: { operation, isTimeout },
+    });
+    throw new OrderServiceError(
+      "PAYMENT_GATEWAY_ERROR",
+      isTimeout
+        ? "Razorpay payment service timed out."
+        : "Unable to reach Razorpay payment service.",
+      502
+    );
+  }
+}
+
 const defaultRazorpayHttpAdapter: RazorpayHttpAdapter = {
   async createOrder(params) {
-    const res = await fetch("https://api.razorpay.com/v1/orders", {
-      method: "POST",
-      headers: {
-        Authorization: buildBasicAuthHeader(params.keyId, params.keySecret),
-        "Content-Type": "application/json",
+    const res = await fetchRazorpayApi(
+      "https://api.razorpay.com/v1/orders",
+      {
+        method: "POST",
+        headers: {
+          Authorization: buildBasicAuthHeader(params.keyId, params.keySecret),
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          amount: params.amountPaise,
+          currency: params.currency,
+          receipt: params.receipt.slice(0, 40),
+          notes: params.notes,
+        }),
+        signal: AbortSignal.timeout(10_000),
       },
-      body: JSON.stringify({
-        amount: params.amountPaise,
-        currency: params.currency,
-        receipt: params.receipt.slice(0, 40),
-        notes: params.notes,
-      }),
-      signal: AbortSignal.timeout(10_000),
-    });
+      "create_order"
+    );
 
     if (!res.ok) {
       throw new OrderServiceError(
@@ -138,7 +188,7 @@ const defaultRazorpayHttpAdapter: RazorpayHttpAdapter = {
   },
 
   async fetchPayment(params) {
-    const res = await fetch(
+    const res = await fetchRazorpayApi(
       `https://api.razorpay.com/v1/payments/${encodeURIComponent(params.paymentId)}`,
       {
         method: "GET",
@@ -146,7 +196,8 @@ const defaultRazorpayHttpAdapter: RazorpayHttpAdapter = {
           Authorization: buildBasicAuthHeader(params.keyId, params.keySecret),
         },
         signal: AbortSignal.timeout(10_000),
-      }
+      },
+      "fetch_payment"
     );
 
     if (!res.ok) {
@@ -194,7 +245,7 @@ const defaultRazorpayHttpAdapter: RazorpayHttpAdapter = {
   },
 
   async fetchOrderPayments(params) {
-    const res = await fetch(
+    const res = await fetchRazorpayApi(
       `https://api.razorpay.com/v1/orders/${encodeURIComponent(
         params.razorpayOrderId
       )}/payments`,
@@ -204,7 +255,8 @@ const defaultRazorpayHttpAdapter: RazorpayHttpAdapter = {
           Authorization: buildBasicAuthHeader(params.keyId, params.keySecret),
         },
         signal: AbortSignal.timeout(10_000),
-      }
+      },
+      "fetch_order_payments"
     );
 
     if (!res.ok) {
@@ -898,11 +950,14 @@ export async function processRazorpayWebhook(params: {
   rawBody: string;
   signatureHeader: string | null;
   eventIdHeader: string | null;
+  requestId?: string | null;
 }): Promise<{
   duplicate: boolean;
   processingStatus: string;
   eventId: string;
 }> {
+  const startedAt = Date.now();
+  const requestId = params.requestId ?? crypto.randomUUID();
   if (!hasPublicSupabaseEnv()) {
     throw new OrderServiceError(
       "PAYMENT_GATEWAY_UNCONFIGURED",
@@ -935,6 +990,17 @@ export async function processRazorpayWebhook(params: {
     webhookSecret,
   });
   if (!sigValid) {
+    logStructuredEvent({
+      level: "warn",
+      event: "razorpay.webhook_invalid_signature",
+      route: "/api/webhooks/razorpay",
+      requestId,
+      provider: "razorpay",
+      providerEventId: eventId,
+      durationMs: Date.now() - startedAt,
+      status: 401,
+      safeErrorCode: "INVALID_WEBHOOK_SIGNATURE",
+    });
     throw new OrderServiceError(
       "INVALID_WEBHOOK_SIGNATURE",
       "Invalid Razorpay webhook signature.",
@@ -999,6 +1065,16 @@ export async function processRazorpayWebhook(params: {
       .maybeSingle();
 
     if (!existingWebhook || existingWebhook.processing_status !== "failed") {
+      logStructuredEvent({
+        level: "info",
+        event: "razorpay.webhook_duplicate_ignored",
+        route: "/api/webhooks/razorpay",
+        requestId,
+        provider: "razorpay",
+        providerEventId: eventId,
+        durationMs: Date.now() - startedAt,
+        status: "ignored_duplicate",
+      });
       return {
         duplicate: true,
         processingStatus: "ignored_duplicate",
@@ -1215,6 +1291,25 @@ export async function processRazorpayWebhook(params: {
       orderStatus: outcomeRow?.order_status ?? null,
       paymentStatus: outcomeRow?.payment_status ?? null,
     },
+  });
+
+  logStructuredEvent({
+    level:
+      finalStatus === "reconciliation_required"
+        ? "error"
+        : finalStatus === "ignored_out_of_order"
+        ? "warn"
+        : "info",
+    event: `razorpay.webhook_${finalStatus}`,
+    route: "/api/webhooks/razorpay",
+    requestId,
+    provider: "razorpay",
+    orderId: orderRow.id,
+    providerEventId: eventId,
+    durationMs: Date.now() - startedAt,
+    status: finalStatus,
+    safeErrorCode: finalStatus === "reconciliation_required" ? disposition : null,
+    meta: { eventName: evt.eventName, disposition },
   });
 
   return {
