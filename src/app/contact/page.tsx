@@ -19,7 +19,7 @@ export default function ContactPage() {
   return (
     <StorefrontShell>
       <div className="thrisus-account-page" data-testid="contact-page">
-        <header className="thrisus-account-header">
+        <div className="thrisus-account-header">
           <div>
             <Badge tone="gold">
               Draft Storefront Notice — Pending Client Sign-Off
@@ -30,7 +30,7 @@ export default function ContactPage() {
               Royal Adornments.
             </p>
           </div>
-        </header>
+        </div>
 
         <div className="thrisus-admin-cards">
           <section className="smoke-card">

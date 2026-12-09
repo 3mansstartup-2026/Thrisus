@@ -52,13 +52,13 @@ export default async function StorefrontPolicyPage({
   return (
     <StorefrontShell>
       <div className="thrisus-account-page" data-testid={`policy-page-${policy.slug}`}>
-        <header className="thrisus-account-header">
+        <div className="thrisus-account-header">
           <div>
             <Badge tone="gold">{policy.approvalStatus}</Badge>
             <h1>{policy.title}</h1>
             <p className="auth-lead">{policy.summary}</p>
           </div>
-        </header>
+        </div>
 
         <nav aria-label="Care and policy sections">
           <ul className="thrisus-account-nav__list">
