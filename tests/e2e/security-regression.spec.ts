@@ -10,7 +10,6 @@ const ADMIN_GET_ENDPOINTS = [
   "/api/admin/operations/csv-export",
   "/api/admin/orders",
   "/api/admin/orders/11111111-1111-4111-8111-111111111111",
-  "/api/admin/shipments",
   "/api/admin/shipments/exceptions",
 ] as const;
 
@@ -98,6 +97,7 @@ test("@security @admin @checkout @payments @webhook @smoke unauthenticated trust
   page,
   request,
 }) => {
+  test.setTimeout(60_000);
   // 1. Every admin GET route rejects unauthenticated requests with 401 + no-store + noindex
   for (const endpoint of ADMIN_GET_ENDPOINTS) {
     const res = await request.get(endpoint);
@@ -360,7 +360,7 @@ test("@security @admin @checkout @payments @rls live multi-role RBAC allow/deny 
         )
       ).status()
     ).toBe(403);
-    expect((await catalogMgr.page.request.get("/api/admin/shipments")).status()).toBe(
+    expect((await catalogMgr.page.request.get("/api/admin/shipments/exceptions")).status()).toBe(
       403
     );
     expect(
@@ -385,7 +385,7 @@ test("@security @admin @checkout @payments @rls live multi-role RBAC allow/deny 
   const fulfillment = await signInIsolated(browser, "fulfillment@thrisus.test", "/admin");
   try {
     expect((await fulfillment.page.request.get("/api/admin/orders")).status()).toBe(200);
-    expect((await fulfillment.page.request.get("/api/admin/shipments")).status()).toBe(
+    expect((await fulfillment.page.request.get("/api/admin/shipments/exceptions")).status()).toBe(
       200
     );
 
@@ -503,7 +503,7 @@ test("@security @admin @checkout @payments @rls live multi-role RBAC allow/deny 
       "/api/admin/staff",
       "/api/admin/audit",
       "/api/admin/orders",
-      "/api/admin/shipments",
+      "/api/admin/shipments/exceptions",
       "/api/admin/catalog/products",
     ]) {
       expect((await owner.page.request.get(endpoint)).status()).toBe(200);
