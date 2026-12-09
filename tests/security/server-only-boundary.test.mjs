@@ -44,6 +44,7 @@ describe("@security server-only service-role boundary", () => {
       path.join(SRC_DIR, "lib", "orders", "service.ts"),
       path.join(SRC_DIR, "lib", "observability", "service.ts"),
       path.join(SRC_DIR, "lib", "payments", "razorpay.ts"),
+      path.join(SRC_DIR, "lib", "seo", "runtime-site.ts"),
       path.join(SRC_DIR, "lib", "shipping", "shiprocket.ts"),
       path.join(SRC_DIR, "lib", "shipping", "service.ts"),
     ];
