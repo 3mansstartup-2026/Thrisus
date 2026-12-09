@@ -4117,3 +4117,46 @@ textarea {
     display: block;
   }
 }
+
+
+/* ==========================================================================
+ * T4.2 Mobile UAT, Touch Target & Overflow Safeguards (360px+)
+ * ========================================================================== */
+
+.thrisus-pdp-bag-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--thrisus-touch-min);
+  padding-block: 0.25rem;
+}
+
+.thrisus-checkout-progress__step {
+  min-height: var(--thrisus-touch-min);
+}
+
+.thrisus-checkout-progress__step a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--thrisus-touch-min);
+}
+
+.thrisus-checkout-line dt,
+.thrisus-checkout-line dd {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.thrisus-checkout-line dd {
+  text-align: right;
+}
+
+.thrisus-cart-item,
+.thrisus-order-card,
+.thrisus-wishlist-item__body {
+  min-width: 0;
+}
+
+.thrisus-wishlist-item__title a {
+  display: inline-block;
+  overflow-wrap: anywhere;
+}
