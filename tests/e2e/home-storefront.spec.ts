@@ -64,6 +64,10 @@ test("home catalog quick-add preview feedback, landmarks, and links satisfy acce
     "href",
     "/contact?topic=bridal-stylist"
   );
+  await expect(page.getByTestId("budget-card-under-999")).toHaveAttribute(
+    "href",
+    "/collections?maxPricePaise=99900"
+  );
 
   // Quick Add preview updates live bag count badge on header
   const bagLink = page.getByTestId("header-bag-link");

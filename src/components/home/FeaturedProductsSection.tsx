@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Button } from "@/components/ui/Button";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { ProductCard } from "@/components/home/ProductCard";
@@ -9,9 +10,9 @@ export interface FeaturedProductsSectionProps {
 }
 
 /**
- * Bestsellers & Featured Adornments grid: 2 columns on 360px/390px mobile,
- * 3 columns on tablet, 4 columns on desktop. Handles empty and unavailable
- * catalog states cleanly without crashing SSR.
+ * Bestsellers & Featured Adornments grid: crisp 2-column mobile layout
+ * scaling to 3 columns on tablet and 4 columns on desktop, aligned with the
+ * AI Studio card hierarchy.
  */
 export function FeaturedProductsSection({
   products,
@@ -26,13 +27,13 @@ export function FeaturedProductsSection({
     >
       <SectionHeading
         id="featured-adornments-heading"
-        eyebrow="Curated Selection"
         title="Bestsellers & Featured Adornments"
         subtitle="Transparent INR pricing, curated finishes, and ready-to-style silhouettes."
         action={
-          <Button href="/collections" variant="outline" size="sm">
-            View All
-          </Button>
+          <Link href="/collections" className="thrisus-inline-view-all">
+            <span>View all</span>
+            <span aria-hidden="true">→</span>
+          </Link>
         }
       />
 

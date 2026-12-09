@@ -73,6 +73,7 @@ async function HomeCatalogSections() {
         products={products}
         isPreviewFallback={isPreviewFallback}
       />
+      <BridalStylistBanner />
       <OccasionBentoGrid />
       <SparkleReelSection products={products} />
     </>
@@ -80,19 +81,20 @@ async function HomeCatalogSections() {
 }
 
 /**
- * THRISUS Royal Adornments home storefront page (T1.2).
+ * THRISUS Royal Adornments home storefront page aligned with the mobile-first
+ * editorial sequence (Hero -> Floating Trust Bar -> Circular Categories ->
+ * Bestsellers -> Promo & Budget Edits -> Lookbook Reels -> Testimonials).
  */
 export default function StorefrontHomePage() {
   return (
     <StorefrontShell>
       <HeroBanner />
+      <TrustRibbon />
 
       <Suspense fallback={<HomeCatalogSkeleton />}>
         <HomeCatalogSections />
       </Suspense>
 
-      <TrustRibbon />
-      <BridalStylistBanner />
       <TestimonialsSection />
     </StorefrontShell>
   );

@@ -125,7 +125,7 @@ export function CatalogProductCard({
                 {formatInrFromPaise(product.mrpPaise)}
               </span>
               <span className="thrisus-product-card__discount">
-                {discountPct}% off
+                {discountPct}% OFF
               </span>
             </>
           ) : null}
@@ -134,7 +134,7 @@ export function CatalogProductCard({
         <div className="thrisus-product-card__footer">
           <Button
             href={productHref}
-            variant={product.inStock ? "secondary" : "ghost"}
+            variant={product.inStock ? "primary" : "secondary"}
             size="sm"
             fullWidth
             data-testid={`catalog-view-${product.slug}`}

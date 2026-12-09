@@ -5,11 +5,11 @@ export interface AnnouncementBarProps {
 }
 
 /**
- * Top announcement strip styled in Deep Royal Velvet Plum (#2D0E45) with
- * Champagne Gold (#C6A365) accents and static region/currency indicator.
+ * Top announcement bar in Royal Plum (#3B1A5A) with centered uppercase copy
+ * and deep plum/gold currency-language pill matching the reference storefront.
  */
 export function AnnouncementBar({
-  message = "Handcrafted Bridal & Festive Jewelry",
+  message = "FREE SHIPPING ACROSS INDIA • HANDCRAFTED ROYAL ADORNMENTS",
 }: AnnouncementBarProps) {
   return (
     <div className="thrisus-announcement" role="region" aria-label="Store announcements">
@@ -18,7 +18,10 @@ export function AnnouncementBar({
           <span className="thrisus-announcement__accent">THRISUS</span>{" "}
           <span>{message}</span>
         </p>
-        <span className="thrisus-announcement__locale" aria-label="Currency Indian Rupee, English">
+        <span
+          className="thrisus-announcement__locale"
+          aria-label="Currency Indian Rupee, English"
+        >
           INR ₹ • EN
         </span>
       </Container>

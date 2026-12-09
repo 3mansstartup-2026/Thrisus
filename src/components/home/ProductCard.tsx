@@ -18,9 +18,8 @@ export interface ProductCardProps {
 }
 
 /**
- * 4:5 portrait product card displaying soft lavender badges (#E9DDF4),
- * deterministic INR paise pricing, stock state, and a >= 44x44 px "+ Quick Add"
- * preview action.
+ * AI-Studio-aligned 4:5 portrait product card on pure white (#FFFFFF) surface
+ * with dark royal plum badge pill, INR pricing, and full-width plum action button.
  */
 export function ProductCard({ product, priorityImage = false }: ProductCardProps) {
   const { addPreviewItem } = useStorefrontPreview();
@@ -71,18 +70,18 @@ export function ProductCard({ product, priorityImage = false }: ProductCardProps
             >
               <path
                 d="M20 180V80C20 46.863 46.863 20 80 20C113.137 20 140 46.863 140 80V180H20Z"
-                stroke="#C6A365"
+                stroke="#795905"
+                strokeOpacity="0.45"
                 strokeWidth="1.5"
-                strokeOpacity="0.65"
               />
               <path
                 d="M52 78C60 104 70 116 80 116C90 116 100 104 108 78"
-                stroke="#2D0E45"
+                stroke="#3B1A5A"
                 strokeWidth="2.5"
                 strokeLinecap="round"
               />
-              <circle cx="80" cy="126" r="8" stroke="#C6A365" strokeWidth="2" />
-              <circle cx="80" cy="126" r="3" fill="#2D0E45" />
+              <circle cx="80" cy="126" r="8" fill="#FDD177" stroke="#795905" strokeWidth="1.75" />
+              <circle cx="80" cy="126" r="2.75" fill="#250045" />
             </svg>
             <span className="thrisus-product-card__placeholder-caption">
               {product.categoryName ?? "Royal Adornment"}
@@ -119,7 +118,7 @@ export function ProductCard({ product, priorityImage = false }: ProductCardProps
                 {formatInrFromPaise(product.mrpPaise)}
               </span>
               <span className="thrisus-product-card__discount">
-                {discountPct}% off
+                {discountPct}% OFF
               </span>
             </>
           ) : null}
@@ -127,14 +126,15 @@ export function ProductCard({ product, priorityImage = false }: ProductCardProps
 
         <div className="thrisus-product-card__footer">
           <Button
-            variant={product.inStock ? "secondary" : "ghost"}
+            type="button"
+            variant={product.inStock ? "primary" : "secondary"}
             size="sm"
             fullWidth
             disabled={!product.inStock}
             onClick={handleQuickAdd}
             aria-label={
               product.inStock
-                ? `Quick add ${product.title} to bag`
+                ? `Add ${product.title} to bag`
                 : `${product.title} is currently out of stock`
             }
             data-testid={`quick-add-${product.slug}`}
@@ -142,8 +142,8 @@ export function ProductCard({ product, priorityImage = false }: ProductCardProps
             {!product.inStock
               ? "Out of Stock"
               : justAdded
-              ? "Added to Bag"
-              : "+ Quick Add"}
+                ? "Added to Bag ✓"
+                : "Add to Bag"}
           </Button>
         </div>
       </div>
