@@ -72,6 +72,11 @@ describe("@rls live Supabase allow/deny matrix", () => {
       .select("variant_id");
     assert.ok(anonInvErr, "anon must be denied product_inventory");
 
+    const { error: anonAuditErr } = await anonClient
+      .from("audit_log")
+      .select("id");
+    assert.ok(anonAuditErr, "anon must be denied audit_log");
+
     // 2. Customer A & Customer B isolation
     const { client: custA, user: userA } = await signInAs("customer-a@thrisus.test");
     const { client: custB, user: userB } = await signInAs("customer-b@thrisus.test");
@@ -96,6 +101,19 @@ describe("@rls live Supabase allow/deny matrix", () => {
       .eq("id", userA.id);
     assert.deepEqual(bReadsAProfile, [], "Customer B cannot read Customer A profile");
 
+    const { data: bReadsAWishlist } = await custB
+      .from("wishlist_items")
+      .select("id")
+      .eq("user_id", userA.id);
+    assert.deepEqual(bReadsAWishlist, [], "Customer B cannot read Customer A wishlist items");
+
+    const { data: bUpdatesAAddress } = await custB
+      .from("addresses")
+      .update({ city: "Tampered" })
+      .eq("user_id", userA.id)
+      .select("id");
+    assert.deepEqual(bUpdatesAAddress, [], "Customer B cannot update Customer A addresses");
+
     // 3. Staff roles
     const { client: owner } = await signInAs("owner@thrisus.test");
     const { data: ownerStaffList } = await owner.from("staff_members").select("user_id");
@@ -115,6 +133,11 @@ describe("@rls live Supabase allow/deny matrix", () => {
     });
     assert.ok(fulfillCreateProd, "Fulfillment cannot create catalog products");
 
+    const { error: fulfillElevate } = await fulfillment
+      .from("staff_members")
+      .insert({ user_id: "55555555-5555-4555-8555-555555555555", role: "owner" });
+    assert.ok(fulfillElevate, "Fulfillment cannot elevate own role in staff_members");
+
     const { client: support } = await signInAs("support@thrisus.test");
     const { data: supportReadA } = await support
       .from("profiles")
@@ -127,5 +150,46 @@ describe("@rls live Supabase allow/deny matrix", () => {
       .update({ stock_quantity: 999 })
       .neq("stock_quantity", -1);
     assert.ok(supportWriteInv, "Support cannot modify inventory");
+
+    // 4. T3.2 Orders, Payments, Refunds & Webhook Events isolation
+    const { error: anonOrderErr } = await anonClient.from("orders").select("id");
+    assert.ok(anonOrderErr, "anon must be denied orders");
+    const { error: anonPayErr } = await anonClient.from("payments").select("id");
+    assert.ok(anonPayErr, "anon must be denied payments");
+    const { error: anonWhErr } = await anonClient.from("webhook_events").select("id");
+    assert.ok(anonWhErr, "anon must be denied webhook_events");
+
+    const { error: custWhErr } = await custA.from("webhook_events").select("id");
+    assert.ok(custWhErr, "Customer A cannot read webhook_events");
+    const { error: custOrderWriteErr } = await custA
+      .from("orders")
+      .update({ status: "confirmed", payment_status: "captured" })
+      .neq("total_paise", -1);
+    assert.ok(custOrderWriteErr, "Customer A cannot mutate order or payment state directly");
+
+    const { error: catWhErr } = await catalogMgr.from("webhook_events").select("id");
+    assert.ok(catWhErr, "Catalog Manager cannot read webhook_events directly");
+
+    const { error: ownerWhErr } = await owner.from("webhook_events").select("id");
+    assert.equal(ownerWhErr, null, "Owner can read webhook_events");
+
+    // 5. T3.3 Shipments, Shipment Events & Provider Tokens isolation
+    const { error: anonShipErr } = await anonClient.from("shipments").select("id");
+    assert.ok(anonShipErr, "anon must be denied shipments");
+    const { error: anonTokenErr } = await anonClient.from("provider_tokens").select("provider");
+    assert.ok(anonTokenErr, "anon must be denied provider_tokens");
+
+    const { error: custTokenErr } = await custA.from("provider_tokens").select("provider");
+    assert.ok(custTokenErr, "Customer A cannot read provider_tokens");
+    const { error: custShipMutateErr } = await custA
+      .from("shipments")
+      .update({ status: "delivered" })
+      .neq("cod_expected_paise", -1);
+    assert.ok(custShipMutateErr, "Customer A cannot update shipments directly");
+
+    const { error: catShipErr } = await catalogMgr.from("shipments").select("id");
+    assert.ok(catShipErr, "Catalog Manager cannot read shipments directly");
+    const { error: fulfillShipErr } = await fulfillment.from("shipments").select("id");
+    assert.equal(fulfillShipErr, null, "Fulfillment staff can read shipments");
   });
 });

@@ -87,7 +87,7 @@ BEGIN
   INSERT INTO public.products (
     id, category_id, slug, sku, title, description,
     material_disclosure, plating_disclosure, care_instructions,
-    mrp_paise, price_paise, status, featured_rank,
+    claims_approved, mrp_paise, price_paise, status, featured_rank,
     occasion, primary_color, badge_label, weight_grams, dimensions_text
   )
   VALUES
@@ -98,7 +98,7 @@ BEGIN
       'Copper-zinc alloy base (synthetic sample)',
       'Gold-tone decorative finish (synthetic sample; pending client verification)',
       'Wipe gently with a soft dry cloth after wear and store in a closed pouch away from moisture.',
-      299900, 249900, 'active', 1,
+      true, 299900, 249900, 'active', 1,
       'festive', 'Antique Gold', 'bestseller', 85.00, 'Length: 42 cm adjustable cord'
     ),
     (
@@ -108,7 +108,7 @@ BEGIN
       'Brass-alloy base with synthetic stones (sample)',
       'Matte antique-tone finish (synthetic sample; pending client verification)',
       'Keep away from perfume and water; store flat in a lined box.',
-      499900, 429900, 'active', 2,
+      true, 499900, 429900, 'active', 2,
       'bridal', 'Ruby Gold', 'new', 120.00, 'Choker width: 4.5 cm'
     ),
     (
@@ -118,7 +118,7 @@ BEGIN
       'Metal alloy with faux pearl drops (synthetic sample)',
       'Antique gold-tone finish (synthetic sample)',
       'Store in an individual zip pouch after each wear.',
-      129900, 99900, 'active', 3,
+      true, 129900, 99900, 'active', 3,
       'daily', 'Pearl Gold', NULL, 24.50, 'Drop length: 5 cm'
     ),
     (
@@ -128,7 +128,7 @@ BEGIN
       'Brass alloy with glass stones (synthetic sample)',
       'Warm gold-tone finish (synthetic sample)',
       'Avoid direct water contact; wipe dry before storing.',
-      189900, 149900, 'active', 4,
+      true, 189900, 149900, 'active', 4,
       'festive', 'Emerald Gold', 'limited', 56.00, 'Available in 2-4 and 2-6 sizes'
     ),
     (
@@ -138,7 +138,7 @@ BEGIN
       'Brass alloy (synthetic draft)',
       'Pending approval',
       'Dry cloth wipe only.',
-      199900, 159900, 'draft', NULL,
+      false, 199900, 159900, 'draft', NULL,
       'festive', 'Gold', NULL, 40.00, NULL
     ),
     (
@@ -148,7 +148,7 @@ BEGIN
       'Brass alloy (synthetic archived)',
       'Pending approval',
       'Dry cloth wipe only.',
-      159900, 129900, 'archived', NULL,
+      false, 159900, 129900, 'archived', NULL,
       'daily', 'Silver', NULL, 30.00, NULL
     )
   ON CONFLICT (id) DO UPDATE SET
@@ -160,6 +160,7 @@ BEGIN
     material_disclosure = EXCLUDED.material_disclosure,
     plating_disclosure = EXCLUDED.plating_disclosure,
     care_instructions = EXCLUDED.care_instructions,
+    claims_approved = EXCLUDED.claims_approved,
     mrp_paise = EXCLUDED.mrp_paise,
     price_paise = EXCLUDED.price_paise,
     status = EXCLUDED.status,
@@ -218,5 +219,68 @@ BEGIN
   ON CONFLICT (variant_id) DO UPDATE SET
     stock_quantity = EXCLUDED.stock_quantity,
     reserved_quantity = EXCLUDED.reserved_quantity;
+
+  -- 9. Seed synthetic wishlist for Customer A (for Customer A/B isolation checks)
+  INSERT INTO public.wishlists (id, user_id)
+  VALUES
+    ('ffffffff-ffff-4fff-8fff-fffffffffff1', v_customer_a)
+  ON CONFLICT (user_id) DO NOTHING;
+
+  INSERT INTO public.wishlist_items (id, wishlist_id, user_id, product_id)
+  VALUES
+    ('ffffffff-ffff-4fff-8fff-fffffffffff2', 'ffffffff-ffff-4fff-8fff-fffffffffff1', v_customer_a, v_prod_active)
+  ON CONFLICT (user_id, product_id) DO NOTHING;
+
+  -- 10. Seed synthetic promotions (active capped vs expired) & sample pending review
+  INSERT INTO public.promotions (
+    id, code, description, discount_type, discount_value, max_discount_paise,
+    min_order_paise, usage_limit, used_count, per_user_limit, stackable,
+    starts_at, expires_at, active, created_by
+  )
+  VALUES
+    (
+      '12121212-1212-4121-8121-121212121201',
+      'FESTIVE10',
+      'Synthetic 10% capped fixture promotion',
+      'percent', 10, 50000, 100000, 50, 0, 1, false,
+      now() - interval '1 day', now() + interval '30 days', true, v_owner
+    ),
+    (
+      '12121212-1212-4121-8121-121212121202',
+      'EXPIRED20',
+      'Synthetic expired fixture promotion',
+      'percent', 20, 50000, 100000, 10, 0, 1, false,
+      now() - interval '30 days', now() - interval '1 day', true, v_owner
+    )
+  ON CONFLICT (code) DO NOTHING;
+
+  INSERT INTO public.reviews (
+    id, product_id, user_id, author_display_name, rating, title, body,
+    verified_purchase, moderation_state
+  )
+  VALUES
+    (
+      '13131313-1313-4131-8131-131313131301',
+      v_prod_active,
+      v_customer_a,
+      'Customer A',
+      5,
+      'Synthetic pending review',
+      'Synthetic pending review fixture awaiting staff moderation.',
+      false,
+      'pending'
+    ),
+    (
+      '13131313-1313-4131-8131-131313131302',
+      v_prod_bridal,
+      v_customer_b,
+      'Customer B',
+      4,
+      'Synthetic approved review',
+      'Synthetic approved review fixture visible publicly.',
+      true,
+      'approved'
+    )
+  ON CONFLICT (id) DO NOTHING;
 END
 $$;

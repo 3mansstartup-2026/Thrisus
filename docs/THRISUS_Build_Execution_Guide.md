@@ -117,7 +117,7 @@ Reviewer checks functionality and relevant negative cases, not only style. Secur
 ### Phase 3 — Cart, checkout, payments and shipping
 
 - **T3.1 — Cart and server-calculated checkout quote** — Munees (API), KeerthiVasan (UI); reviewer Yathish.
-- **T3.2 — Order creation, COD and Razorpay** — Munees; reviewer Yathish.
+- **T3.2 — Order creation, COD and Razorpay** — Yathish; reviewer Yathish.
 - **T3.3 — Shiprocket fulfilment, tracking and callbacks** — Yathish; reviewer Munees.
 - **T3.4 — Admin order operations and customer tracking** — Yathish (admin/API), KeerthiVasan (customer tracking); reviewer Munees.
 

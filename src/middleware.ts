@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { buildSignInRedirectPath } from "@/lib/auth/redirects";
 import { getPublicSupabaseEnv, hasPublicSupabaseEnv } from "@/lib/env.public";
 import type { Database } from "@/types/database.types";
 
@@ -9,6 +10,29 @@ function isProtectedPath(pathname: string): boolean {
   return PROTECTED_PREFIXES.some(
     (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
   );
+}
+
+function isAdminPath(pathname: string): boolean {
+  return (
+    pathname === "/admin" ||
+    pathname.startsWith("/admin/") ||
+    pathname === "/api/admin" ||
+    pathname.startsWith("/api/admin/")
+  );
+}
+
+function applyAdminHeaders(response: NextResponse, pathname: string): NextResponse {
+  if (isAdminPath(pathname)) {
+    response.headers.set("X-Robots-Tag", "noindex, nofollow");
+    response.headers.set("Cache-Control", "no-store");
+  }
+  return response;
+}
+
+function hasSupabaseSessionCookie(request: NextRequest): boolean {
+  return request.cookies
+    .getAll()
+    .some((cookie) => cookie.name.startsWith("sb-") && cookie.name.includes("-auth-token"));
 }
 
 /**
@@ -24,11 +48,13 @@ export async function middleware(request: NextRequest) {
 
   if (!hasPublicSupabaseEnv()) {
     if (isProtectedPath(request.nextUrl.pathname)) {
-      const signInUrl = new URL("/auth/sign-in", request.url);
-      signInUrl.searchParams.set("next", request.nextUrl.pathname);
-      return NextResponse.redirect(signInUrl);
+      const target = buildSignInRedirectPath(request.nextUrl.pathname);
+      return applyAdminHeaders(
+        NextResponse.redirect(new URL(target, request.url)),
+        request.nextUrl.pathname
+      );
     }
-    return response;
+    return applyAdminHeaders(response, request.nextUrl.pathname);
   }
 
   const { supabaseUrl, supabasePublishableKey } = getPublicSupabaseEnv();
@@ -61,12 +87,17 @@ export async function middleware(request: NextRequest) {
   } = await supabase.auth.getUser();
 
   if (!user && isProtectedPath(request.nextUrl.pathname)) {
-    const signInUrl = new URL("/auth/sign-in", request.url);
-    signInUrl.searchParams.set("next", request.nextUrl.pathname);
-    return NextResponse.redirect(signInUrl);
+    const reason = hasSupabaseSessionCookie(request)
+      ? "session_expired"
+      : undefined;
+    const target = buildSignInRedirectPath(request.nextUrl.pathname, reason);
+    return applyAdminHeaders(
+      NextResponse.redirect(new URL(target, request.url)),
+      request.nextUrl.pathname
+    );
   }
 
-  return response;
+  return applyAdminHeaders(response, request.nextUrl.pathname);
 }
 
 export const config = {

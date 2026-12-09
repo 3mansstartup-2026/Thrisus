@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import { loadProductDetail } from "@/components/pdp/load-product";
 import { buildProductJsonLd } from "@/components/pdp/preview-fixtures";
 import { ProductDetailView } from "@/components/pdp/ProductDetailView";
+import { getCurrentSessionContext } from "@/lib/auth/session";
+import { getCustomerWishlistProductIds } from "@/lib/customer/service";
 
 export const dynamic = "force-dynamic";
 
@@ -50,6 +52,13 @@ export default async function ProductDetailPage({
     null;
   const jsonLd = buildProductJsonLd(result.product, initialVariant);
 
+  let initialWishlisted = false;
+  const session = await getCurrentSessionContext();
+  if (session) {
+    const savedIds = await getCustomerWishlistProductIds(session.user.id);
+    initialWishlisted = savedIds.includes(result.product.id);
+  }
+
   return (
     <>
       <script
@@ -61,6 +70,7 @@ export default async function ProductDetailPage({
       <ProductDetailView
         product={result.product}
         isPreviewFallback={result.isPreviewFallback}
+        initialWishlisted={initialWishlisted}
       />
     </>
   );
