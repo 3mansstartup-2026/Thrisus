@@ -6,7 +6,7 @@ import { useRef, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { IconButton } from "@/components/ui/IconButton";
-import { CloseIcon } from "@/components/ui/icons";
+import { CloseIcon, SearchIcon, SparkleIcon } from "@/components/ui/icons";
 import { SEARCH_SUGGESTIONS } from "@/components/layout/navigation-data";
 import { useDialogFocusTrap } from "@/components/layout/useDialogFocusTrap";
 
@@ -66,6 +66,7 @@ export function SearchDrawer({ open, onClose }: SearchDrawerProps) {
             </h2>
             <IconButton
               aria-label="Close search"
+              className="thrisus-search-drawer__close"
               onClick={onClose}
               data-testid="search-drawer-close"
             >
@@ -80,6 +81,9 @@ export function SearchDrawer({ open, onClose }: SearchDrawerProps) {
             aria-label="Catalog search"
           >
             <div className="thrisus-search-drawer__input-wrap">
+              <span className="thrisus-search-drawer__input-icon" aria-hidden="true">
+                <SearchIcon width={18} height={18} />
+              </span>
               <label htmlFor="thrisus-search-input" className="thrisus-sr-only">
                 Search necklaces, bridal sets, earrings, or bangles
               </label>
@@ -89,7 +93,7 @@ export function SearchDrawer({ open, onClose }: SearchDrawerProps) {
                 type="search"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
-                placeholder="Search bridal chokers, kundan, bangles..."
+                placeholder="Search chokers, kundan, bangles..."
                 className="thrisus-search-drawer__input"
               />
               {query.length > 0 ? (
@@ -106,22 +110,34 @@ export function SearchDrawer({ open, onClose }: SearchDrawerProps) {
               ) : null}
             </div>
 
-            <Button type="submit" variant="primary">
-              Search
+            <Button
+              type="submit"
+              variant="primary"
+              className="thrisus-search-drawer__submit"
+            >
+              Search Adornments
             </Button>
           </form>
 
-          <div className="thrisus-search-drawer__chips" aria-label="Popular searches">
-            {SEARCH_SUGGESTIONS.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                className="thrisus-chip-link"
-                onClick={onClose}
-              >
-                {item.label}
-              </Link>
-            ))}
+          <div className="thrisus-search-drawer__popular">
+            <p className="thrisus-search-drawer__popular-label">Popular Searches</p>
+            <div className="thrisus-search-drawer__chips" aria-label="Popular searches">
+              {SEARCH_SUGGESTIONS.map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className="thrisus-chip-link"
+                  onClick={onClose}
+                >
+                  <SparkleIcon
+                    width={14}
+                    height={14}
+                    className="thrisus-chip-link__icon"
+                  />
+                  <span>{item.label}</span>
+                </Link>
+              ))}
+            </div>
           </div>
         </Container>
       </div>
