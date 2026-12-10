@@ -105,10 +105,6 @@ export function CartView({ initialCart }: CartViewProps) {
         </span>
       </div>
 
-      <div className="thrisus-cart-gift-ribbon" role="note">
-        <span>Complimentary handcrafted royal velvet chest included</span>
-      </div>
-
       <ol className="thrisus-checkout-progress" aria-label="Checkout steps">
         <li
           className="thrisus-checkout-progress__step thrisus-checkout-progress__step--active"
@@ -267,7 +263,7 @@ export function CartView({ initialCart }: CartViewProps) {
 
             <Button
               href="/checkout"
-              variant="burnished"
+              variant="primary"
               fullWidth
               data-testid="cart-proceed-checkout"
             >

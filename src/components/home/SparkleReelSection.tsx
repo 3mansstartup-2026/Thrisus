@@ -1,122 +1,73 @@
 import Image from "next/image";
 import Link from "next/link";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { ChevronRightIcon } from "@/components/ui/icons";
-import { formatInrFromPaise } from "@/components/home/formatters";
-import { resolveReelLookImage } from "@/lib/catalog/fallback-media";
 import type { PublicProductCardDTO } from "@/lib/catalog/types";
 
 export interface SparkleReelSectionProps {
   products: readonly PublicProductCardDTO[];
 }
 
-interface ReelLookItem {
+interface GalleryLookItem {
   id: string;
-  moodLabel: string;
-  caption: string;
+  label: string;
   productTitle: string;
-  pricePaise: number;
+  imageUrl: string | null;
+  altText: string;
   href: string;
-  imageUrl: string;
 }
 
-const DEFAULT_REEL_LOOKS: readonly ReelLookItem[] = [
+const DEFAULT_GALLERY_LOOKS: readonly GalleryLookItem[] = [
   {
-    id: "reel-1",
-    moodLabel: "Heritage Drape",
-    caption: "Antique gold-tone haram for Kanjeevaram silk",
-    productTitle: "Temple-Style Haram Necklace Set",
-    pricePaise: 249900,
-    href: "/products/synthetic-haram-set",
-    imageUrl: "/images/thrisus/reel-heritage-drape.jpg",
-  },
-  {
-    id: "reel-2",
-    moodLabel: "Bridal Layering",
-    caption: "Pairing a choker with a long temple haram",
+    id: "social-1",
+    label: "Bridal Suite",
     productTitle: "Royal Bridal Choker Suite",
-    pricePaise: 429900,
+    imageUrl: null,
+    altText: "Royal Bridal Choker Suite editorial preview",
     href: "/products/synthetic-bridal-choker-suite",
-    imageUrl: "/images/thrisus/reel-bridal-layering.jpg",
   },
   {
-    id: "reel-3",
-    moodLabel: "Sangeet Sway",
-    caption: "Pearl-drop jhumkas styled with pastel silk",
+    id: "social-2",
+    label: "Sangeet Drops",
     productTitle: "Festive Pearl-Drop Jhumka Pair",
-    pricePaise: 99900,
+    imageUrl: null,
+    altText: "Festive Pearl-Drop Jhumka Pair editorial preview",
     href: "/products/synthetic-jhumka-pair",
-    imageUrl: "/images/thrisus/reel-sangeet-sway.jpg",
   },
   {
-    id: "reel-4",
-    moodLabel: "Festive Stack",
-    caption: "Emerald kundan bangles under warm chandeliers",
+    id: "social-3",
+    label: "Kundan Stack",
     productTitle: "Emerald Kundan Stone Bangle Pair",
-    pricePaise: 149900,
+    imageUrl: null,
+    altText: "Emerald Kundan Stone Bangle Pair editorial preview",
     href: "/products/synthetic-kundan-bangle-pair",
-    imageUrl: "/images/thrisus/reel-festive-stack.jpg",
+  },
+  {
+    id: "social-4",
+    label: "Temple Haram",
+    productTitle: "Temple-Style Haram Necklace Set",
+    imageUrl: null,
+    altText: "Temple-Style Haram Necklace Set editorial preview",
+    href: "/products/synthetic-haram-set",
   },
 ] as const;
 
-const REEL_META_BY_SLUG: Readonly<
-  Record<string, { moodLabel: string; caption: string }>
-> = {
-  "synthetic-haram-set": {
-    moodLabel: "Heritage Drape",
-    caption: "Antique gold-tone haram for Kanjeevaram silk",
-  },
-  "synthetic-bridal-choker-suite": {
-    moodLabel: "Bridal Layering",
-    caption: "Pairing a choker with a long temple haram",
-  },
-  "synthetic-jhumka-pair": {
-    moodLabel: "Sangeet Sway",
-    caption: "Pearl-drop jhumkas styled with pastel silk",
-  },
-  "synthetic-kundan-bangle-pair": {
-    moodLabel: "Festive Stack",
-    caption: "Emerald kundan bangles under warm chandeliers",
-  },
-};
-
-function resolveReelCopy(
-  prod: PublicProductCardDTO,
-  idx: number
-): { moodLabel: string; caption: string } {
-  const bySlug = REEL_META_BY_SLUG[prod.slug];
-  if (bySlug) {
-    return bySlug;
-  }
-  const fallback = DEFAULT_REEL_LOOKS[idx];
-  return {
-    moodLabel: fallback?.moodLabel ?? "Editorial Look",
-    caption:
-      fallback?.caption ??
-      `Styled from the ${prod.categoryName ?? "Royal"} edit`,
-  };
-}
-
 /**
- * "@ThrisusJewels" / Sparkle in Motion 9:16 editorial lookbook reels
- * with curated AI Studio imagery and direct shoppable product links.
+ * "@ThrisusJewels" 4-square editorial lookbook gallery matching the reference layout
+ * with "Follow" CTA pill and direct shoppable links to featured products.
  */
 export function SparkleReelSection({ products }: SparkleReelSectionProps) {
-  const looks: readonly ReelLookItem[] =
+  const looks: readonly GalleryLookItem[] =
     products.length > 0
-      ? products.slice(0, 4).map((prod, idx) => {
-          const meta = resolveReelCopy(prod, idx);
-          return {
-            id: `reel-${prod.id}`,
-            moodLabel: meta.moodLabel,
-            caption: meta.caption,
-            productTitle: prod.title,
-            pricePaise: prod.pricePaise,
-            href: `/products/${encodeURIComponent(prod.slug)}`,
-            imageUrl: resolveReelLookImage(prod.slug, idx),
-          };
-        })
-      : DEFAULT_REEL_LOOKS;
+      ? products.slice(0, 4).map((prod, idx) => ({
+          id: `social-${prod.id}`,
+          label:
+            prod.categoryName ?? DEFAULT_GALLERY_LOOKS[idx]?.label ?? "Look",
+          productTitle: prod.title,
+          imageUrl: prod.heroImage?.url ?? null,
+          altText: prod.heroImage?.altText ?? prod.title,
+          href: `/products/${encodeURIComponent(prod.slug)}`,
+        }))
+      : DEFAULT_GALLERY_LOOKS;
 
   return (
     <section
@@ -135,46 +86,38 @@ export function SparkleReelSection({ products }: SparkleReelSectionProps) {
         }
       />
 
-      <div className="thrisus-reel-strip">
+      <div className="thrisus-social-grid">
         {looks.map((look) => (
-          <article key={look.id} className="thrisus-reel-card">
-            <Image
-              src={look.imageUrl}
-              alt=""
-              fill
-              loading="eager"
-              unoptimized
-              sizes="(max-width: 767px) 220px, 24vw"
-              className="thrisus-reel-card__media"
-            />
-            <div className="thrisus-reel-card__scrim" aria-hidden="true" />
-
-            <div className="thrisus-reel-card__visual" aria-hidden="true">
-              <div className="thrisus-reel-card__top-row">
-                <span className="thrisus-reel-card__badge">{look.moodLabel}</span>
-                <span className="thrisus-reel-card__play-pill">▶ Lookbook</span>
-              </div>
-              <p className="thrisus-reel-card__caption">{look.caption}</p>
-            </div>
-
-            <Link
-              href={look.href}
-              className="thrisus-reel-card__tag"
-              aria-label={`Shop ${look.productTitle}, ${formatInrFromPaise(look.pricePaise)}`}
-            >
-              <span className="thrisus-reel-card__tag-text">
-                <span className="thrisus-reel-card__tag-title">
-                  {look.productTitle}
-                </span>
-                <span className="thrisus-reel-card__tag-price thrisus-tabular">
-                  {formatInrFromPaise(look.pricePaise)}
-                </span>
+          <Link
+            key={look.id}
+            href={look.href}
+            className="thrisus-social-tile"
+            aria-label={`View ${look.productTitle}`}
+          >
+            {look.imageUrl ? (
+              <Image
+                src={look.imageUrl}
+                alt={look.altText}
+                fill
+                sizes="(max-width: 767px) 22vw, 18vw"
+                className="thrisus-social-tile__img"
+              />
+            ) : (
+              <span className="thrisus-social-tile__fallback" aria-hidden="true">
+                <svg
+                  width="26"
+                  height="26"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="#FDD177"
+                  strokeWidth="1.5"
+                >
+                  <polygon points="12 2 15 9 22 12 15 15 12 22 9 15 2 12 9 9 12 2" />
+                </svg>
+                <span className="thrisus-social-tile__caption">{look.label}</span>
               </span>
-              <span className="thrisus-reel-card__tag-arrow" aria-hidden="true">
-                <ChevronRightIcon width={16} height={16} />
-              </span>
-            </Link>
-          </article>
+            )}
+          </Link>
         ))}
       </div>
     </section>

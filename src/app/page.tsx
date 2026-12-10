@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { StorefrontShell } from "@/components/layout/StorefrontShell";
-import { Container } from "@/components/ui/Container";
 import { BridalStylistBanner } from "@/components/home/BridalStylistBanner";
 import { CategoryScroller } from "@/components/home/CategoryScroller";
 import { FeaturedProductsSection } from "@/components/home/FeaturedProductsSection";
@@ -100,21 +99,18 @@ async function HomeCatalogSections() {
 }
 
 /**
- * THRISUS Royal Adornments home storefront page combining the full-bleed hero,
- * floating trust strip, catalog sections, lookbook reels, and Thrisus Promise.
+ * THRISUS Royal Adornments home storefront page matching the full vertical
+ * sequence of the reference mobile-first layout.
  */
 export default function StorefrontHomePage() {
   return (
-    <StorefrontShell fullBleed>
+    <StorefrontShell>
       <HeroBanner />
+      <TrustRibbon />
 
-      <Container>
-        <TrustRibbon />
-
-        <Suspense fallback={<HomeCatalogSkeleton />}>
-          <HomeCatalogSections />
-        </Suspense>
-      </Container>
+      <Suspense fallback={<HomeCatalogSkeleton />}>
+        <HomeCatalogSections />
+      </Suspense>
     </StorefrontShell>
   );
 }

@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/Button";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { ChevronRightIcon } from "@/components/ui/icons";
 import { ProductCard } from "@/components/home/ProductCard";
 import type { PublicProductCardDTO } from "@/lib/catalog/types";
 
@@ -46,9 +45,9 @@ export function FeaturedProductsSection({
         title={title}
         subtitle={subtitle}
         action={
-          <Link href={viewAllHref} className="thrisus-section-action-link">
+          <Link href={viewAllHref} className="thrisus-inline-view-all">
             <span>View all</span>
-            <ChevronRightIcon width={16} height={16} />
+            <span aria-hidden="true">→</span>
           </Link>
         }
       />

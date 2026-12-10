@@ -15,13 +15,14 @@ export function AnnouncementBar({
     <div className="thrisus-announcement" role="region" aria-label="Store announcements">
       <Container className="thrisus-announcement__inner">
         <p className="thrisus-announcement__text">
+          <span className="thrisus-announcement__accent">THRISUS</span>{" "}
           <span>{message}</span>
         </p>
         <span
           className="thrisus-announcement__locale"
           aria-label="Currency Indian Rupee, English"
         >
-          EN • ₹
+          INR ₹ • EN
         </span>
       </Container>
     </div>

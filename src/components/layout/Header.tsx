@@ -6,7 +6,6 @@ import {
   HeartIcon,
   MenuIcon,
   SearchIcon,
-  ThrisusCrestSvg,
   UserIcon,
 } from "@/components/ui/icons";
 import { PRIMARY_NAV_LINKS } from "@/components/layout/navigation-data";
@@ -22,8 +21,8 @@ export interface HeaderProps {
 
 /**
  * Sticky frosted-ivory storefront header matching the clean centered wordmark,
- * Champagne Gold SVG crest, subtle gold ROYAL ADORNMENTS sub-caption, thumb-safe
- * icon buttons, and overflow-free 360px mobile layout expanding to inline navigation on desktop.
+ * subtle gold ROYAL ADORNMENTS sub-caption, thumb-safe icon buttons, and
+ * overflow-free 360px mobile layout expanding to inline navigation on desktop.
  */
 export function Header({
   isMenuOpen,
@@ -36,7 +35,7 @@ export function Header({
   return (
     <header className="thrisus-header">
       <Container className="thrisus-header__row">
-        <div className="thrisus-header__left">
+        <div className="thrisus-header__group">
           <IconButton
             aria-label="Open navigation menu"
             aria-expanded={isMenuOpen}
@@ -48,25 +47,15 @@ export function Header({
             <MenuIcon />
           </IconButton>
 
-          <Link
-            href="/"
-            className="thrisus-brand-crest"
-            aria-label="THRISUS Royal Crest"
+          <IconButton
+            aria-label="Search jewelry catalog"
+            aria-expanded={isSearchOpen}
+            aria-controls="thrisus-search-drawer"
+            onClick={onOpenSearch}
+            data-testid="header-search-trigger"
           >
-            <ThrisusCrestSvg width={22} height={22} />
-          </Link>
-
-          <nav className="thrisus-desktop-nav" aria-label="Primary navigation">
-            <ul className="thrisus-desktop-nav__list">
-              {PRIMARY_NAV_LINKS.map((item) => (
-                <li key={item.href}>
-                  <Link href={item.href} className="thrisus-desktop-nav__link">
-                    {item.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
+            <SearchIcon />
+          </IconButton>
         </div>
 
         <Link
@@ -80,22 +69,23 @@ export function Header({
           </span>
         </Link>
 
-        <div className="thrisus-header__group thrisus-header__group--right">
-          <IconButton
-            aria-label="Search jewelry catalog"
-            aria-expanded={isSearchOpen}
-            aria-controls="thrisus-search-drawer"
-            onClick={onOpenSearch}
-            data-testid="header-search-trigger"
-          >
-            <SearchIcon />
-          </IconButton>
+        <nav className="thrisus-desktop-nav" aria-label="Primary navigation">
+          <ul className="thrisus-desktop-nav__list">
+            {PRIMARY_NAV_LINKS.map((item) => (
+              <li key={item.href}>
+                <Link href={item.href} className="thrisus-desktop-nav__link">
+                  {item.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
 
+        <div className="thrisus-header__group thrisus-header__group--right">
           <IconButton
             href="/wishlist"
             aria-label={`Wishlist (${wishlistCount} saved items)`}
             badgeCount={wishlistCount}
-            badgeTone="wishlist"
             data-testid="header-wishlist-link"
           >
             <HeartIcon />
@@ -105,7 +95,6 @@ export function Header({
             href="/cart"
             aria-label={`Shopping bag (${bagCount} items)`}
             badgeCount={bagCount}
-            badgeTone="gold"
             data-testid="header-bag-link"
           >
             <BagIcon />

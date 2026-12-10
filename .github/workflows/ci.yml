@@ -45,10 +45,7 @@ jobs:
         run: npm run test:security && npm run test:monitoring && npm run test:auth && npm run test:admin && npm run test:customer && npm run test:catalog && npm run test:checkout && npm run test:shipping && npm run test:rls:static && npm run test:unit
 
       - name: Install Playwright Chromium for E2E checks
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends libnss3 libnspr4 libatk1.0-0t64 libatk-bridge2.0-0t64 libcups2t64 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2t64 fonts-liberation || sudo apt-get install -y --no-install-recommends libnss3 libnspr4 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2 fonts-liberation
-          npx playwright install chromium
+        run: npx playwright install --with-deps chromium
 
       - name: Run @smoke and @responsive checks against OpenNext Worker preview
         env:
