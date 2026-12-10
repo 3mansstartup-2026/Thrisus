@@ -5,13 +5,10 @@ import { useRef, useState } from "react";
 import { useDialogFocusTrap } from "@/components/layout/useDialogFocusTrap";
 import { IconButton } from "@/components/ui/IconButton";
 import { CloseIcon } from "@/components/ui/icons";
-import { resolvePdpFallbackSlides } from "@/lib/catalog/fallback-media";
 import type { PublicProductImageDTO } from "@/lib/catalog/types";
 
 export interface MediaGalleryProps {
   title: string;
-  slug?: string;
-  categorySlug?: string | null;
   categoryName: string | null;
   images: readonly PublicProductImageDTO[];
   badgeText: string | null;
@@ -19,7 +16,7 @@ export interface MediaGalleryProps {
 
 interface GallerySlide {
   id: string;
-  url: string;
+  url: string | null;
   alt: string;
   caption: string;
 }
@@ -27,12 +24,9 @@ interface GallerySlide {
 /**
  * Full-width 4:5 swipeable media gallery with pagination dots,
  * "Sparkle Video" lookbook pill, and accessible keyboard zoom modal.
- * Falls back cleanly to curated THRISUS studio photography when DB images are empty.
  */
 export function MediaGallery({
   title,
-  slug,
-  categorySlug,
   categoryName,
   images,
   badgeText,
@@ -46,13 +40,6 @@ export function MediaGallery({
   const [failedIds, setFailedIds] = useState<Record<string, boolean>>({});
   const [modalMode, setModalMode] = useState<"zoom" | "video" | null>(null);
 
-  const fallbackSlides = resolvePdpFallbackSlides({
-    slug,
-    categorySlug,
-    categoryName,
-    title,
-  });
-
   const slides: readonly GallerySlide[] =
     images.length > 0
       ? images.map((img, idx) => ({
@@ -61,7 +48,26 @@ export function MediaGallery({
           alt: img.altText,
           caption: `${title} — View ${idx + 1}`,
         }))
-      : fallbackSlides;
+      : [
+          {
+            id: "slide-hero",
+            url: null,
+            alt: `${title} front silhouette`,
+            caption: `${categoryName ?? "Heritage"} • Front Silhouette`,
+          },
+          {
+            id: "slide-detail",
+            url: null,
+            alt: `${title} close-up craft detail`,
+            caption: "Antique Finish & Stone Setting Detail",
+          },
+          {
+            id: "slide-drape",
+            url: null,
+            alt: `${title} ceremony styling drape`,
+            caption: "Ceremony Drape & Proportion Preview",
+          },
+        ];
 
   const handleCloseModal = () => {
     setModalMode(null);
@@ -103,13 +109,6 @@ export function MediaGallery({
   };
 
   const activeSlide = slides[activeIndex] ?? slides[0]!;
-  const resolveSlideUrl = (slide: GallerySlide, index: number): string => {
-    if (!failedIds[slide.id] && slide.url) {
-      return slide.url;
-    }
-    return fallbackSlides[index % fallbackSlides.length]!.url;
-  };
-  const activeModalUrl = resolveSlideUrl(activeSlide, activeIndex);
 
   return (
     <section
@@ -127,23 +126,52 @@ export function MediaGallery({
           aria-label={`${title} images`}
         >
           {slides.map((slide, index) => {
-            const displayUrl = resolveSlideUrl(slide, index);
-            const isLocal = displayUrl.startsWith("/images/thrisus/");
+            const showPhoto = Boolean(slide.url) && !failedIds[slide.id];
             return (
               <div key={slide.id} className="thrisus-pdp-gallery__slide">
-                <Image
-                  src={displayUrl}
-                  alt={slide.alt}
-                  fill
-                  priority={index === 0}
-                  loading={index === 0 ? undefined : "eager"}
-                  unoptimized={isLocal}
-                  sizes="(max-width: 767px) 100vw, 52vw"
-                  className="thrisus-product-card__img"
-                  onError={() =>
-                    setFailedIds((prev) => ({ ...prev, [slide.id]: true }))
-                  }
-                />
+                {showPhoto && slide.url ? (
+                  <Image
+                    src={slide.url}
+                    alt={slide.alt}
+                    fill
+                    priority={index === 0}
+                    sizes="(max-width: 767px) 100vw, 52vw"
+                    className="thrisus-product-card__img"
+                    onError={() =>
+                      setFailedIds((prev) => ({ ...prev, [slide.id]: true }))
+                    }
+                  />
+                ) : (
+                  <div className="thrisus-pdp-gallery__placeholder">
+                    <svg
+                      viewBox="0 0 240 300"
+                      fill="none"
+                      xmlns="http://www.w3.org/2000/svg"
+                      className="thrisus-pdp-gallery__svg"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d="M28 272V120C28 69.19 69.19 28 120 28C170.81 28 212 69.19 212 120V272H28Z"
+                        stroke="#C6A365"
+                        strokeWidth="1.75"
+                        strokeOpacity="0.65"
+                      />
+                      <path
+                        d={
+                          index === 1
+                            ? "M76 116C90 156 106 172 120 172C134 172 150 156 164 116"
+                            : "M64 106C84 158 104 182 120 182C136 182 156 158 176 106"
+                        }
+                        stroke="#2D0E45"
+                        strokeWidth="3.5"
+                        strokeLinecap="round"
+                      />
+                      <circle cx="120" cy="196" r="14" stroke="#C6A365" strokeWidth="2.5" />
+                      <circle cx="120" cy="196" r="5" fill="#2D0E45" />
+                    </svg>
+                    <p className="thrisus-pdp-gallery__caption">{slide.caption}</p>
+                  </div>
+                )}
               </div>
             );
           })}
@@ -231,20 +259,25 @@ export function MediaGallery({
                     Lookbook Light Reflection Preview
                   </p>
                   <p className="thrisus-pdp-modal__video-copy">
-                    Short-form 9:16 sparkle lookbook preview for {title}. Motion
+                    Short-form 9:16 sparkle clip placeholder for {title}. Motion
                     highlights showcase facet shimmer under warm ceremony lighting.
                   </p>
                 </div>
               ) : (
                 <div className="thrisus-pdp-modal__zoom-frame">
-                  <Image
-                    src={activeModalUrl}
-                    alt={activeSlide.alt}
-                    fill
-                    unoptimized={activeModalUrl.startsWith("/images/thrisus/")}
-                    sizes="92vw"
-                    className="thrisus-product-card__img"
-                  />
+                  {activeSlide.url && !failedIds[activeSlide.id] ? (
+                    <Image
+                      src={activeSlide.url}
+                      alt={activeSlide.alt}
+                      fill
+                      sizes="92vw"
+                      className="thrisus-product-card__img"
+                    />
+                  ) : (
+                    <p className="thrisus-pdp-gallery__caption">
+                      High-resolution studio frame: {activeSlide.caption}
+                    </p>
+                  )}
                 </div>
               )}
             </div>

@@ -27,7 +27,7 @@ export function VariantSwatches({
 
   return (
     <section
-      className="thrisus-pdp-section thrisus-pdp-card"
+      className="thrisus-pdp-section"
       aria-labelledby="pdp-variant-heading"
       data-testid="pdp-variant-swatches"
     >

@@ -1,70 +1,109 @@
-import Image from "next/image";
 import Link from "next/link";
 import { Button } from "@/components/ui/Button";
-import { Container } from "@/components/ui/Container";
-import { HERO_EDITORIAL_IMAGE } from "@/lib/catalog/fallback-media";
 
 /**
- * Full-bleed edge-to-edge Deep Royal Velvet Plum (#250045) editorial hero banner
- * with blended campaign photography, Champagne Gold CTA pill, and reference H1 copy.
+ * Rounded royal editorial hero card aligned with the reference screenshot:
+ * solid satin-gold pill badge, white serif headline, and dual gold/bordered CTAs.
  */
 export function HeroBanner() {
   return (
     <section
-      className="thrisus-hero thrisus-hero--bleed"
+      className="thrisus-hero"
       aria-labelledby="thrisus-hero-heading"
       data-testid="home-hero"
     >
       <div className="thrisus-hero__backdrop" aria-hidden="true">
-        <Image
-          src={HERO_EDITORIAL_IMAGE}
-          alt=""
-          fill
-          priority
-          unoptimized
-          sizes="100vw"
-          className="thrisus-hero__bg-photo"
-        />
-        <div className="thrisus-hero__bg-scrim" />
+        <svg
+          viewBox="0 0 640 520"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          className="thrisus-hero__art"
+          preserveAspectRatio="xMidYMid slice"
+        >
+          <defs>
+            <radialGradient id="thrisusHeroGlow" cx="62%" cy="32%" r="58%">
+              <stop offset="0%" stopColor="#FDD177" stopOpacity="0.32" />
+              <stop offset="45%" stopColor="#5B2A82" stopOpacity="0.38" />
+              <stop offset="100%" stopColor="#250045" stopOpacity="0" />
+            </radialGradient>
+            <linearGradient id="thrisusHeroArch" x1="320" y1="36" x2="320" y2="480" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#FFDF9F" stopOpacity="0.65" />
+              <stop offset="100%" stopColor="#FDD177" stopOpacity="0.12" />
+            </linearGradient>
+          </defs>
+          <rect width="640" height="520" fill="#250045" />
+          <rect width="640" height="520" fill="url(#thrisusHeroGlow)" />
+          <path
+            d="M190 488V210C190 118.32 264.32 44 356 44C447.68 44 522 118.32 522 210V488"
+            stroke="url(#thrisusHeroArch)"
+            strokeWidth="1.75"
+          />
+          <path
+            d="M222 488V216C222 142 282 82 356 82C430 82 490 142 490 216V488"
+            stroke="#FFDF9F"
+            strokeOpacity="0.24"
+            strokeWidth="1"
+            strokeDasharray="4 6"
+          />
+          <path
+            d="M276 196C296 266 324 294 356 294C388 294 416 266 436 196"
+            stroke="#FDD177"
+            strokeWidth="3.5"
+            strokeLinecap="round"
+          />
+          <path
+            d="M294 214C312 272 332 296 356 296C380 296 400 272 418 214"
+            stroke="#FDF9F2"
+            strokeOpacity="0.72"
+            strokeWidth="1.5"
+            strokeDasharray="4 5"
+          />
+          <circle cx="356" cy="316" r="18" stroke="#FDD177" strokeWidth="2.5" />
+          <circle cx="356" cy="316" r="7" fill="#FDD177" />
+          <path d="M356 334V360" stroke="#FDD177" strokeWidth="2" />
+          <circle cx="356" cy="368" r="6" fill="#FFDF9F" />
+          <circle cx="316" cy="276" r="5" fill="#FDD177" />
+          <circle cx="396" cy="276" r="5" fill="#FDD177" />
+          <circle cx="290" cy="236" r="4" fill="#FFDF9F" />
+          <circle cx="422" cy="236" r="4" fill="#FFDF9F" />
+        </svg>
       </div>
 
-      <Container className="thrisus-hero__inner">
-        <div className="thrisus-hero__content">
-          <span className="thrisus-hero__pill">
-            <span className="thrisus-hero__pill-dot" aria-hidden="true" />
-            <span>Festive Edit</span>
-          </span>
+      <div className="thrisus-hero__scrim" aria-hidden="true" />
 
-          <h1 id="thrisus-hero-heading" className="thrisus-hero__title">
-            Jewellery That Makes Every Moment Yours
-          </h1>
+      <div className="thrisus-hero__content">
+        <span className="thrisus-hero__pill">
+          <span className="thrisus-hero__pill-dot" aria-hidden="true" />
+          <span>Festive Edit</span>
+        </span>
 
-          <p className="thrisus-hero__subtitle">
-            Handcrafted royal kundan chokers, temple harams, and pearl drops for
-            modern celebrations.
-          </p>
+        <h1 id="thrisus-hero-heading" className="thrisus-hero__title">
+          Jewellery That Makes Every Moment Yours
+        </h1>
 
-          <div className="thrisus-hero__actions">
-            <Button
-              href="/collections/bridal"
-              variant="gold"
-              size="lg"
-              className="thrisus-hero__cta-primary"
-              data-testid="hero-primary-cta"
-            >
-              Shop Festive Edit
-            </Button>
+        <p className="thrisus-hero__subtitle">
+          Handcrafted royal kundan chokers, temple harams, and pearl drops for
+          modern celebrations.
+        </p>
 
-            <Link
-              href="/collections/bridal"
-              className="thrisus-hero__cta-link"
-              data-testid="hero-secondary-cta"
-            >
-              Explore Bridal
-            </Link>
-          </div>
+        <div className="thrisus-hero__actions">
+          <Button
+            href="/collections/bridal"
+            variant="gold"
+            size="lg"
+            data-testid="hero-primary-cta"
+          >
+            Shop Festive Edit
+          </Button>
+          <Link
+            href="/collections/bridal"
+            className="thrisus-hero__text-cta"
+            data-testid="hero-secondary-cta"
+          >
+            Explore Bridal
+          </Link>
         </div>
-      </Container>
+      </div>
     </section>
   );
 }

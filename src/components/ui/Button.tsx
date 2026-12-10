@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode } from "react";
 
-export type ButtonVariant = "primary" | "secondary" | "outline" | "ghost" | "gold" | "burnished";
+export type ButtonVariant = "primary" | "secondary" | "outline" | "ghost" | "gold";
 export type ButtonSize = "sm" | "md" | "lg";
 
 interface SharedProps {

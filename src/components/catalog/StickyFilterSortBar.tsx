@@ -58,7 +58,7 @@ export function StickyFilterSortBar({
             <path d="M7 12h10" />
             <path d="M10 18h4" />
           </svg>
-          <span>Filters</span>
+          <span>Filter</span>
           {activeFilterCount > 0 ? (
             <span
               className="thrisus-plp-toolbar__count"
@@ -70,7 +70,7 @@ export function StickyFilterSortBar({
         </button>
 
         <p className="thrisus-plp-toolbar__total thrisus-tabular" aria-live="polite">
-          {totalCount} {totalCount === 1 ? "creation" : "creations"}
+          {totalCount} {totalCount === 1 ? "piece" : "pieces"}
         </p>
       </div>
 
