@@ -1,20 +1,132 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
-import { signUpAction, type AuthActionState } from "@/app/auth/actions";
-
-const INITIAL_STATE: AuthActionState = { error: null, message: null };
+import { useRouter } from "next/navigation";
+import { useState, type FormEvent } from "react";
+import { VerifyOtpPanel } from "@/components/auth/VerifyOtpPanel";
+import { EyeIcon, EyeOffIcon } from "@/components/ui/icons";
+import { hasPublicSupabaseEnv } from "@/lib/env.public";
+import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 
 export function SignUpForm({ nextPath }: { nextPath: string }) {
-  const [state, formAction, pending] = useActionState(signUpAction, INITIAL_STATE);
+  const router = useRouter();
+  const [fullName, setFullName] = useState("");
+  const [phoneDigits, setPhoneDigits] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [agreedTerms, setAgreedTerms] = useState(false);
+  const [verifyChannel, setVerifyChannel] = useState<"phone" | "email">("phone");
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [otpState, setOtpState] = useState<{
+    channel: "phone" | "email";
+    target: string;
+    verifyType: "sms" | "signup";
+  } | null>(null);
+
+  if (otpState) {
+    return (
+      <VerifyOtpPanel
+        channel={otpState.channel}
+        target={otpState.target}
+        verifyType={otpState.verifyType}
+        nextPath={nextPath}
+        onBack={() => setOtpState(null)}
+      />
+    );
+  }
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setError(null);
+
+    const trimmedName = fullName.trim();
+    const digits = phoneDigits.replace(/\D/g, "");
+    const trimmedEmail = email.trim();
+
+    if (trimmedName.length < 2) {
+      setError("Please enter your full name.");
+      return;
+    }
+    if (digits.length !== 10) {
+      setError("Please enter a valid 10-digit Indian mobile number.");
+      return;
+    }
+    if (!trimmedEmail || !trimmedEmail.includes("@")) {
+      setError("Please enter a valid email address.");
+      return;
+    }
+    if (password.length < 8) {
+      setError("Password must be at least 8 characters long.");
+      return;
+    }
+    if (!agreedTerms) {
+      setError("Please agree with the Terms & Conditions and Privacy Policy.");
+      return;
+    }
+
+    if (!hasPublicSupabaseEnv()) {
+      setError("Authentication service is not configured in this environment.");
+      return;
+    }
+
+    const fullPhone = `+91${digits}`;
+    setPending(true);
+    try {
+      const supabase = createSupabaseBrowserClient();
+      const result =
+        verifyChannel === "phone"
+          ? await supabase.auth.signUp({
+              phone: fullPhone,
+              password,
+              options: {
+                data: {
+                  full_name: trimmedName,
+                  display_name: trimmedName,
+                  email: trimmedEmail,
+                },
+              },
+            })
+          : await supabase.auth.signUp({
+              email: trimmedEmail,
+              password,
+              options: {
+                data: {
+                  full_name: trimmedName,
+                  display_name: trimmedName,
+                  phone: fullPhone,
+                },
+              },
+            });
+
+      if (result.error) {
+        setError(result.error.message || "Unable to create your account.");
+        return;
+      }
+
+      if (result.data.session) {
+        router.push(nextPath);
+        router.refresh();
+        return;
+      }
+
+      setOtpState({
+        channel: verifyChannel,
+        target: verifyChannel === "phone" ? fullPhone : trimmedEmail,
+        verifyType: verifyChannel === "phone" ? "sms" : "signup",
+      });
+    } catch {
+      setError("Unable to create your account right now. Please try again.");
+    } finally {
+      setPending(false);
+    }
+  };
 
   return (
-    <form action={formAction} className="auth-form" noValidate>
-      <input type="hidden" name="next" value={nextPath} />
-
+    <form onSubmit={handleSubmit} className="auth-form" noValidate>
       <div className="auth-field">
-        <label htmlFor="signup-name">Full name</label>
+        <label htmlFor="signup-name">Full Name</label>
         <input
           id="signup-name"
           name="displayName"
@@ -22,12 +134,36 @@ export function SignUpForm({ nextPath }: { nextPath: string }) {
           autoComplete="name"
           maxLength={120}
           required
-          placeholder="Your name"
+          value={fullName}
+          onChange={(e) => setFullName(e.target.value)}
+          placeholder="Ananya Iyer"
         />
       </div>
 
       <div className="auth-field">
-        <label htmlFor="signup-email">Email</label>
+        <label htmlFor="signup-phone">Mobile Number (+91)</label>
+        <div className="thrisus-phone-input-group">
+          <span className="thrisus-phone-prefix" aria-hidden="true">
+            +91
+          </span>
+          <input
+            id="signup-phone"
+            name="phone"
+            type="tel"
+            inputMode="tel"
+            autoComplete="tel-national"
+            maxLength={10}
+            required
+            value={phoneDigits}
+            onChange={(e) => setPhoneDigits(e.target.value.replace(/\D/g, "").slice(0, 10))}
+            placeholder="98765 43210"
+            data-testid="signup-phone-input"
+          />
+        </div>
+      </div>
+
+      <div className="auth-field">
+        <label htmlFor="signup-email">Email Address</label>
         <input
           id="signup-email"
           name="email"
@@ -35,31 +171,89 @@ export function SignUpForm({ nextPath }: { nextPath: string }) {
           autoComplete="email"
           inputMode="email"
           required
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
           placeholder="you@example.com"
         />
       </div>
 
       <div className="auth-field">
         <label htmlFor="signup-password">Password</label>
-        <input
-          id="signup-password"
-          name="password"
-          type="password"
-          autoComplete="new-password"
-          minLength={8}
-          required
-        />
+        <div className="thrisus-password-wrap">
+          <input
+            id="signup-password"
+            name="password"
+            type={showPassword ? "text" : "password"}
+            autoComplete="new-password"
+            minLength={8}
+            required
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
+          <button
+            type="button"
+            className="thrisus-password-toggle"
+            aria-label={showPassword ? "Hide password" : "Show password"}
+            aria-pressed={showPassword}
+            onClick={() => setShowPassword((prev) => !prev)}
+          >
+            {showPassword ? <EyeOffIcon /> : <EyeIcon />}
+          </button>
+        </div>
       </div>
 
-      {state.error ? (
-        <p className="auth-alert auth-alert-error" role="alert">
-          {state.error}
-        </p>
-      ) : null}
+      <fieldset className="thrisus-auth-channel-fieldset">
+        <legend>Verification Method</legend>
+        <div className="thrisus-auth-channel-grid">
+          <label
+            className={`thrisus-auth-channel-option${
+              verifyChannel === "phone" ? " thrisus-auth-channel-option--active" : ""
+            }`}
+          >
+            <input
+              type="radio"
+              name="verifyChannel"
+              value="phone"
+              checked={verifyChannel === "phone"}
+              onChange={() => setVerifyChannel("phone")}
+            />
+            <span>Verify via Phone OTP (Primary)</span>
+          </label>
+          <label
+            className={`thrisus-auth-channel-option${
+              verifyChannel === "email" ? " thrisus-auth-channel-option--active" : ""
+            }`}
+          >
+            <input
+              type="radio"
+              name="verifyChannel"
+              value="email"
+              checked={verifyChannel === "email"}
+              onChange={() => setVerifyChannel("email")}
+            />
+            <span>Verify via Email OTP (Secondary)</span>
+          </label>
+        </div>
+      </fieldset>
 
-      {state.message ? (
-        <p className="auth-alert auth-alert-success" role="status">
-          {state.message}
+      <label className="thrisus-auth-terms">
+        <input
+          type="checkbox"
+          required
+          checked={agreedTerms}
+          onChange={(e) => setAgreedTerms(e.target.checked)}
+          data-testid="signup-terms-checkbox"
+        />
+        <span>
+          Agree with{" "}
+          <Link href="/policies/terms">Terms &amp; Conditions</Link> and{" "}
+          <Link href="/policies/privacy">Privacy Policy</Link>
+        </span>
+      </label>
+
+      {error ? (
+        <p className="auth-alert auth-alert-error" role="alert">
+          {error}
         </p>
       ) : null}
 
@@ -67,8 +261,9 @@ export function SignUpForm({ nextPath }: { nextPath: string }) {
         type="submit"
         className="smoke-action-link auth-submit"
         disabled={pending}
+        data-testid="signup-submit-btn"
       >
-        {pending ? "Creating account..." : "Create account"}
+        {pending ? "Creating Account..." : "Create Account"}
       </button>
 
       <p className="auth-switch">
