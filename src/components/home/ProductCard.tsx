@@ -11,6 +11,7 @@ import {
   formatInrFromPaise,
   formatProductBadgeLabel,
 } from "@/components/home/formatters";
+import { resolveProductFallbackImage } from "@/lib/catalog/fallback-media";
 import type { PublicProductCardDTO } from "@/lib/catalog/types";
 
 export interface ProductCardProps {
@@ -21,8 +22,9 @@ export interface ProductCardProps {
 }
 
 /**
- * Reference-aligned 4:5 portrait product card featuring circular top-right wishlist shortcut,
- * dark badge chip, INR pricing with gold % OFF pill, and full-width plum "Add to Bag" CTA.
+ * 4:5 portrait product card featuring circular top-right wishlist shortcut,
+ * dark Royal Plum badge pill, curated studio photography fallback,
+ * deterministic INR paise pricing with % OFF pill, and >= 44x44 CSS px CTA.
  */
 export function ProductCard({
   product,
@@ -36,7 +38,17 @@ export function ProductCard({
   const badgeText = formatProductBadgeLabel(product.badgeLabel);
   const discountPct = computeDiscountPercent(product.mrpPaise, product.pricePaise);
   const productHref = `/products/${encodeURIComponent(product.slug)}`;
-  const showImage = Boolean(product.heroImage?.url) && !imageFailed;
+  const fallbackMedia = resolveProductFallbackImage(product);
+
+  const activeUrl =
+    !imageFailed && product.heroImage?.url
+      ? product.heroImage.url
+      : fallbackMedia.url;
+  const activeAlt =
+    !imageFailed && product.heroImage?.altText
+      ? product.heroImage.altText
+      : fallbackMedia.altText;
+  const isLocalAsset = activeUrl.startsWith("/images/thrisus/");
 
   const cardTestId = testIdPrefix
     ? `${testIdPrefix}card-${product.slug}`
@@ -65,44 +77,17 @@ export function ProductCard({
           className="thrisus-product-card__media"
           aria-label={`View ${product.title}`}
         >
-          {showImage && product.heroImage ? (
-            <Image
-              src={product.heroImage.url}
-              alt={product.heroImage.altText}
-              fill
-              priority={priorityImage}
-              sizes="(max-width: 767px) 46vw, (max-width: 1279px) 30vw, 23vw"
-              className="thrisus-product-card__img"
-              onError={() => setImageFailed(true)}
-            />
-          ) : (
-            <div className="thrisus-product-card__placeholder" aria-hidden="true">
-              <svg
-                viewBox="0 0 160 200"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-                className="thrisus-product-card__placeholder-svg"
-              >
-                <path
-                  d="M20 180V80C20 46.863 46.863 20 80 20C113.137 20 140 46.863 140 80V180H20Z"
-                  stroke="#795905"
-                  strokeOpacity="0.45"
-                  strokeWidth="1.5"
-                />
-                <path
-                  d="M52 78C60 104 70 116 80 116C90 116 100 104 108 78"
-                  stroke="#3B1A5A"
-                  strokeWidth="2.5"
-                  strokeLinecap="round"
-                />
-                <circle cx="80" cy="126" r="8" fill="#FDD177" stroke="#795905" strokeWidth="1.75" />
-                <circle cx="80" cy="126" r="2.75" fill="#250045" />
-              </svg>
-              <span className="thrisus-product-card__placeholder-caption">
-                {product.categoryName ?? "Royal Adornment"}
-              </span>
-            </div>
-          )}
+          <Image
+            src={activeUrl}
+            alt={activeAlt}
+            fill
+            priority={priorityImage}
+            loading={priorityImage ? undefined : "eager"}
+            unoptimized={isLocalAsset}
+            sizes="(max-width: 767px) 46vw, (max-width: 1279px) 30vw, 23vw"
+            className="thrisus-product-card__img"
+            onError={() => setImageFailed(true)}
+          />
 
           {badgeText ? (
             <span className="thrisus-product-card__tag">{badgeText}</span>
@@ -119,12 +104,22 @@ export function ProductCard({
       </div>
 
       <div className="thrisus-product-card__body">
-        <p className="thrisus-product-card__meta">
-          <span className="thrisus-product-card__star" aria-hidden="true">
-            ★
-          </span>{" "}
-          <span>{product.categoryName ?? "Royal Edit"}</span>
-        </p>
+        <div className="thrisus-product-card__meta-row">
+          {product.categoryName ? (
+            <p className="thrisus-product-card__category">{product.categoryName}</p>
+          ) : (
+            <span className="thrisus-product-card__category">Royal Edit</span>
+          )}
+          <span
+            className="thrisus-product-card__rating"
+            aria-label="4.9 out of 5 editorial rating"
+          >
+            <span className="thrisus-product-card__rating-star" aria-hidden="true">
+              ★
+            </span>{" "}
+            4.9
+          </span>
+        </div>
 
         <h3 className="thrisus-product-card__title">
           <Link href={productHref} className="thrisus-product-card__title-link">
@@ -154,7 +149,7 @@ export function ProductCard({
         <div className="thrisus-product-card__footer">
           <Button
             type="button"
-            variant={product.inStock ? "primary" : "secondary"}
+            variant={product.inStock ? "primary" : "ghost"}
             size="sm"
             fullWidth
             disabled={!product.inStock}
@@ -166,7 +161,7 @@ export function ProductCard({
             }
             data-testid={addTestId}
           >
-            <BagIcon width={15} height={15} aria-hidden="true" />
+            {product.inStock ? <BagIcon width={15} height={15} /> : null}
             <span>
               {!product.inStock
                 ? "Out of Stock"

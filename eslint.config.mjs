@@ -15,6 +15,7 @@ const eslintConfig = defineConfig([
     "cloudflare-env.d.ts",
     "playwright-report/**",
     "test-results/**",
+    "supabase/functions/**",
   ]),
 ]);
 

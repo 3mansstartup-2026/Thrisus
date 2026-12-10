@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { IconButton } from "@/components/ui/IconButton";
-import { CrownCrestIcon, HeartIcon } from "@/components/ui/icons";
+import { HeartIcon } from "@/components/ui/icons";
 
 export interface PdpTopBarProps {
   backHref: string;
@@ -11,8 +11,8 @@ export interface PdpTopBarProps {
 }
 
 /**
- * Minimal sticky PDP top bar: Back link (←), centered THRISUS Champagne Gold
- * crest wordmark, Wishlist toggle, and Share action (>= 44x44 CSS px targets).
+ * Minimal sticky PDP top bar: Back link (←), centered THRISUS
+ * wordmark, Wishlist toggle, and Share action (>= 44x44 CSS px targets).
  */
 export function PdpTopBar({ backHref, productTitle }: PdpTopBarProps) {
   const [wishlisted, setWishlisted] = useState(false);
@@ -66,9 +66,6 @@ export function PdpTopBar({ backHref, productTitle }: PdpTopBarProps) {
           className="thrisus-brand-link"
           aria-label="THRISUS Royal Adornments — Home"
         >
-          <span className="thrisus-brand-crest" aria-hidden="true">
-            <CrownCrestIcon />
-          </span>
           <span className="thrisus-brand-text">
             <span className="thrisus-brand-wordmark">THRISUS</span>
             <span className="thrisus-brand-submark">Royal Adornments</span>

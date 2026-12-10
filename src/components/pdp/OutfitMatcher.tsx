@@ -33,7 +33,7 @@ export function OutfitMatcher({ productTitle }: OutfitMatcherProps) {
 
   return (
     <section
-      className="thrisus-pdp-section"
+      className="thrisus-pdp-section thrisus-pdp-card"
       aria-labelledby="pdp-outfit-matcher-heading"
       data-testid="pdp-outfit-matcher"
     >

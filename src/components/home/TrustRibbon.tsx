@@ -62,22 +62,22 @@ const TRUST_ITEMS: readonly TrustItem[] = [
 ] as const;
 
 /**
- * 4-across white Trust Strip below the Hero banner matching the reference card layout
- * with gold-ringed circular icons and policy links.
+ * Elevated floating Trust Ribbon straddling the bottom edge of the full-bleed
+ * hero banner, pairing soft ivory icon medallions with crisp labels and policy links.
  */
 export function TrustRibbon() {
   return (
     <section
-      className="thrisus-trust-wrap"
-      aria-label="THRISUS craft and service highlights"
+      className="thrisus-trust-float-wrap"
+      aria-label="THRISUS craft and service promises"
       data-testid="home-trust-ribbon"
     >
-      <ul className="thrisus-trust-ribbon">
+      <ul className="thrisus-trust-float">
         {TRUST_ITEMS.map((item) => (
-          <li key={item.id} className="thrisus-trust-ribbon__item">
-            <Link href={item.href} className="thrisus-trust-ribbon__link">
-              <span className="thrisus-trust-ribbon__icon">{item.icon}</span>
-              <span className="thrisus-trust-ribbon__title">{item.title}</span>
+          <li key={item.id} className="thrisus-trust-float__item">
+            <Link href={item.href} className="thrisus-trust-float__link">
+              <span className="thrisus-trust-float__icon">{item.icon}</span>
+              <span className="thrisus-trust-float__title">{item.title}</span>
             </Link>
           </li>
         ))}

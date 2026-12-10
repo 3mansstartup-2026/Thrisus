@@ -4,14 +4,15 @@ import "./globals.css";
 
 const displayFont = Playfair_Display({
   subsets: ["latin"],
-  weight: ["500", "600", "700"],
+  weight: ["400", "500", "600", "700"],
+  style: ["normal", "italic"],
   variable: "--font-thrisus-display",
   display: "swap",
 });
 
 const sansFont = Inter({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["300", "400", "500", "600", "700"],
   variable: "--font-thrisus-sans",
   display: "swap",
 });

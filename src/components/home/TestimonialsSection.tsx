@@ -67,8 +67,9 @@ export function TestimonialsSection() {
     >
       <SectionHeading
         id="testimonials-heading"
+        eyebrow="Artisanal Heritage"
         title="Words from Our Brides"
-        subtitle="Expressions of royal grace"
+        subtitle="Real moments of royal grace, fit, and ceremony comfort."
         action={
           <div className="thrisus-testimonial-controls">
             <IconButton
