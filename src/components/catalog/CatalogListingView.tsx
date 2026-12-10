@@ -256,6 +256,31 @@ export function CatalogListingView({
         defaultSort={defaultSort}
       />
 
+      <section
+        className="thrisus-guarantee-card"
+        aria-label="Thrisus Guarantee"
+      >
+        <span className="thrisus-guarantee-card__icon" aria-hidden="true">
+          <svg
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.75"
+          >
+            <path d="M12 3 4 7v5c0 5 3.5 8.5 8 9 4.5-.5 8-4 8-9V7l-8-4Z" />
+            <path d="m9 12 2 2 4-4" />
+          </svg>
+        </span>
+        <div>
+          <h2 className="thrisus-guarantee-card__title">Thrisus Guarantee</h2>
+          <p className="thrisus-guarantee-card__desc">
+            22K micro gold plating with skin-safe hypoallergenic brass core.
+          </p>
+        </div>
+      </section>
+
       {isFilterOpen ? (
         <MobileFilterSheet
           basePath={basePath}

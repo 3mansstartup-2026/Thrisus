@@ -206,3 +206,41 @@ export function CrownCrestIcon(props: IconProps) {
     </svg>
   );
 }
+
+/**
+ * Champagne Gold THRISUS Royal Crest & Monogram SVG emblem.
+ */
+export function ThrisusCrestSvg(props: IconProps) {
+  return (
+    <svg
+      width="22"
+      height="22"
+      viewBox="0 0 32 32"
+      fill="none"
+      aria-hidden="true"
+      {...props}
+    >
+      <circle
+        cx="16"
+        cy="16"
+        r="14"
+        stroke="#ffdf9f"
+        strokeWidth="1.25"
+        strokeOpacity="0.85"
+      />
+      <path
+        d="M8.5 13.5 11 9.5l5 3 5-3 2.5 4-2 8.5h-11l-2-8.5Z"
+        stroke="#fdd177"
+        strokeWidth="1.4"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M12.5 16h7M16 16v5.5"
+        stroke="#ffdf9f"
+        strokeWidth="1.4"
+        strokeLinecap="round"
+      />
+      <circle cx="16" cy="7.5" r="1.2" fill="#fdd177" />
+    </svg>
+  );
+}

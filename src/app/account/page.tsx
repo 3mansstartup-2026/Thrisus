@@ -27,7 +27,7 @@ export default async function AccountPage({
   return (
     <StorefrontShell wishlistCount={wishlistIds.length}>
       <div className="thrisus-account-page">
-        <div className="thrisus-account-header">
+        <div className="thrisus-account-header thrisus-account-hero">
           <div>
             <h1 id="account-heading">Your Account</h1>
             <p className="auth-lead">

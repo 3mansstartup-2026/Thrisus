@@ -121,6 +121,8 @@ export function ProductDetailView({
             <div className="thrisus-pdp-layout__media">
               <MediaGallery
                 title={product.title}
+                slug={product.slug}
+                categorySlug={product.categorySlug}
                 categoryName={product.categoryName}
                 images={product.images}
                 badgeText={badgeText}

@@ -48,9 +48,12 @@ export function MobileNavDrawer({ open, onClose }: MobileNavDrawerProps) {
         data-testid="mobile-nav-drawer"
       >
         <div className="thrisus-nav-drawer__header">
-          <h2 id="mobile-nav-title" className="thrisus-nav-drawer__title">
-            THRISUS Menu
-          </h2>
+          <div>
+            <h2 id="mobile-nav-title" className="thrisus-nav-drawer__title">
+              THRISUS
+            </h2>
+            <span className="thrisus-brand-submark">Royal Adornments</span>
+          </div>
           <IconButton
             ref={closeButtonRef}
             aria-label="Close navigation menu"

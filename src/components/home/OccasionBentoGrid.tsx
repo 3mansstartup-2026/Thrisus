@@ -1,6 +1,8 @@
+import Image from "next/image";
 import Link from "next/link";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { ChevronRightIcon } from "@/components/ui/icons";
+import { OCCASION_MEDIA_MAP } from "@/lib/catalog/fallback-media";
 
 interface BudgetTierItem {
   id: string;
@@ -40,7 +42,9 @@ interface OccasionCardItem {
   id: string;
   title: string;
   eyebrow: string;
+  description: string;
   href: string;
+  featured?: boolean;
 }
 
 const OCCASION_ITEMS: readonly OccasionCardItem[] = [
@@ -48,25 +52,32 @@ const OCCASION_ITEMS: readonly OccasionCardItem[] = [
     id: "bridal-edit",
     eyebrow: "Muhurtham & Reception",
     title: "The Bridal Edit",
+    description:
+      "Layered Kundan chokers, temple harams, and heirloom bridal suites for wedding ceremonies.",
     href: "/collections?occasion=bridal",
+    featured: true,
   },
   {
     id: "minimal-daily",
     eyebrow: "9-to-5 Minimal",
     title: "Everyday Whisper",
+    description:
+      "Lightweight pearl drops and delicate gold-tone silhouettes made for everyday elegance.",
     href: "/collections?occasion=daily",
   },
   {
     id: "cocktail-soiree",
     eyebrow: "Sangeet & Evening",
     title: "Cocktail Soirée",
+    description:
+      "Sculptural stone cuffs and statement jhumkas catching evening chandelier light.",
     href: "/collections?occasion=festive",
   },
 ] as const;
 
 /**
  * Reference "Shop by Budget" 2x2 white card grid with gold "Explore ->" row,
- * paired cleanly with occasion quick-links below.
+ * paired with the AI Studio 2-column visual occasion bento cards below.
  */
 export function OccasionBentoGrid() {
   return (
@@ -102,21 +113,42 @@ export function OccasionBentoGrid() {
         </div>
       </div>
 
-      <div className="thrisus-occasion-strip" aria-label="Shop by occasion">
-        {OCCASION_ITEMS.map((item) => (
-          <Link
-            key={item.id}
-            href={item.href}
-            className="thrisus-occasion-pill-card"
-            data-testid={`occasion-card-${item.id}`}
-          >
-            <div>
-              <span className="thrisus-occasion-pill-card__eyebrow">{item.eyebrow}</span>
-              <span className="thrisus-occasion-pill-card__title">{item.title}</span>
-            </div>
-            <ChevronRightIcon width={16} height={16} />
-          </Link>
-        ))}
+      <div className="thrisus-bento-grid" aria-label="Shop by occasion">
+        {OCCASION_ITEMS.map((item) => {
+          const mediaUrl = OCCASION_MEDIA_MAP[item.id];
+          return (
+            <Link
+              key={item.id}
+              href={item.href}
+              className={`thrisus-bento-card${
+                item.featured ? " thrisus-bento-card--featured" : ""
+              }`}
+              data-testid={`occasion-card-${item.id}`}
+            >
+              {mediaUrl ? (
+                <Image
+                  src={mediaUrl}
+                  alt=""
+                  fill
+                  loading="eager"
+                  unoptimized
+                  sizes="(max-width: 767px) 92vw, 46vw"
+                  className="thrisus-bento-card__media"
+                />
+              ) : null}
+              <div className="thrisus-bento-card__scrim" aria-hidden="true" />
+              <div className="thrisus-bento-card__content">
+                <span className="thrisus-bento-card__eyebrow">{item.eyebrow}</span>
+                <h3 className="thrisus-bento-card__title">{item.title}</h3>
+                <p className="thrisus-bento-card__desc">{item.description}</p>
+              </div>
+              <span className="thrisus-bento-card__cta">
+                <span>Explore Edit</span>
+                <ChevronRightIcon />
+              </span>
+            </Link>
+          );
+        })}
       </div>
     </section>
   );
