@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { RoyalAuthShell } from "@/components/auth/RoyalAuthShell";
 import { SignUpForm } from "@/components/auth/SignUpForm";
 import { StorefrontShell } from "@/components/layout/StorefrontShell";
 import { sanitizeRedirectPath } from "@/lib/auth/redirects";
@@ -22,18 +23,15 @@ export default async function SignUpPage({
 
   return (
     <StorefrontShell>
-      <div className="thrisus-account-page">
-        <section className="auth-card" aria-labelledby="signup-heading">
-          <div className="thrisus-account-card__head">
-            <h1 id="signup-heading">Create your THRISUS account</h1>
-            <span className="smoke-badge">Create Account</span>
-          </div>
-          <p className="auth-lead">
-            Save delivery addresses and keep your wishlist synced across devices.
-          </p>
-          <SignUpForm nextPath={nextPath} />
-        </section>
-      </div>
+      <RoyalAuthShell
+        eyebrow="ROYAL MEMBER ACCESS"
+        headingId="signup-heading"
+        heading="Join the House of Thrisus"
+        badge="Create Account"
+        lead="Save delivery addresses and keep your wishlist synced across devices."
+      >
+        <SignUpForm nextPath={nextPath} />
+      </RoyalAuthShell>
     </StorefrontShell>
   );
 }

@@ -4304,7 +4304,6 @@ textarea {
   }
 }
 
-
 /* ==========================================================================
  * T4.2 Mobile UAT, Touch Target & Overflow Safeguards (360px+)
  * ========================================================================== */
@@ -4345,4 +4344,499 @@ textarea {
 .thrisus-wishlist-item__title a {
   display: inline-block;
   overflow-wrap: anywhere;
+}
+
+/* --- Royal Member Auth & Account VIP Redesign --- */
+
+.thrisus-auth-shell {
+  gap: 0;
+  padding-top: var(--thrisus-space-2);
+}
+
+.thrisus-auth-hero {
+  max-width: 30rem;
+  width: 100%;
+  margin-inline: auto;
+  padding: 1.125rem 1rem 2rem;
+  border-radius: 1.25rem;
+  background: linear-gradient(155deg, #250045 0%, #3b1a5a 100%);
+  border: 1px solid rgba(253, 209, 119, 0.28);
+  box-shadow: 0 14px 32px rgba(37, 0, 69, 0.22);
+  text-align: center;
+  color: #fdf9f2;
+}
+
+.thrisus-auth-hero__crest {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  margin-bottom: 0.4375rem;
+  border-radius: var(--thrisus-radius-pill);
+  background: rgba(253, 209, 119, 0.14);
+  border: 1px solid rgba(253, 209, 119, 0.45);
+}
+
+.thrisus-auth-hero__eyebrow {
+  margin: 0 0 0.25rem;
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #fdd177;
+}
+
+.thrisus-auth-hero__title {
+  margin: 0 0 0.25rem;
+  font-family: var(--thrisus-font-display);
+  font-size: clamp(1.3125rem, 3.8vw, 1.875rem);
+  font-weight: 700;
+  line-height: 1.15;
+  color: #fdf9f2;
+}
+
+.thrisus-auth-hero__lead {
+  margin: 0 auto;
+  max-width: 24rem;
+  font-size: 0.8125rem;
+  line-height: 1.38;
+  color: rgba(253, 249, 242, 0.82);
+}
+
+.thrisus-auth-card {
+  position: relative;
+  z-index: 2;
+  max-width: 27.5rem;
+  width: calc(100% - 1rem);
+  margin: -1.25rem auto 0;
+  padding: 1.125rem 1rem;
+  border-radius: 1.125rem;
+  background: #ffffff;
+  border: 1px solid rgba(121, 89, 5, 0.2);
+  box-shadow: 0 14px 34px rgba(37, 0, 69, 0.12);
+}
+
+.thrisus-auth-card .auth-form {
+  gap: 0.75rem;
+}
+
+.thrisus-auth-card__badge-row {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 0.5rem;
+}
+
+.thrisus-password-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.thrisus-password-wrap input {
+  width: 100%;
+  padding-right: 3rem;
+}
+
+.thrisus-password-toggle {
+  position: absolute;
+  right: 0.125rem;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 2.75rem;
+  height: 2.75rem;
+  min-width: var(--thrisus-touch-min);
+  min-height: var(--thrisus-touch-min);
+  border: 0;
+  border-radius: var(--thrisus-radius-pill);
+  background: transparent;
+  color: #795905;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.thrisus-password-toggle:hover {
+  color: #250045;
+  background: rgba(253, 209, 119, 0.2);
+}
+
+.thrisus-auth-card input:not([type="checkbox"]):not([type="radio"]) {
+  min-height: 2.875rem;
+  border-radius: 0.75rem;
+  border: 1.5px solid rgba(121, 89, 5, 0.26);
+  background: #fdf9f2;
+  color: #250045;
+}
+
+.thrisus-auth-card input:not([type="checkbox"]):not([type="radio"]):focus {
+  outline: none;
+  border-color: #795905;
+  box-shadow: 0 0 0 3px rgba(253, 209, 119, 0.35);
+}
+
+.thrisus-auth-card input:-webkit-autofill,
+.thrisus-auth-card input:-webkit-autofill:hover,
+.thrisus-auth-card input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px #fdf9f2 inset !important;
+  -webkit-text-fill-color: #250045 !important;
+}
+
+.thrisus-auth-card button[type="submit"] {
+  min-height: 2.875rem;
+  border-radius: 0.75rem;
+  background: #250045;
+  color: #fdf9f2;
+  font-weight: 700;
+}
+
+.thrisus-auth-privileges {
+  max-width: 27.5rem;
+  width: calc(100% - 1rem);
+  margin: 0.875rem auto 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.thrisus-auth-privilege {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.375rem;
+  padding: 0.625rem 0.375rem;
+  border-radius: 0.875rem;
+  background: #fdf9f2;
+  border: 1px solid rgba(121, 89, 5, 0.16);
+  box-shadow: 0 4px 12px rgba(37, 0, 69, 0.04);
+}
+
+.thrisus-auth-privilege__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--thrisus-radius-pill);
+  background: #250045;
+  color: #fdd177;
+  flex-shrink: 0;
+}
+
+.thrisus-auth-privilege__copy h2 {
+  margin: 0;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: #250045;
+}
+
+.thrisus-auth-privilege__copy p {
+  display: none;
+}
+
+
+/* --- Phone-Primary (+91) & Email-Secondary Auth + 6-Digit Verify Code --- */
+
+.thrisus-auth-stack {
+  display: grid;
+  gap: 0.875rem;
+}
+
+.thrisus-auth-switcher {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border-radius: var(--thrisus-radius-pill);
+  background: #fdf9f2;
+  border: 1px solid rgba(121, 89, 5, 0.22);
+}
+
+.thrisus-auth-switcher__btn {
+  min-height: var(--thrisus-touch-min);
+  padding: 0.5rem 0.75rem;
+  border: 0;
+  border-radius: var(--thrisus-radius-pill);
+  background: transparent;
+  color: #4b444f;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 180ms ease, color 180ms ease, box-shadow 180ms ease;
+}
+
+.thrisus-auth-switcher__btn--active {
+  background: #250045;
+  color: #fdd177;
+  box-shadow: 0 4px 12px rgba(37, 0, 69, 0.22);
+}
+
+.thrisus-phone-input-group {
+  display: flex;
+  align-items: stretch;
+  border-radius: 0.75rem;
+  border: 1.5px solid rgba(121, 89, 5, 0.26);
+  background: #fdf9f2;
+  overflow: hidden;
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.thrisus-phone-input-group:focus-within {
+  border-color: #795905;
+  box-shadow: 0 0 0 3px rgba(253, 209, 119, 0.35);
+}
+
+.thrisus-phone-prefix {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding-inline: 0.875rem;
+  background: rgba(37, 0, 69, 0.06);
+  border-right: 1px solid rgba(121, 89, 5, 0.22);
+  color: #250045;
+  font-size: 0.875rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.thrisus-auth-card .thrisus-phone-input-group input {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.thrisus-auth-card .thrisus-phone-input-group input:focus {
+  box-shadow: none;
+}
+
+.thrisus-auth-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.thrisus-auth-inline-link {
+  min-height: var(--thrisus-touch-min);
+  padding: 0 0.25rem;
+  border: 0;
+  background: transparent;
+  color: #795905;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.thrisus-auth-actions-stack {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.thrisus-auth-otp-secondary {
+  min-height: var(--thrisus-touch-min);
+  border-radius: 0.75rem;
+  border: 1.5px solid rgba(37, 0, 69, 0.24);
+  background: #fdf9f2;
+  color: #250045;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.thrisus-auth-divider {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-block: 0.125rem;
+}
+
+.thrisus-auth-divider::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  background: rgba(121, 89, 5, 0.22);
+}
+
+.thrisus-auth-divider span {
+  position: relative;
+  padding-inline: 0.75rem;
+  background: #ffffff;
+  color: #6b6370;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.thrisus-auth-channel-fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.thrisus-auth-channel-fieldset legend {
+  margin-bottom: 0.375rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--thrisus-ink-primary);
+}
+
+.thrisus-auth-channel-grid {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.thrisus-auth-channel-option {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: var(--thrisus-touch-min);
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.75rem;
+  border: 1.5px solid rgba(121, 89, 5, 0.22);
+  background: #fdf9f2;
+  color: #250045;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.thrisus-auth-channel-option--active {
+  border-color: #250045;
+  background: rgba(37, 0, 69, 0.06);
+}
+
+.thrisus-auth-channel-option input[type="radio"] {
+  width: 1.125rem;
+  height: 1.125rem;
+  accent-color: #250045;
+  margin: 0;
+  flex-shrink: 0;
+}
+
+.thrisus-auth-terms {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: var(--thrisus-touch-min);
+  font-size: 0.8125rem;
+  color: #4b444f;
+  cursor: pointer;
+}
+
+.thrisus-auth-terms input[type="checkbox"] {
+  width: 1.25rem;
+  height: 1.25rem;
+  accent-color: #250045;
+  flex-shrink: 0;
+  margin: 0;
+}
+
+.thrisus-auth-terms a {
+  color: #250045;
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.thrisus-otp-panel {
+  display: grid;
+  gap: 1rem;
+}
+
+.thrisus-otp-panel__top {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.thrisus-otp-panel__back {
+  width: 2.75rem;
+  height: 2.75rem;
+  min-width: var(--thrisus-touch-min);
+  min-height: var(--thrisus-touch-min);
+  border-radius: var(--thrisus-radius-pill);
+  border: 1px solid rgba(121, 89, 5, 0.25);
+  background: #fdf9f2;
+  color: #250045;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.thrisus-otp-panel__title {
+  margin: 0 0 0.25rem;
+  font-family: var(--thrisus-font-display);
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #250045;
+}
+
+.thrisus-otp-panel__subtitle {
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: #4b444f;
+}
+
+.thrisus-otp-boxes {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.4375rem;
+}
+
+.thrisus-auth-card .thrisus-otp-box {
+  width: 100%;
+  min-width: 2.75rem;
+  height: 3rem;
+  min-height: 3rem;
+  padding: 0;
+  text-align: center;
+  font-size: 1.125rem;
+  font-weight: 700;
+  border-radius: 0.75rem;
+  border: 1.5px solid rgba(121, 89, 5, 0.28);
+  background: #fdf9f2;
+  color: #250045;
+}
+
+.thrisus-auth-card .thrisus-otp-box:focus {
+  border-color: #250045;
+  box-shadow: 0 0 0 3px rgba(253, 209, 119, 0.35);
+}
+
+.thrisus-otp-panel__resend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  font-size: 0.8125rem;
+  color: #4b444f;
+}
+
+.thrisus-otp-panel__resend-btn {
+  min-height: var(--thrisus-touch-min);
+  padding: 0 0.375rem;
+  border: 0;
+  background: transparent;
+  color: #250045;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.thrisus-otp-panel__resend-btn:disabled {
+  color: #7c7482;
+  text-decoration: none;
+  cursor: default;
 }
