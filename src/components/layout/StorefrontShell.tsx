@@ -37,13 +37,9 @@ export interface StorefrontShellProps {
   children: ReactNode;
   bagCount?: number;
   wishlistCount?: number;
+  fullBleed?: boolean;
 }
 
-/**
- * Shared public storefront layout shell integrating AnnouncementBar, sticky Header,
- * accessible MobileNavDrawer & SearchDrawer, semantic `<main>`, Footer, and
- * MobileBottomNav while preserving Server Component children.
- */
 function buildQuickAddKey(): string {
   return `quick-${globalThis.crypto.randomUUID()}`;
 }
@@ -59,10 +55,16 @@ async function readCartTotalQuantity(res: Response): Promise<number | null> {
     : null;
 }
 
+/**
+ * Shared public storefront layout shell integrating AnnouncementBar, sticky Header,
+ * accessible MobileNavDrawer & SearchDrawer, semantic `<main>`, Footer, and
+ * MobileBottomNav while preserving Server Component children.
+ */
 export function StorefrontShell({
   children,
   bagCount = 0,
   wishlistCount = 0,
+  fullBleed = false,
 }: StorefrontShellProps) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
@@ -181,8 +183,12 @@ export function StorefrontShell({
           {liveNotice}
         </div>
 
-        <main id="main-content" className="thrisus-main" tabIndex={-1}>
-          <Container>{children}</Container>
+        <main
+          id="main-content"
+          className={fullBleed ? "thrisus-main thrisus-main--bleed" : "thrisus-main"}
+          tabIndex={-1}
+        >
+          {fullBleed ? children : <Container>{children}</Container>}
         </main>
 
         <Footer />

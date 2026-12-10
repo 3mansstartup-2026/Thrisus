@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { StorefrontShell } from "@/components/layout/StorefrontShell";
+import { Container } from "@/components/ui/Container";
 import { BridalStylistBanner } from "@/components/home/BridalStylistBanner";
 import { CategoryScroller } from "@/components/home/CategoryScroller";
 import { FeaturedProductsSection } from "@/components/home/FeaturedProductsSection";
@@ -9,6 +10,7 @@ import { HeroBanner } from "@/components/home/HeroBanner";
 import { OccasionBentoGrid } from "@/components/home/OccasionBentoGrid";
 import { SparkleReelSection } from "@/components/home/SparkleReelSection";
 import { TestimonialsSection } from "@/components/home/TestimonialsSection";
+import { ThrisusPromiseSection } from "@/components/home/ThrisusPromiseSection";
 import { TrustRibbon } from "@/components/home/TrustRibbon";
 import {
   PREVIEW_CATEGORIES,
@@ -65,6 +67,7 @@ async function loadHomeCatalog(): Promise<{
 
 async function HomeCatalogSections() {
   const { categories, products, isPreviewFallback } = await loadHomeCatalog();
+  const newArrivals = [...products].reverse().slice(0, 4);
 
   return (
     <>
@@ -72,28 +75,46 @@ async function HomeCatalogSections() {
       <FeaturedProductsSection
         products={products}
         isPreviewFallback={isPreviewFallback}
+        title="Bestsellers"
+        subtitle="Curated royal adornments with transparent INR pricing"
       />
+      <BridalStylistBanner />
       <OccasionBentoGrid />
+      <FeaturedProductsSection
+        id="new-arrivals"
+        headingId="new-arrivals-heading"
+        testId="home-new-arrivals"
+        title="New Arrivals"
+        subtitle="Fresh from our artisan curation"
+        viewAllHref="/collections/new-arrivals"
+        products={newArrivals}
+        isPreviewFallback={isPreviewFallback}
+        showNotice={false}
+        cardTestIdPrefix="new-arrival-"
+      />
+      <TestimonialsSection />
       <SparkleReelSection products={products} />
+      <ThrisusPromiseSection />
     </>
   );
 }
 
 /**
- * THRISUS Royal Adornments home storefront page (T1.2).
+ * THRISUS Royal Adornments home storefront page combining the full-bleed hero,
+ * floating trust strip, catalog sections, lookbook reels, and Thrisus Promise.
  */
 export default function StorefrontHomePage() {
   return (
-    <StorefrontShell>
+    <StorefrontShell fullBleed>
       <HeroBanner />
 
-      <Suspense fallback={<HomeCatalogSkeleton />}>
-        <HomeCatalogSections />
-      </Suspense>
+      <Container>
+        <TrustRibbon />
 
-      <TrustRibbon />
-      <BridalStylistBanner />
-      <TestimonialsSection />
+        <Suspense fallback={<HomeCatalogSkeleton />}>
+          <HomeCatalogSections />
+        </Suspense>
+      </Container>
     </StorefrontShell>
   );
 }

@@ -21,6 +21,7 @@ interface AdminNavItem {
 
 const ADMIN_NAV_ITEMS: readonly AdminNavItem[] = [
   { href: "/admin", label: "Overview", permission: "admin_access" },
+  { href: "/admin/monitoring", label: "Monitoring", permission: "admin_access" },
   {
     href: "/admin/orders",
     label: "Order Lookup",

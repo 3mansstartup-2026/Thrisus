@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { ZodError } from "zod";
+import { logStructuredEvent } from "@/lib/observability/logger";
 import { OrderServiceError } from "./service";
 
 export const ORDER_RESPONSE_HEADERS = {
@@ -29,6 +30,16 @@ export function handleOrderApiError(err: unknown): NextResponse {
   }
 
   if (err instanceof OrderServiceError) {
+    if (err.status >= 500 || err.code === "PAYMENT_GATEWAY_ERROR") {
+      logStructuredEvent({
+        level: "error",
+        event: "order.service_error",
+        route: "/api/orders",
+        provider: err.code.includes("PAYMENT") ? "razorpay" : "internal",
+        status: err.status,
+        safeErrorCode: err.code,
+      });
+    }
     return NextResponse.json(
       {
         ok: false,
@@ -40,6 +51,15 @@ export function handleOrderApiError(err: unknown): NextResponse {
       { status: err.status, headers: ORDER_RESPONSE_HEADERS }
     );
   }
+
+  logStructuredEvent({
+    level: "error",
+    event: "order.unhandled_error",
+    route: "/api/orders",
+    provider: "internal",
+    status: 500,
+    safeErrorCode: "ORDER_PROCESSING_ERROR",
+  });
 
   return NextResponse.json(
     {

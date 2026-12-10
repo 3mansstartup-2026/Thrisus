@@ -1,42 +1,59 @@
+import Link from "next/link";
 import { Button } from "@/components/ui/Button";
 import { SectionHeading } from "@/components/ui/SectionHeading";
+import { ChevronRightIcon } from "@/components/ui/icons";
 import { ProductCard } from "@/components/home/ProductCard";
 import type { PublicProductCardDTO } from "@/lib/catalog/types";
 
 export interface FeaturedProductsSectionProps {
   products: readonly PublicProductCardDTO[];
   isPreviewFallback: boolean;
+  id?: string;
+  headingId?: string;
+  testId?: string;
+  title?: string;
+  subtitle?: string;
+  viewAllHref?: string;
+  showNotice?: boolean;
+  cardTestIdPrefix?: string;
 }
 
 /**
- * Bestsellers & Featured Adornments grid: 2 columns on 360px/390px mobile,
- * 3 columns on tablet, 4 columns on desktop. Handles empty and unavailable
- * catalog states cleanly without crashing SSR.
+ * Reusable 2-column mobile -> 3-col tablet -> 4-col desktop showcase grid for
+ * Bestsellers and New Arrivals matching the reference section anatomy.
  */
 export function FeaturedProductsSection({
   products,
   isPreviewFallback,
+  id = "featured-adornments",
+  headingId = "featured-adornments-heading",
+  testId = "home-featured-products",
+  title = "Bestsellers",
+  subtitle = "Curated royal adornments with transparent INR pricing",
+  viewAllHref = "/collections",
+  showNotice = true,
+  cardTestIdPrefix = "",
 }: FeaturedProductsSectionProps) {
   return (
     <section
-      id="featured-adornments"
+      id={id}
       className="thrisus-home-section"
-      aria-labelledby="featured-adornments-heading"
-      data-testid="home-featured-products"
+      aria-labelledby={headingId}
+      data-testid={testId}
     >
       <SectionHeading
-        id="featured-adornments-heading"
-        eyebrow="Curated Selection"
-        title="Bestsellers & Featured Adornments"
-        subtitle="Transparent INR pricing, curated finishes, and ready-to-style silhouettes."
+        id={headingId}
+        title={title}
+        subtitle={subtitle}
         action={
-          <Button href="/collections" variant="outline" size="sm">
-            View All
-          </Button>
+          <Link href={viewAllHref} className="thrisus-section-action-link">
+            <span>View all</span>
+            <ChevronRightIcon width={16} height={16} />
+          </Link>
         }
       />
 
-      {isPreviewFallback ? (
+      {showNotice && isPreviewFallback ? (
         <p className="thrisus-catalog-notice" role="status">
           Preview Catalog Mode: displaying synthetic seed fixtures while live
           Supabase catalog credentials are not configured in this environment.
@@ -64,9 +81,10 @@ export function FeaturedProductsSection({
         <div className="thrisus-product-grid">
           {products.map((product, idx) => (
             <ProductCard
-              key={product.id}
+              key={`${testId}-${product.id}`}
               product={product}
-              priorityImage={idx < 2}
+              priorityImage={idx < 2 && showNotice}
+              testIdPrefix={cardTestIdPrefix}
             />
           ))}
         </div>

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { ZodError } from "zod";
 import { ADMIN_RESPONSE_HEADERS } from "@/lib/admin/guards";
+import { logStructuredEvent } from "@/lib/observability/logger";
 import { OrderServiceError } from "@/lib/orders/service";
 import { ShippingServiceError } from "./service";
 
@@ -31,6 +32,21 @@ export function handleShippingApiError(
   }
 
   if (err instanceof ShippingServiceError) {
+    if (
+      err.status >= 500 ||
+      err.code === "PROVIDER_ERROR" ||
+      err.code === "RECONCILIATION_REQUIRED" ||
+      err.code === "INVALID_WEBHOOK_AUTH"
+    ) {
+      logStructuredEvent({
+        level: err.status >= 500 ? "error" : "warn",
+        event: "shipping.service_error",
+        route: "/api/shipping",
+        provider: "shiprocket",
+        status: err.status,
+        safeErrorCode: err.code,
+      });
+    }
     return NextResponse.json(
       {
         ok: false,
@@ -55,6 +71,15 @@ export function handleShippingApiError(
       { status: err.status, headers }
     );
   }
+
+  logStructuredEvent({
+    level: "error",
+    event: "shipping.unhandled_error",
+    route: "/api/shipping",
+    provider: "shiprocket",
+    status: 500,
+    safeErrorCode: "SHIPPING_PROCESSING_ERROR",
+  });
 
   return NextResponse.json(
     {

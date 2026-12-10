@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { logStructuredEvent } from "@/lib/observability/logger";
 import {
   handleOrderApiError,
   ORDER_RESPONSE_HEADERS,
@@ -8,11 +9,21 @@ import { processRazorpayWebhook } from "@/lib/payments/razorpay";
 export const dynamic = "force-dynamic";
 
 export async function POST(request: NextRequest) {
+  const requestId = request.headers.get("x-request-id") ?? crypto.randomUUID();
   let rawBody: string;
   try {
     // Must read the exact unparsed body string for HMAC-SHA256 verification
     rawBody = await request.text();
   } catch {
+    logStructuredEvent({
+      level: "warn",
+      event: "razorpay.webhook_body_unreadable",
+      route: "/api/webhooks/razorpay",
+      requestId,
+      provider: "razorpay",
+      status: 400,
+      safeErrorCode: "INVALID_WEBHOOK_BODY",
+    });
     return NextResponse.json(
       {
         ok: false,
@@ -30,6 +41,7 @@ export async function POST(request: NextRequest) {
       rawBody,
       signatureHeader: request.headers.get("x-razorpay-signature"),
       eventIdHeader: request.headers.get("x-razorpay-event-id"),
+      requestId,
     });
 
     return NextResponse.json(

@@ -4,6 +4,7 @@ import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode, Ref } from 
 interface SharedIconButtonProps {
   "aria-label": string;
   badgeCount?: number;
+  badgeTone?: "gold" | "wishlist";
   className?: string;
   children: ReactNode;
 }
@@ -26,12 +27,17 @@ export type IconButtonProps = IconButtonActionProps | IconButtonLinkProps;
  * Touch-safe icon control (>= 44x44 CSS px) requiring an explicit `aria-label`.
  */
 export function IconButton(props: IconButtonProps) {
-  const { badgeCount, className, children, ...rest } = props;
+  const { badgeCount, badgeTone = "gold", className, children, ...rest } = props;
   const classes = ["thrisus-icon-btn", className ?? ""].filter(Boolean).join(" ");
 
   const badge =
     typeof badgeCount === "number" && badgeCount > 0 ? (
-      <span className="thrisus-icon-btn__count" aria-hidden="true">
+      <span
+        className={`thrisus-icon-btn__count${
+          badgeTone === "wishlist" ? " thrisus-icon-btn__count--wishlist" : ""
+        }`}
+        aria-hidden="true"
+      >
         {badgeCount > 99 ? "99+" : badgeCount}
       </span>
     ) : null;

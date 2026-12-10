@@ -1,5 +1,8 @@
+import Image from "next/image";
 import Link from "next/link";
 import { SectionHeading } from "@/components/ui/SectionHeading";
+import { ChevronRightIcon } from "@/components/ui/icons";
+import { resolveCategoryImageUrl } from "@/lib/catalog/fallback-media";
 import type { PublicCategoryDTO } from "@/lib/catalog/types";
 
 export interface CategoryScrollerProps {
@@ -7,9 +10,8 @@ export interface CategoryScrollerProps {
 }
 
 /**
- * Arch-framed horizontal category scroller linking directly to collection slugs.
- * Horizontal overflow is isolated to `.thrisus-category-strip` so the page
- * maintains zero document-level horizontal overflow on 360px/390px viewports.
+ * Circular medallion horizontal category strip linking directly to collection slugs,
+ * paired with a "View all ->" collections shortcut cleanly aligned to the right.
  */
 export function CategoryScroller({ categories }: CategoryScrollerProps) {
   if (categories.length === 0) {
@@ -18,37 +20,53 @@ export function CategoryScroller({ categories }: CategoryScrollerProps) {
 
   return (
     <section
-      className="thrisus-home-section"
+      className="thrisus-home-section thrisus-home-section--categories"
       aria-labelledby="curated-categories-heading"
       data-testid="home-categories"
     >
       <SectionHeading
         id="curated-categories-heading"
-        eyebrow="Curated Vault"
         title="Shop by Category"
-        subtitle="Explore royal silhouettes crafted across necklaces, bridal chokers, earrings, and bangles."
+        subtitle="Handcrafted regal adornments"
+        action={
+          <Link href="/collections" className="thrisus-section-action-link">
+            <span>View all</span>
+            <ChevronRightIcon width={16} height={16} />
+          </Link>
+        }
       />
 
       <ul className="thrisus-category-strip" aria-label="Jewelry categories">
-        {categories.map((category, index) => (
-          <li key={category.id} className="thrisus-category-strip__item">
-            <Link
-              href={`/collections/${encodeURIComponent(category.slug)}`}
-              className="thrisus-category-arch"
-              data-testid={`category-link-${category.slug}`}
-            >
-              <span className="thrisus-category-arch__frame" aria-hidden="true">
-                <span className="thrisus-category-arch__monogram">
-                  {category.name.slice(0, 2).toUpperCase()}
+        {categories.map((category) => {
+          const imageUrl = resolveCategoryImageUrl(category.slug, category.imageUrl);
+          const isLocal = imageUrl.startsWith("/images/thrisus/");
+          return (
+            <li key={category.id} className="thrisus-category-strip__item">
+              <Link
+                href={`/collections/${encodeURIComponent(category.slug)}`}
+                className="thrisus-category-medallion"
+                data-testid={`category-link-${category.slug}`}
+              >
+                <span className="thrisus-category-medallion__ring" aria-hidden="true">
+                  <span className="thrisus-category-medallion__media">
+                    <Image
+                      src={imageUrl}
+                      alt=""
+                      fill
+                      loading="eager"
+                      unoptimized={isLocal}
+                      sizes="(max-width: 767px) 88px, 108px"
+                      className="thrisus-category-medallion__img"
+                    />
+                  </span>
                 </span>
-                <span className="thrisus-category-arch__index">
-                  {String(index + 1).padStart(2, "0")}
+                <span className="thrisus-category-medallion__label">
+                  {category.name}
                 </span>
-              </span>
-              <span className="thrisus-category-arch__label">{category.name}</span>
-            </Link>
-          </li>
-        ))}
+              </Link>
+            </li>
+          );
+        })}
       </ul>
     </section>
   );

@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { NextResponse } from "next/server";
 import { buildSignInRedirectPath } from "@/lib/auth/redirects";
 import { getCurrentSessionContext, type SessionContext } from "@/lib/auth/session";
+import { logStructuredEvent } from "@/lib/observability/logger";
 import type { StaffRole } from "@/types/database.types";
 import { hasAdminPermission, type AdminPermission } from "./permissions";
 
@@ -71,6 +72,15 @@ export async function requireAdminApiAccess(
 ): Promise<AdminApiCheckResult> {
   const session = await getCurrentSessionContext();
   if (!session) {
+    logStructuredEvent({
+      level: "warn",
+      event: "admin.auth_denied",
+      route: "/api/admin",
+      provider: "internal",
+      status: 401,
+      safeErrorCode: "SESSION_REQUIRED",
+      meta: { requiredPermission },
+    });
     return {
       ok: false,
       response: NextResponse.json(
@@ -90,6 +100,18 @@ export async function requireAdminApiAccess(
     !session.staffRole ||
     !hasAdminPermission(session.staffRole, requiredPermission)
   ) {
+    logStructuredEvent({
+      level: "warn",
+      event: "admin.rbac_forbidden",
+      route: "/api/admin",
+      provider: "internal",
+      status: 403,
+      safeErrorCode: "FORBIDDEN",
+      meta: {
+        requiredPermission,
+        actorRole: session.staffRole ?? "customer",
+      },
+    });
     return {
       ok: false,
       response: NextResponse.json(
