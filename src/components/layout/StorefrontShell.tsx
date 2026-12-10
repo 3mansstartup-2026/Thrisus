@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import {
   createContext,
   useCallback,
@@ -19,15 +20,17 @@ import { Container } from "@/components/ui/Container";
 
 interface StorefrontPreviewContextValue {
   addPreviewItem: (productTitle: string, productId?: string) => void;
+  startRouteNavigation: (targetHref?: string) => void;
 }
 
 const StorefrontPreviewContext = createContext<StorefrontPreviewContextValue>({
   addPreviewItem: () => {},
+  startRouteNavigation: () => {},
 });
 
 /**
- * Provides optimistic bag feedback to child storefront cards and synchronizes
- * cart item additions with `/api/cart/items`.
+ * Provides optimistic bag feedback and instant route-transition progress hooks
+ * to storefront shell and child cards.
  */
 export function useStorefrontPreview(): StorefrontPreviewContextValue {
   return useContext(StorefrontPreviewContext);
@@ -66,8 +69,10 @@ export function StorefrontShell({
   wishlistCount = 0,
   fullBleed = false,
 }: StorefrontShellProps) {
+  const pathname = usePathname();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [navPendingPath, setNavPendingPath] = useState<string | null>(null);
   const [syncedBagCount, setSyncedBagCount] = useState<number | null>(null);
   const [previewBagCount, setPreviewBagCount] = useState(0);
   const [liveNotice, setLiveNotice] = useState("");
@@ -98,6 +103,18 @@ export function StorefrontShell({
       window.removeEventListener("thrisus:cart-updated", onCartUpdated);
     };
   }, [bagCount]);
+
+  const startRouteNavigation = useCallback(
+    (targetHref?: string) => {
+      if (targetHref && targetHref === pathname) {
+        return;
+      }
+      setNavPendingPath(pathname);
+    },
+    [pathname]
+  );
+
+  const isRoutePending = navPendingPath !== null && navPendingPath === pathname;
 
   const captureFocusTrigger = () => {
     if (document.activeElement instanceof HTMLElement) {
@@ -162,8 +179,17 @@ export function StorefrontShell({
   const displayedBagCount = (syncedBagCount ?? bagCount) + previewBagCount;
 
   return (
-    <StorefrontPreviewContext.Provider value={{ addPreviewItem }}>
+    <StorefrontPreviewContext.Provider
+      value={{ addPreviewItem, startRouteNavigation }}
+    >
       <div className="thrisus-shell">
+        <div
+          className={`thrisus-route-progress${
+            isRoutePending ? " thrisus-route-progress--active" : ""
+          }`}
+          aria-hidden="true"
+        />
+
         <a href="#main-content" className="thrisus-skip-link">
           Skip to main content
         </a>
