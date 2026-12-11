@@ -355,13 +355,32 @@ textarea {
   padding-bottom: calc(5.25rem + var(--thrisus-safe-bottom));
 }
 
+@keyframes thrisus-main-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 .thrisus-main {
   flex: 1 0 auto;
   padding-block: var(--thrisus-space-3) var(--thrisus-space-8);
 }
 
+.thrisus-main > * {
+  animation: thrisus-main-fade-in 180ms ease-out;
+}
+
 .thrisus-main--bleed {
   padding-block: 0 var(--thrisus-space-8);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .thrisus-main > * {
+    animation: none;
+  }
 }
 
 .thrisus-announcement {
@@ -1074,10 +1093,35 @@ textarea {
   border-top: 1px solid rgba(230, 226, 219, 0.85);
 }
 
-.thrisus-bottom-nav__wave-svg {
-  width: 100%;
+.thrisus-bottom-nav__notch-slider {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -100%;
+  width: 300%;
+  display: flex;
+  align-items: stretch;
+  transform: translate3d(calc((var(--thrisus-bottom-idx, 0) - 2) * (20% / 3)), 0, 0);
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.thrisus-bottom-nav__wing {
+  flex: 1 1 0;
+  background: #fdf9f2;
+  border-top: 1.25px solid rgba(230, 226, 219, 0.92);
+}
+
+.thrisus-bottom-nav__notch-svg {
+  width: 10rem;
   height: 100%;
+  flex: 0 0 10rem;
   display: block;
+}
+
+.thrisus-bottom-nav[data-dragging="true"] .thrisus-bottom-nav__notch-slider,
+.thrisus-bottom-nav[data-dragging="true"] .thrisus-bottom-nav__icon-wrap {
+  transition: none;
 }
 
 .thrisus-bottom-nav__list {
@@ -1978,9 +2022,9 @@ textarea {
   height: 4.25rem;
   padding: 2px;
   border-radius: var(--thrisus-radius-pill);
-  background: var(--thrisus-surface-primary);
-  border: 2px solid rgba(121, 89, 5, 0.3);
-  box-shadow: 0 2px 8px rgba(37, 0, 69, 0.06);
+  background: #fdf9f2;
+  border: 2px solid rgba(121, 89, 5, 0.36);
+  box-shadow: 0 4px 12px rgba(37, 0, 69, 0.08);
   transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
 }
 
@@ -2096,18 +2140,20 @@ textarea {
 
 .thrisus-product-card__wish {
   position: absolute;
-  top: 0.4375rem;
-  right: 0.4375rem;
+  top: 0.375rem;
+  right: 0.375rem;
   z-index: 3;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 2rem;
-  height: 2rem;
+  width: 2.75rem;
+  height: 2.75rem;
+  min-width: var(--thrisus-touch-min);
+  min-height: var(--thrisus-touch-min);
   border-radius: var(--thrisus-radius-pill);
-  background: rgba(255, 255, 255, 0.92);
+  background: rgba(253, 249, 242, 0.94);
   color: var(--thrisus-brand-plum-deep);
-  border: 1px solid rgba(230, 226, 219, 0.8);
+  border: 1px solid rgba(121, 89, 5, 0.24);
   text-decoration: none;
   box-shadow: var(--thrisus-shadow-sm);
 }
@@ -2507,11 +2553,12 @@ textarea {
 }
 
 .thrisus-reel-card__play-pill {
-  padding: 0.2rem 0.5rem;
+  padding: 0.25rem 0.625rem;
   border-radius: var(--thrisus-radius-pill);
-  background: rgba(252, 251, 249, 0.18);
+  background: rgba(37, 0, 69, 0.82);
   backdrop-filter: blur(6px);
-  color: #ffffff;
+  border: 1px solid rgba(253, 209, 119, 0.45);
+  color: #fdd177;
   font-size: 0.625rem;
   font-weight: 700;
   letter-spacing: 0.03em;
@@ -2589,8 +2636,8 @@ textarea {
   padding: 0.875rem;
   border-radius: var(--thrisus-radius-lg);
   background: var(--thrisus-surface-primary);
-  border: 1px solid rgba(230, 226, 219, 0.55);
-  box-shadow: var(--thrisus-shadow-md);
+  border: 1px solid rgba(121, 89, 5, 0.18);
+  box-shadow: 0 8px 24px rgba(37, 0, 69, 0.08);
 }
 
 .thrisus-trust-float__item {
@@ -2645,6 +2692,7 @@ textarea {
   padding: var(--thrisus-space-5);
   border-radius: var(--thrisus-radius-lg);
   background: linear-gradient(150deg, #250045 0%, #3b1a5a 100%);
+  border: 1px solid rgba(253, 209, 119, 0.3);
   color: var(--thrisus-ink-on-plum);
   box-shadow: var(--thrisus-shadow-md);
 }
@@ -2711,8 +2759,8 @@ textarea {
   margin: 0;
   padding: var(--thrisus-space-4);
   border-radius: var(--thrisus-radius-md);
-  background: var(--thrisus-surface-primary);
-  border: 1px solid rgba(230, 226, 219, 0.65);
+  background: #fdf9f2;
+  border: 1px solid rgba(121, 89, 5, 0.18);
   box-shadow: var(--thrisus-shadow-sm);
   display: flex;
   flex-direction: column;
@@ -2834,7 +2882,98 @@ textarea {
   max-width: 26ch;
 }
 
-/* --- Skeletons --- */
+/* --- Skeletons & Royal Shimmer --- */
+@keyframes thrisus-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.thrisus-shimmer-surface,
+.thrisus-shimmer-block,
+.thrisus-skeleton-arch,
+.thrisus-skeleton-card__media,
+.thrisus-skeleton-card__line,
+.thrisus-plp-skeleton__header,
+.thrisus-plp-skeleton__bar,
+.thrisus-pdp-skeleton__topbar,
+.thrisus-pdp-skeleton__media,
+.thrisus-pdp-skeleton__line,
+.thrisus-pdp-skeleton__pills,
+.thrisus-pdp-skeleton__buybar {
+  background: linear-gradient(
+    90deg,
+    #fdf9f2 0%,
+    #f5f0f9 50%,
+    #fdf9f2 100%
+  );
+  background-size: 200% 100%;
+  animation: thrisus-shimmer 1.5s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .thrisus-shimmer-surface,
+  .thrisus-shimmer-block,
+  .thrisus-skeleton-arch,
+  .thrisus-skeleton-card__media,
+  .thrisus-skeleton-card__line,
+  .thrisus-plp-skeleton__header,
+  .thrisus-plp-skeleton__bar,
+  .thrisus-pdp-skeleton__topbar,
+  .thrisus-pdp-skeleton__media,
+  .thrisus-pdp-skeleton__line,
+  .thrisus-pdp-skeleton__pills,
+  .thrisus-pdp-skeleton__buybar {
+    animation: none;
+  }
+}
+
+.thrisus-shimmer-block {
+  border-radius: var(--thrisus-radius-md);
+  border: 1px solid rgba(121, 89, 5, 0.16);
+}
+
+.thrisus-shimmer-block--header {
+  height: 4.5rem;
+}
+
+.thrisus-shimmer-block--ribbon {
+  height: 2.75rem;
+}
+
+.thrisus-shimmer-block--pills {
+  height: 2.75rem;
+  border-radius: var(--thrisus-radius-pill);
+}
+
+.thrisus-shimmer-block--cta {
+  height: 2.75rem;
+  border-radius: var(--thrisus-radius-md);
+}
+
+.thrisus-shimmer-block--summary {
+  height: 11rem;
+  border-radius: 1rem;
+}
+
+.thrisus-shimmer-block--topbar {
+  height: 4rem;
+  border-radius: 1.125rem;
+}
+
+.thrisus-shimmer-block--profile-card {
+  height: 14rem;
+  border-radius: 1.5rem;
+}
+
+.thrisus-shimmer-block--menu-card {
+  height: 12rem;
+  border-radius: 1rem;
+}
+
 .thrisus-skeleton-stack {
   display: grid;
   gap: var(--thrisus-space-6);
@@ -2851,7 +2990,7 @@ textarea {
   flex: 0 0 4.25rem;
   height: 4.25rem;
   border-radius: var(--thrisus-radius-pill);
-  background: var(--thrisus-surface-soft);
+  border: 1px solid rgba(121, 89, 5, 0.16);
 }
 
 .thrisus-skeleton-card {
@@ -2859,20 +2998,18 @@ textarea {
   gap: var(--thrisus-space-2);
   padding: var(--thrisus-space-3);
   border-radius: var(--thrisus-radius-md);
-  background: var(--thrisus-surface-primary);
-  border: 1px solid var(--thrisus-border-subtle);
+  background: #ffffff;
+  border: 1px solid rgba(121, 89, 5, 0.16);
 }
 
 .thrisus-skeleton-card__media {
   aspect-ratio: 4 / 5;
   border-radius: var(--thrisus-radius-sm);
-  background: var(--thrisus-surface-soft);
 }
 
 .thrisus-skeleton-card__line {
   height: 0.875rem;
   border-radius: var(--thrisus-radius-sm);
-  background: var(--thrisus-surface-soft);
 }
 
 .thrisus-skeleton-card__line--wide {
@@ -3069,10 +3206,10 @@ textarea {
   gap: var(--thrisus-space-3);
   min-height: var(--thrisus-touch-min);
   padding: 0.625rem 0;
-  background: rgba(253, 249, 242, 0.95);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border-bottom: 1px solid rgba(230, 226, 219, 0.5);
+  background: rgba(253, 249, 242, 0.94);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(121, 89, 5, 0.2);
 }
 
 .thrisus-plp-toolbar__left {
@@ -3090,12 +3227,12 @@ textarea {
   min-width: var(--thrisus-touch-min);
   padding: 0.5rem 0.875rem;
   border-radius: var(--thrisus-radius-md);
-  border: 1px solid rgba(230, 226, 219, 0.6);
+  border: 1px solid rgba(121, 89, 5, 0.24);
   background: var(--thrisus-surface-primary);
   color: var(--thrisus-brand-plum);
   font-size: 0.8125rem;
   font-weight: 600;
-  box-shadow: 0 2px 8px rgba(59, 26, 90, 0.06);
+  box-shadow: 0 2px 8px rgba(37, 0, 69, 0.06);
   cursor: pointer;
 }
 
@@ -3134,12 +3271,12 @@ textarea {
   max-width: 11.5rem;
   padding: 0.5rem 0.75rem;
   border-radius: var(--thrisus-radius-md);
-  border: 1px solid rgba(230, 226, 219, 0.6);
+  border: 1px solid rgba(121, 89, 5, 0.24);
   background: var(--thrisus-surface-primary);
   color: var(--thrisus-ink-primary);
   font-size: 0.8125rem;
   font-weight: 500;
-  box-shadow: 0 2px 8px rgba(59, 26, 90, 0.06);
+  box-shadow: 0 2px 8px rgba(37, 0, 69, 0.06);
   cursor: pointer;
 }
 
@@ -3169,18 +3306,18 @@ textarea {
   min-height: var(--thrisus-touch-min);
   padding: 0.375rem 0.75rem;
   border-radius: var(--thrisus-radius-pill);
-  background: var(--thrisus-surface-container);
-  border: 1px solid var(--thrisus-border-subtle);
-  color: var(--thrisus-brand-plum);
+  background: #3b1a5a;
+  border: 1px solid rgba(253, 209, 119, 0.35);
+  color: #fdd177;
   font-size: var(--thrisus-text-xs);
-  font-weight: 500;
+  font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+  box-shadow: 0 2px 6px rgba(37, 0, 69, 0.14);
 }
 
 .thrisus-filter-chip:hover {
-  background: var(--thrisus-surface-tint);
+  background: #250045;
 }
 
 .thrisus-filter-chip--clear {
@@ -3231,7 +3368,8 @@ textarea {
   display: flex;
   flex-direction: column;
   border-radius: 1.5rem 1.5rem 0 0;
-  background: var(--thrisus-surface-primary);
+  border-top: 1.5px solid rgba(121, 89, 5, 0.28);
+  background: #fdf9f2;
   box-shadow: var(--thrisus-shadow-lg);
 }
 
@@ -3310,6 +3448,16 @@ textarea {
   background: var(--thrisus-surface-soft);
 }
 
+.thrisus-filter-option:has(input:checked) {
+  background: #3b1a5a;
+  color: #fdd177;
+  font-weight: 600;
+}
+
+.thrisus-filter-option:has(input:checked) input {
+  accent-color: #fdd177;
+}
+
 .thrisus-filter-option input {
   width: 1.125rem;
   height: 1.125rem;
@@ -3322,8 +3470,14 @@ textarea {
   gap: var(--thrisus-space-3);
   padding: var(--thrisus-space-3) var(--thrisus-space-4)
     calc(var(--thrisus-space-3) + var(--thrisus-safe-bottom));
-  border-top: 1px solid var(--thrisus-border-subtle);
-  background: var(--thrisus-surface-primary);
+  border-top: 1px solid rgba(121, 89, 5, 0.2);
+  background: #fdf9f2;
+}
+
+.thrisus-filter-sheet__footer .thrisus-btn--primary {
+  background: #250045;
+  color: #fdd177;
+  border: 1px solid rgba(253, 209, 119, 0.45);
 }
 
 .thrisus-plp__empty-actions {
@@ -3702,8 +3856,8 @@ textarea {
   padding: var(--thrisus-space-4);
   border-radius: var(--thrisus-radius-md);
   background: var(--thrisus-surface-primary);
-  border: 1px solid rgba(230, 226, 219, 0.55);
-  box-shadow: var(--thrisus-shadow-sm);
+  border: 1px solid rgba(121, 89, 5, 0.18);
+  box-shadow: 0 4px 14px rgba(37, 0, 69, 0.05);
 }
 
 .thrisus-pdp-section__label {
@@ -3753,8 +3907,9 @@ textarea {
 }
 
 .thrisus-pdp-swatch-btn--selected {
-  border-color: var(--thrisus-accent-gold);
-  background: var(--thrisus-surface-soft);
+  border-color: #250045;
+  background: #fdf9f2;
+  box-shadow: 0 0 0 2px rgba(253, 209, 119, 0.5);
   box-shadow: 0 0 0 2px rgba(121, 89, 5, 0.25);
 }
 
@@ -3792,11 +3947,11 @@ textarea {
   gap: var(--thrisus-space-3);
   padding: 0.625rem var(--thrisus-space-4)
     calc(0.625rem + var(--thrisus-safe-bottom));
-  background: rgba(255, 255, 255, 0.95);
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
-  border-top: 1px solid rgba(230, 226, 219, 0.7);
-  box-shadow: 0 -8px 24px rgba(59, 26, 90, 0.08);
+  background: rgba(253, 249, 242, 0.94);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-top: 1px solid rgba(121, 89, 5, 0.24);
+  box-shadow: 0 -8px 24px rgba(37, 0, 69, 0.1);
 }
 
 .thrisus-pdp-buybar__pricing {
@@ -3826,19 +3981,19 @@ textarea {
   min-height: 3rem;
   padding: 0.75rem 1rem;
   border-radius: var(--thrisus-radius-md);
-  border: 0;
-  background: var(--thrisus-accent-gold);
-  color: #ffffff;
+  border: 1px solid rgba(253, 209, 119, 0.45);
+  background: #250045;
+  color: #fdd177;
   font-size: 0.875rem;
   font-weight: 700;
   letter-spacing: 0.03em;
-  box-shadow: 0 8px 20px rgba(121, 89, 5, 0.25);
+  box-shadow: 0 8px 20px rgba(37, 0, 69, 0.24);
   cursor: pointer;
   transition: background-color 150ms ease, transform 150ms ease;
 }
 
 .thrisus-pdp-buybar__cta:hover:not(:disabled) {
-  background: var(--thrisus-accent-gold-hover);
+  background: #3b1a5a;
 }
 
 .thrisus-pdp-buybar__cta:disabled {
@@ -4010,12 +4165,14 @@ textarea {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.625rem 1rem;
+  padding: 0.75rem 1rem;
   border-radius: var(--thrisus-radius-md);
-  background: var(--thrisus-brand-plum-container);
-  color: var(--thrisus-accent-gold-fixed);
+  background: linear-gradient(135deg, #250045 0%, #3b1a5a 100%);
+  border: 1px solid rgba(253, 209, 119, 0.32);
+  color: #fdd177;
   font-size: 0.75rem;
-  font-weight: 500;
+  font-weight: 600;
+  box-shadow: 0 6px 16px rgba(37, 0, 69, 0.14);
 }
 
 .thrisus-account-hero {
@@ -5131,14 +5288,22 @@ textarea {
   gap: var(--thrisus-space-3);
 }
 
-.thrisus-address-cards,
-.thrisus-wishlist-grid {
+.thrisus-address-cards {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
   grid-template-columns: 1fr;
   gap: var(--thrisus-space-4);
+}
+
+.thrisus-wishlist-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--thrisus-space-3);
 }
 
 .thrisus-address-card {
@@ -5179,17 +5344,24 @@ textarea {
 }
 
 .thrisus-wishlist-item {
-  display: grid;
-  grid-template-columns: 5.5rem 1fr;
-  gap: var(--thrisus-space-3);
-  align-items: start;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--thrisus-space-2);
+  padding: 0.625rem;
+  background: #ffffff;
+  border: 1px solid rgba(121, 89, 5, 0.18);
+  border-radius: var(--thrisus-radius-md);
+  box-shadow: 0 4px 14px rgba(37, 0, 69, 0.05);
 }
 
 .thrisus-wishlist-item__media {
   display: block;
-  border-radius: var(--thrisus-radius-md);
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  border-radius: var(--thrisus-radius-sm);
   overflow: hidden;
-  background: var(--thrisus-surface-soft);
+  background: #fdf9f2;
 }
 
 .thrisus-wishlist-item__img {
@@ -5228,6 +5400,12 @@ textarea {
   margin: 0;
   font-size: var(--thrisus-text-xs);
   color: var(--thrisus-ink-secondary);
+}
+
+.thrisus-wishlist-item .thrisus-btn--primary {
+  background: #3b1a5a;
+  color: #fdd177;
+  border: 1px solid rgba(253, 209, 119, 0.35);
 }
 
 .thrisus-pdp-wishlist {
@@ -5619,6 +5797,17 @@ textarea {
 .thrisus-checkout-page .auth-card {
   max-width: 100%;
   min-width: 0;
+  background: #ffffff;
+  border: 1px solid rgba(121, 89, 5, 0.18);
+  border-radius: 1rem;
+  box-shadow: 0 4px 16px rgba(37, 0, 69, 0.05);
+}
+
+.thrisus-checkout-page .thrisus-btn--primary,
+.thrisus-checkout-page .smoke-action-link.auth-submit {
+  background: #250045;
+  color: #fdd177;
+  border: 1px solid rgba(253, 209, 119, 0.45);
 }
 
 .thrisus-checkout-progress {
@@ -5633,11 +5822,11 @@ textarea {
 .thrisus-checkout-progress__step {
   display: inline-flex;
   align-items: center;
-  min-height: 2rem;
+  min-height: var(--thrisus-touch-min);
   padding: 0.25rem 0.75rem;
   border-radius: var(--thrisus-radius-pill);
-  border: 1px solid var(--thrisus-border-subtle);
-  background: var(--thrisus-surface-primary);
+  border: 1px solid rgba(121, 89, 5, 0.22);
+  background: #fdf9f2;
   font-size: var(--thrisus-text-xs);
   font-weight: 600;
   color: var(--thrisus-ink-secondary);
@@ -5649,15 +5838,15 @@ textarea {
 }
 
 .thrisus-checkout-progress__step--active {
-  background: var(--thrisus-brand-plum);
-  border-color: var(--thrisus-brand-plum);
-  color: var(--thrisus-ink-on-plum);
+  background: #250045;
+  border-color: #250045;
+  color: #fdd177;
 }
 
 .thrisus-checkout-progress__step--done {
-  background: var(--thrisus-surface-soft);
-  border-color: var(--thrisus-brand-plum);
-  color: var(--thrisus-brand-plum);
+  background: #fdf9f2;
+  border-color: #795905;
+  color: #250045;
 }
 
 .thrisus-cart-list {
@@ -5672,9 +5861,10 @@ textarea {
   display: grid;
   gap: var(--thrisus-space-3);
   padding: var(--thrisus-space-4);
-  border: 1px solid var(--thrisus-border-subtle);
-  border-radius: var(--thrisus-radius-md);
-  background: var(--thrisus-surface-primary);
+  border: 1px solid rgba(121, 89, 5, 0.18);
+  border-radius: 1rem;
+  background: #ffffff;
+  box-shadow: 0 4px 14px rgba(37, 0, 69, 0.05);
 }
 
 .thrisus-cart-item__head {
@@ -5716,10 +5906,10 @@ textarea {
   justify-content: center;
   min-width: var(--thrisus-touch-min);
   min-height: var(--thrisus-touch-min);
-  border: 1px solid var(--thrisus-border-strong);
-  border-radius: var(--thrisus-radius-md);
-  background: var(--thrisus-surface-primary);
-  color: var(--thrisus-brand-plum);
+  border: 1px solid rgba(121, 89, 5, 0.28);
+  border-radius: var(--thrisus-radius-pill);
+  background: #fdf9f2;
+  color: #250045;
   font-size: 1.125rem;
   font-weight: 700;
   cursor: pointer;
@@ -5787,10 +5977,17 @@ textarea {
   gap: var(--thrisus-space-3);
   min-height: var(--thrisus-touch-min);
   padding: 0.75rem;
-  border: 1px solid var(--thrisus-border-strong);
-  border-radius: var(--thrisus-radius-md);
-  background: var(--thrisus-surface-primary);
+  border: 1.5px solid rgba(121, 89, 5, 0.24);
+  border-radius: 0.875rem;
+  background: #fdf9f2;
   cursor: pointer;
+  transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
+}
+
+.thrisus-radio-option:has(input:checked) {
+  background: #ffffff;
+  border-color: #250045;
+  box-shadow: 0 0 0 2px rgba(253, 209, 119, 0.45);
 }
 
 .thrisus-radio-option input[type="radio"] {
@@ -5857,6 +6054,10 @@ textarea {
 .thrisus-order-card {
   display: grid;
   gap: var(--thrisus-space-3);
+  border: 1px solid rgba(121, 89, 5, 0.18);
+  border-radius: 1rem;
+  background: #ffffff;
+  box-shadow: 0 4px 14px rgba(37, 0, 69, 0.05);
 }
 
 .thrisus-order-badges {
@@ -5890,6 +6091,11 @@ textarea {
   font-size: var(--thrisus-text-sm);
 }
 
+.thrisus-order-timeline li::marker {
+  color: #795905;
+  font-weight: 700;
+}
+
 /* ==========================================================================
  * T3.3 Shiprocket Fulfilment, Tracking & Admin Exceptions (360px+)
  * ========================================================================== */
@@ -5915,6 +6121,10 @@ textarea {
 .thrisus-tracking-card {
   display: grid;
   gap: var(--thrisus-space-3);
+  border: 1px solid rgba(121, 89, 5, 0.18);
+  border-radius: 1rem;
+  background: #ffffff;
+  box-shadow: 0 4px 14px rgba(37, 0, 69, 0.05);
 }
 
 .thrisus-tracking-timeline-block {
@@ -6714,5 +6924,591 @@ textarea {
   .thrisus-logo-plaque--header .thrisus-logo-plaque__frame {
     width: 8.75rem;
     height: 3.5rem;
+  }
+}
+
+/* ==========================================================================
+ * Search Back Header (/search) & Royal Track Your Order (/account/orders)
+ * ========================================================================== */
+
+.thrisus-plp__top-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.thrisus-plp__top-titles {
+  min-width: 0;
+  flex: 1 1 auto;
+  display: grid;
+  gap: 0.35rem;
+}
+
+.thrisus-plp__back-btn,
+.thrisus-orders-back-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--thrisus-touch-min);
+  height: var(--thrisus-touch-min);
+  min-width: var(--thrisus-touch-min);
+  min-height: var(--thrisus-touch-min);
+  flex-shrink: 0;
+  border-radius: 9999px;
+  border: 1.5px solid rgba(121, 89, 5, 0.28);
+  background: #fdf9f2;
+  color: #250045;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(37, 0, 69, 0.08);
+  transition: transform 180ms ease, background-color 180ms ease, border-color 180ms ease;
+}
+
+.thrisus-plp__back-btn:hover,
+.thrisus-orders-back-btn:hover {
+  background: #ffffff;
+  border-color: #795905;
+  transform: translateX(-2px);
+}
+
+.thrisus-orders-page {
+  display: grid;
+  gap: 1rem;
+  padding-block: 0.75rem 2.25rem;
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+.thrisus-orders-topbar {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 1rem;
+  border-radius: 1.25rem;
+  background: linear-gradient(180deg, rgba(37, 0, 69, 0.07) 0%, #fdf9f2 100%);
+  border: 1px solid rgba(121, 89, 5, 0.18);
+}
+
+.thrisus-orders-topbar__titles {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: grid;
+  gap: 0.2rem;
+}
+
+.thrisus-orders-topbar__titles h1 {
+  margin: 0;
+  font-family: var(--thrisus-font-display);
+  font-size: clamp(1.45rem, 4.5vw, 1.9rem);
+  line-height: 1.15;
+  color: #250045;
+}
+
+.thrisus-orders-topbar__subtitle {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: #4b444f;
+}
+
+.thrisus-orders-card {
+  display: grid;
+  gap: 0.875rem;
+  padding: 1.125rem;
+  border-radius: 1.25rem;
+  background: #ffffff;
+  border: 1px solid rgba(121, 89, 5, 0.18);
+  box-shadow: 0 8px 24px rgba(37, 0, 69, 0.05);
+}
+
+.thrisus-orders-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  color: #250045;
+}
+
+.thrisus-orders-eyebrow {
+  margin: 0 0 0.15rem;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #795905;
+}
+
+.thrisus-orders-card__title {
+  margin: 0;
+  font-family: var(--thrisus-font-display);
+  font-size: 1.15rem;
+  line-height: 1.25;
+  color: #250045;
+}
+
+.thrisus-orders-muted {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: #4b444f;
+}
+
+.thrisus-orders-lookup-form {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.thrisus-orders-lookup-grid {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.thrisus-orders-field {
+  display: grid;
+  gap: 0.3rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #250045;
+}
+
+.thrisus-orders-input {
+  width: 100%;
+  min-height: var(--thrisus-touch-min);
+  padding: 0.625rem 0.875rem;
+  border-radius: 0.875rem;
+  border: 1.5px solid rgba(121, 89, 5, 0.28);
+  background: #fdf9f2;
+  color: #250045;
+  font-size: 0.9375rem;
+}
+
+.thrisus-orders-input:focus {
+  outline: none;
+  border-color: #250045;
+  box-shadow: 0 0 0 3px rgba(253, 209, 119, 0.35);
+}
+
+.thrisus-orders-lookup-feedback {
+  margin: 0;
+  padding: 0.625rem 0.75rem;
+  border-radius: 0.75rem;
+  background: #fdf9f2;
+  border: 1px solid rgba(121, 89, 5, 0.22);
+  color: #250045;
+  font-size: 0.8125rem;
+}
+
+.thrisus-orders-primary-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: var(--thrisus-touch-min);
+  padding: 0.625rem 1.25rem;
+  border-radius: 9999px;
+  border: 1px solid #fdd177;
+  background: #250045;
+  color: #fdd177;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 160ms ease, background-color 160ms ease;
+}
+
+.thrisus-orders-primary-btn:hover {
+  background: #3b1a5a;
+}
+
+.thrisus-orders-outline-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-height: var(--thrisus-touch-min);
+  padding: 0.5rem 1rem;
+  border-radius: 9999px;
+  border: 1.5px solid rgba(121, 89, 5, 0.32);
+  background: #fdf9f2;
+  color: #250045;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.thrisus-orders-switcher {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  gap: 0.5rem;
+  list-style: none;
+  margin: 0;
+  padding: 0.125rem 0;
+  scrollbar-width: none;
+}
+
+.thrisus-orders-switcher::-webkit-scrollbar {
+  display: none;
+}
+
+.thrisus-orders-switch-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: var(--thrisus-touch-min);
+  padding: 0.5rem 0.875rem;
+  border-radius: 9999px;
+  border: 1.5px solid rgba(121, 89, 5, 0.25);
+  background: #ffffff;
+  color: #250045;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.thrisus-orders-switch-pill--active {
+  background: #250045;
+  color: #fdd177;
+  border-color: #fdd177;
+}
+
+.thrisus-orders-active-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.thrisus-orders-active-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.25rem;
+}
+
+.thrisus-orders-head-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.thrisus-orders-progress-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.thrisus-orders-est-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.65rem;
+  border-radius: 9999px;
+  background: #fdf9f2;
+  border: 1px solid rgba(121, 89, 5, 0.24);
+  color: #795905;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.thrisus-orders-stepper {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.25rem;
+  list-style: none;
+  margin: 0.25rem 0 0;
+  padding: 0;
+}
+
+.thrisus-orders-stepper__step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.375rem;
+  text-align: center;
+}
+
+.thrisus-orders-stepper__step:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 1rem;
+  left: calc(50% + 1.15rem);
+  right: calc(-50% + 1.15rem);
+  height: 2px;
+  background: rgba(121, 89, 5, 0.22);
+}
+
+.thrisus-orders-stepper__step--done:not(:last-child)::after {
+  background: #795905;
+}
+
+.thrisus-orders-stepper__node {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 9999px;
+  background: #fdf9f2;
+  border: 1.5px solid rgba(121, 89, 5, 0.32);
+  color: #4b444f;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.thrisus-orders-stepper__step--done .thrisus-orders-stepper__node {
+  background: #250045;
+  border-color: #fdd177;
+  color: #fdd177;
+}
+
+.thrisus-orders-stepper__label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #4b444f;
+}
+
+.thrisus-orders-stepper__step--done .thrisus-orders-stepper__label {
+  color: #250045;
+}
+
+.thrisus-orders-timeline {
+  display: grid;
+  gap: 0.875rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.thrisus-orders-timeline__item {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.75rem minmax(0, 1fr);
+  gap: 0.75rem;
+  align-items: start;
+}
+
+.thrisus-orders-timeline__item:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  left: 0.8125rem;
+  top: 1.85rem;
+  bottom: -0.75rem;
+  width: 2px;
+  background: rgba(121, 89, 5, 0.2);
+}
+
+.thrisus-orders-timeline__dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 9999px;
+  border: 1.5px solid rgba(121, 89, 5, 0.3);
+  background: #fdf9f2;
+  color: #4b444f;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.thrisus-orders-timeline__item--completed .thrisus-orders-timeline__dot {
+  background: #250045;
+  border-color: #fdd177;
+  color: #fdd177;
+}
+
+.thrisus-orders-timeline__item--active .thrisus-orders-timeline__dot {
+  background: #fdd177;
+  border-color: #795905;
+  color: #250045;
+}
+
+.thrisus-orders-timeline__content {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.thrisus-orders-timeline__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem;
+  color: #250045;
+  font-size: 0.9375rem;
+}
+
+.thrisus-orders-pill {
+  padding: 0.15rem 0.5rem;
+  border-radius: 9999px;
+  font-size: 0.6875rem;
+  font-weight: 700;
+}
+
+.thrisus-orders-pill--completed {
+  background: rgba(37, 0, 69, 0.08);
+  color: #250045;
+}
+
+.thrisus-orders-pill--active {
+  background: rgba(253, 209, 119, 0.35);
+  color: #795905;
+}
+
+.thrisus-orders-pill--upcoming {
+  background: #f5f0f9;
+  color: #6b6272;
+}
+
+.thrisus-orders-time {
+  font-size: 0.75rem;
+  color: #795905;
+}
+
+.thrisus-orders-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+  gap: 0.75rem;
+  margin: 0;
+}
+
+.thrisus-orders-meta-grid dt {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #795905;
+  margin-bottom: 0.15rem;
+}
+
+.thrisus-orders-meta-grid dd {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #250045;
+  word-break: break-word;
+}
+
+.thrisus-orders-items-list {
+  display: grid;
+  gap: 0.75rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.thrisus-orders-item-row {
+  display: grid;
+  grid-template-columns: 3.5rem minmax(0, 1fr) auto;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.thrisus-orders-item-thumb {
+  width: 3.5rem;
+  aspect-ratio: 4 / 5;
+  border-radius: 0.625rem;
+  overflow: hidden;
+  border: 1px solid rgba(121, 89, 5, 0.22);
+  background: #fdf9f2;
+}
+
+.thrisus-orders-item-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.thrisus-orders-item-info {
+  min-width: 0;
+  display: grid;
+  gap: 0.15rem;
+  color: #250045;
+  font-size: 0.875rem;
+}
+
+.thrisus-orders-total-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 0.75rem;
+  border-top: 1px solid rgba(121, 89, 5, 0.18);
+  color: #250045;
+  font-size: 0.9375rem;
+}
+
+.thrisus-orders-two-col {
+  display: grid;
+  gap: 1rem;
+}
+
+.thrisus-orders-address {
+  display: grid;
+  gap: 0.2rem;
+  color: #250045;
+  font-size: 0.875rem;
+}
+
+.thrisus-orders-pay-total {
+  margin: 0.25rem 0 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #250045;
+}
+
+.thrisus-orders-support {
+  text-align: center;
+  justify-items: center;
+}
+
+.thrisus-orders-support__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.625rem;
+  width: 100%;
+}
+
+.thrisus-orders-empty {
+  text-align: center;
+  justify-items: center;
+  padding: 2rem 1.25rem;
+}
+
+.thrisus-orders-empty h2 {
+  margin: 0;
+  font-family: var(--thrisus-font-display);
+  color: #250045;
+}
+
+.thrisus-orders-empty__crest {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 9999px;
+  background: #250045;
+  color: #fdd177;
+  border: 1.5px solid #fdd177;
+}
+
+@media (min-width: 768px) {
+  .thrisus-orders-lookup-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .thrisus-orders-two-col {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
+import CartLoading from "@/app/cart/loading";
 import { formatInrFromPaise } from "@/components/catalog/formatters";
 import { Button } from "@/components/ui/Button";
 import { FREE_SHIPPING_THRESHOLD_PAISE } from "@/lib/checkout/pricing";
@@ -21,7 +22,14 @@ function buildCartMutationKey(prefix: string): string {
   return `${prefix}-${globalThis.crypto.randomUUID()}`;
 }
 
+const emptySubscribe = () => () => {};
+
 export function CartView({ initialCart }: CartViewProps) {
+  const isHydrated = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
   const [cart, setCart] = useState<CartDTO>(initialCart);
   const [busyVariantId, setBusyVariantId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -85,6 +93,10 @@ export function CartView({ initialCart }: CartViewProps) {
     0,
     FREE_SHIPPING_THRESHOLD_PAISE - cart.subtotalPaise
   );
+
+  if (!isHydrated) {
+    return <CartLoading />;
+  }
 
   return (
     <div className="thrisus-checkout-page">

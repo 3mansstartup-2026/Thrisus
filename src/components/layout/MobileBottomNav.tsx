@@ -3,10 +3,9 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
-  useCallback,
-  useEffect,
   useRef,
   useState,
+  type CSSProperties,
   type PointerEvent as ReactPointerEvent,
 } from "react";
 import { useStorefrontPreview } from "@/components/layout/StorefrontShell";
@@ -18,35 +17,16 @@ import {
   UserIcon,
 } from "@/components/ui/icons";
 
-const NAV_TAB_STORAGE_KEY = "thrisus:nav-tab-idx";
-
-function buildWavePaths(pos: number): { fill: string; stroke: string } {
-  const clamped = Math.max(0, Math.min(4, pos));
-  const cx = (clamped + 0.5) * (390 / 5);
-  const left = cx - 42;
-  const right = cx + 42;
-  const cLeft = cx - 22;
-  const cRight = cx + 22;
-  const topY = 1;
-  const bottomY = 35;
-
-  const curve = `M -20 ${topY} L ${left.toFixed(2)} ${topY} C ${cLeft.toFixed(2)} ${topY}, ${cLeft.toFixed(2)} ${bottomY}, ${cx.toFixed(2)} ${bottomY} C ${cRight.toFixed(2)} ${bottomY}, ${cRight.toFixed(2)} ${topY}, ${right.toFixed(2)} ${topY} L 410 ${topY}`;
-  return {
-    fill: `${curve} L 410 74 L -20 74 Z`,
-    stroke: curve,
-  };
-}
-
 export interface MobileBottomNavProps {
   isSearchOpen: boolean;
   onOpenSearch: () => void;
 }
 
 /**
- * Thumb-reachable fixed mobile bottom navigation bar (hidden at >= 768px)
- * featuring a 60fps critically-damped spring SVG liquid-wave cradle,
- * pointer/touch drag scrubbing, cross-page sessionStorage glide, and
- * strict single-active medallion exclusivity.
+ * Persistent thumb-reachable mobile bottom navigation bar (hidden at >= 768px)
+ * featuring a pure in-bar CSS translate3d concave SVG wave cutout, floating
+ * Royal Plum + Champagne Gold medallion, pointer/touch drag scrubbing,
+ * and touch-start route pre-warming for discovery routes.
  */
 export function MobileBottomNav({
   isSearchOpen,
@@ -64,21 +44,6 @@ export function MobileBottomNav({
   const [isDragging, setIsDragging] = useState(false);
 
   const barRef = useRef<HTMLDivElement>(null);
-  const fillPathRef = useRef<SVGPathElement>(null);
-  const strokePathRef = useRef<SVGPathElement>(null);
-  const springRef = useRef<{
-    pos: number;
-    vel: number;
-    target: number;
-    rafId: number;
-    initialized: boolean;
-  }>({
-    pos: 0,
-    vel: 0,
-    target: 0,
-    rafId: 0,
-    initialized: false,
-  });
   const dragStateRef = useRef<{
     pointerId: number;
     startX: number;
@@ -110,117 +75,17 @@ export function MobileBottomNav({
   const baseEffectiveIndex = optimisticIndex ?? routeActiveIndex;
   const activeIndex =
     dragProgress !== null ? Math.round(dragProgress) : baseEffectiveIndex;
-  const hasNotch = activeIndex >= 0;
+  const notchPosition = dragProgress !== null ? dragProgress : baseEffectiveIndex;
+  const hasNotch = notchPosition >= 0;
 
-  const applyWavePosition = useCallback((pos: number) => {
-    const { fill, stroke } = buildWavePaths(pos);
-    fillPathRef.current?.setAttribute("d", fill);
-    strokePathRef.current?.setAttribute("d", stroke);
-  }, []);
-
-  const animateSpringTo = useCallback(
-    (target: number) => {
-      const s = springRef.current;
-      s.target = target;
-      if (s.rafId) {
-        window.cancelAnimationFrame(s.rafId);
-        s.rafId = 0;
-      }
-
-      const prefersReduced =
-        typeof window !== "undefined" &&
-        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      if (prefersReduced) {
-        s.pos = target;
-        s.vel = 0;
-        applyWavePosition(target);
-        return;
-      }
-
-      let lastTime = performance.now();
-      const stiffness = 320;
-      const damping = 34;
-
-      const step = (now: number) => {
-        const dt = Math.min(0.032, Math.max(0.001, (now - lastTime) / 1000));
-        lastTime = now;
-
-        const force = stiffness * (s.target - s.pos) - damping * s.vel;
-        s.vel += force * dt;
-        s.pos += s.vel * dt;
-        applyWavePosition(s.pos);
-
-        if (
-          Math.abs(s.target - s.pos) < 0.002 &&
-          Math.abs(s.vel) < 0.002
-        ) {
-          s.pos = s.target;
-          s.vel = 0;
-          s.rafId = 0;
-          applyWavePosition(s.target);
-          return;
-        }
-
-        s.rafId = window.requestAnimationFrame(step);
-      };
-
-      s.rafId = window.requestAnimationFrame(step);
-    },
-    [applyWavePosition]
-  );
-
-  useEffect(() => {
-    if (dragProgress !== null) return;
-    const target = baseEffectiveIndex;
-    if (target < 0) return;
-
-    const s = springRef.current;
-    if (!s.initialized) {
-      s.initialized = true;
-      let startPos = target;
-      try {
-        const raw = window.sessionStorage.getItem(NAV_TAB_STORAGE_KEY);
-        const prev = raw !== null ? Number.parseInt(raw, 10) : Number.NaN;
-        if (!Number.isNaN(prev) && prev >= 0 && prev <= 4) {
-          startPos = prev;
-        }
-      } catch {
-        // Ignore storage errors
-      }
-      s.pos = startPos;
-      s.vel = 0;
-      applyWavePosition(startPos);
-      if (startPos !== target) {
-        animateSpringTo(target);
-      }
-    } else if (s.target !== target) {
-      animateSpringTo(target);
+  const prewarmRoute = (href: string) => {
+    if (href !== pathname) {
+      router.prefetch(href);
     }
-
-    try {
-      window.sessionStorage.setItem(NAV_TAB_STORAGE_KEY, String(target));
-    } catch {
-      // Ignore storage errors
-    }
-  }, [animateSpringTo, applyWavePosition, baseEffectiveIndex, dragProgress]);
-
-  useEffect(() => {
-    const s = springRef.current;
-    return () => {
-      if (s.rafId) {
-        window.cancelAnimationFrame(s.rafId);
-        s.rafId = 0;
-      }
-    };
-  }, []);
+  };
 
   const activateTab = (index: number, targetHref?: string) => {
     setOptimisticSelection({ index, routeKey });
-    try {
-      window.sessionStorage.setItem(NAV_TAB_STORAGE_KEY, String(index));
-    } catch {
-      // Ignore storage errors
-    }
     if (targetHref) {
       startRouteNavigation(targetHref);
     }
@@ -281,10 +146,6 @@ export function MobileBottomNav({
       if (dx > 6 && dx >= dy) {
         drag.active = true;
         setIsDragging(true);
-        if (springRef.current.rafId) {
-          window.cancelAnimationFrame(springRef.current.rafId);
-          springRef.current.rafId = 0;
-        }
         try {
           event.currentTarget.setPointerCapture(event.pointerId);
         } catch {
@@ -297,10 +158,6 @@ export function MobileBottomNav({
 
     const nextProgress = computeDragProgress(event.clientX);
     if (nextProgress !== null) {
-      springRef.current.pos = nextProgress;
-      springRef.current.vel = 0;
-      springRef.current.target = nextProgress;
-      applyWavePosition(nextProgress);
       setDragProgress(nextProgress);
     }
   };
@@ -326,15 +183,10 @@ export function MobileBottomNav({
 
       if (!cancelled && finalProgress !== null) {
         const snapped = Math.max(0, Math.min(4, Math.round(finalProgress)));
-        animateSpringTo(snapped);
         navigateToIndex(snapped);
-      } else if (baseEffectiveIndex >= 0) {
-        animateSpringTo(baseEffectiveIndex);
       }
     }
   };
-
-  const initialWave = buildWavePaths(hasNotch ? activeIndex : 0);
 
   return (
     <nav
@@ -344,6 +196,11 @@ export function MobileBottomNav({
       aria-label="Mobile storefront navigation"
       data-testid="mobile-bottom-nav"
       data-dragging={isDragging ? "true" : undefined}
+      style={
+        hasNotch
+          ? ({ "--thrisus-bottom-idx": notchPosition } as CSSProperties)
+          : undefined
+      }
     >
       <div
         ref={barRef}
@@ -355,24 +212,26 @@ export function MobileBottomNav({
       >
         <div className="thrisus-bottom-nav__notch-track" aria-hidden="true">
           {hasNotch ? (
-            <svg
-              className="thrisus-bottom-nav__wave-svg"
-              viewBox="0 0 390 74"
-              preserveAspectRatio="none"
-            >
-              <path
-                ref={fillPathRef}
-                d={initialWave.fill}
-                fill="#fdf9f2"
-              />
-              <path
-                ref={strokePathRef}
-                d={initialWave.stroke}
-                fill="none"
-                stroke="rgba(230, 226, 219, 0.92)"
-                strokeWidth="1.25"
-              />
-            </svg>
+            <div className="thrisus-bottom-nav__notch-slider">
+              <span className="thrisus-bottom-nav__wing" />
+              <svg
+                className="thrisus-bottom-nav__notch-svg"
+                viewBox="0 0 160 74"
+                preserveAspectRatio="none"
+              >
+                <path
+                  d="M 0 1 L 20 1 C 42 1, 48 35, 80 35 C 112 35, 118 1, 140 1 L 160 1 L 160 74 L 0 74 Z"
+                  fill="#fdf9f2"
+                />
+                <path
+                  d="M 0 1 L 20 1 C 42 1, 48 35, 80 35 C 112 35, 118 1, 140 1 L 160 1"
+                  fill="none"
+                  stroke="rgba(230, 226, 219, 0.92)"
+                  strokeWidth="1.25"
+                />
+              </svg>
+              <span className="thrisus-bottom-nav__wing" />
+            </div>
           ) : (
             <div className="thrisus-bottom-nav__flat-surface" />
           )}
@@ -386,6 +245,8 @@ export function MobileBottomNav({
               className="thrisus-bottom-nav__action"
               aria-current={isCurrent("/") ? "page" : undefined}
               data-active={activeIndex === 0 ? "true" : undefined}
+              onPointerDown={() => prewarmRoute("/")}
+              onTouchStart={() => prewarmRoute("/")}
               onClick={(e) => {
                 if (suppressClickRef.current) {
                   e.preventDefault();
@@ -408,6 +269,8 @@ export function MobileBottomNav({
               className="thrisus-bottom-nav__action"
               aria-current={isCurrent("/collections") ? "page" : undefined}
               data-active={activeIndex === 1 ? "true" : undefined}
+              onPointerDown={() => prewarmRoute("/collections")}
+              onTouchStart={() => prewarmRoute("/collections")}
               onClick={(e) => {
                 if (suppressClickRef.current) {
                   e.preventDefault();

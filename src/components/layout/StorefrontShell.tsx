@@ -6,6 +6,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useMemo,
   useRef,
   useState,
   type ReactNode,
@@ -26,6 +27,22 @@ interface StorefrontPreviewContextValue {
 const StorefrontPreviewContext = createContext<StorefrontPreviewContextValue>({
   addPreviewItem: () => {},
   startRouteNavigation: () => {},
+});
+
+interface StorefrontShellConfig {
+  fullBleed?: boolean;
+  bagCount?: number;
+  wishlistCount?: number;
+}
+
+interface StorefrontShellContextValue {
+  hasOuterShell: boolean;
+  syncShellConfig: (config: StorefrontShellConfig) => void;
+}
+
+const StorefrontShellContext = createContext<StorefrontShellContextValue>({
+  hasOuterShell: false,
+  syncShellConfig: () => {},
 });
 
 /**
@@ -58,12 +75,7 @@ async function readCartTotalQuantity(res: Response): Promise<number | null> {
     : null;
 }
 
-/**
- * Shared public storefront layout shell integrating AnnouncementBar, sticky Header,
- * accessible MobileNavDrawer & SearchDrawer, semantic `<main>`, Footer, and
- * MobileBottomNav while preserving Server Component children.
- */
-export function StorefrontShell({
+function PersistentStorefrontChrome({
   children,
   bagCount = 0,
   wishlistCount = 0,
@@ -228,5 +240,90 @@ export function StorefrontShell({
         <SearchDrawer open={isSearchOpen} onClose={handleCloseSearch} />
       </div>
     </StorefrontPreviewContext.Provider>
+  );
+}
+
+/**
+ * Root-mounted persistent storefront shell so Header and MobileBottomNav stay
+ * mounted across client route transitions, bypassing `/admin` and `/products/*`.
+ */
+export function StorefrontRootShell({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
+  const [config, setConfig] = useState<StorefrontShellConfig>({});
+
+  const syncShellConfig = useCallback((next: StorefrontShellConfig) => {
+    setConfig((prev) => {
+      if (
+        prev.fullBleed === next.fullBleed &&
+        prev.bagCount === next.bagCount &&
+        prev.wishlistCount === next.wishlistCount
+      ) {
+        return prev;
+      }
+      return next;
+    });
+  }, []);
+
+  const contextValue = useMemo<StorefrontShellContextValue>(
+    () => ({ hasOuterShell: true, syncShellConfig }),
+    [syncShellConfig]
+  );
+
+  const bypassShell =
+    pathname.startsWith("/admin") || pathname.startsWith("/products/");
+
+  if (bypassShell) {
+    return (
+      <StorefrontShellContext.Provider value={contextValue}>
+        {children}
+      </StorefrontShellContext.Provider>
+    );
+  }
+
+  const resolvedFullBleed = config.fullBleed ?? pathname === "/";
+
+  return (
+    <StorefrontShellContext.Provider value={contextValue}>
+      <PersistentStorefrontChrome
+        fullBleed={resolvedFullBleed}
+        bagCount={config.bagCount ?? 0}
+        wishlistCount={config.wishlistCount ?? 0}
+      >
+        {children}
+      </PersistentStorefrontChrome>
+    </StorefrontShellContext.Provider>
+  );
+}
+
+/**
+ * Page-level storefront wrapper: when mounted inside `StorefrontRootShell`,
+ * syncs layout props (`fullBleed`, `bagCount`, `wishlistCount`) without
+ * rendering duplicate chrome; otherwise renders the full shell standalone.
+ */
+export function StorefrontShell({
+  children,
+  bagCount = 0,
+  wishlistCount = 0,
+  fullBleed = false,
+}: StorefrontShellProps) {
+  const { hasOuterShell, syncShellConfig } = useContext(StorefrontShellContext);
+
+  useEffect(() => {
+    if (!hasOuterShell) return;
+    syncShellConfig({ fullBleed, bagCount, wishlistCount });
+  }, [hasOuterShell, syncShellConfig, fullBleed, bagCount, wishlistCount]);
+
+  if (hasOuterShell) {
+    return <>{children}</>;
+  }
+
+  return (
+    <PersistentStorefrontChrome
+      bagCount={bagCount}
+      wishlistCount={wishlistCount}
+      fullBleed={fullBleed}
+    >
+      {children}
+    </PersistentStorefrontChrome>
   );
 }

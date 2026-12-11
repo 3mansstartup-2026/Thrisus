@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useState, useSyncExternalStore, type FormEvent } from "react";
+import CheckoutLoading from "@/app/checkout/loading";
 import { formatInrFromPaise } from "@/components/catalog/formatters";
 import { Button } from "@/components/ui/Button";
 import {
@@ -48,11 +49,18 @@ function buildCheckoutIdemKey(prefix: string): string {
   return `${prefix}-${globalThis.crypto.randomUUID()}`;
 }
 
+const emptySubscribe = () => () => {};
+
 export function CheckoutView({
   initialCart,
   isAuthenticated,
   savedAddresses,
 }: CheckoutViewProps) {
+  const isHydrated = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
   const router = useRouter();
   const [cart, setCart] = useState<CartDTO>(initialCart);
   const [selectedAddressId, setSelectedAddressId] = useState<string>(
@@ -87,6 +95,10 @@ export function CheckoutView({
   const [paymentError, setPaymentError] = useState<string | null>(null);
   const [previewRzpOrder, setPreviewRzpOrder] =
     useState<RazorpayClientCheckoutOrderDTO | null>(null);
+
+  if (!isHydrated) {
+    return <CheckoutLoading />;
+  }
 
   const resetQuoteAndOrderState = () => {
     setQuote(null);
