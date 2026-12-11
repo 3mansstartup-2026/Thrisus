@@ -1,20 +1,32 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Playfair_Display } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 
-const displayFont = Playfair_Display({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  style: ["normal", "italic"],
+const displayFont = localFont({
+  src: [
+    {
+      path: "./fonts/playfair-display-latin.woff2",
+      weight: "400 700",
+      style: "normal",
+    },
+    {
+      path: "./fonts/playfair-display-italic-latin.woff2",
+      weight: "400 700",
+      style: "italic",
+    },
+  ],
   variable: "--font-thrisus-display",
   display: "swap",
+  adjustFontFallback: "Times New Roman",
 });
 
-const sansFont = Inter({
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700"],
+const sansFont = localFont({
+  src: "./fonts/inter-latin.woff2",
+  weight: "300 700",
+  style: "normal",
   variable: "--font-thrisus-sans",
   display: "swap",
+  adjustFontFallback: "Arial",
 });
 
 export const metadata: Metadata = {

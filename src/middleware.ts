@@ -46,15 +46,17 @@ export async function middleware(request: NextRequest) {
     request,
   });
 
-  if (!hasPublicSupabaseEnv()) {
-    if (isProtectedPath(request.nextUrl.pathname)) {
-      const target = buildSignInRedirectPath(request.nextUrl.pathname);
+  const pathname = request.nextUrl.pathname;
+
+  if (!hasPublicSupabaseEnv() || !hasSupabaseSessionCookie(request)) {
+    if (isProtectedPath(pathname)) {
+      const target = buildSignInRedirectPath(pathname);
       return applyAdminHeaders(
         NextResponse.redirect(new URL(target, request.url)),
-        request.nextUrl.pathname
+        pathname
       );
     }
-    return applyAdminHeaders(response, request.nextUrl.pathname);
+    return applyAdminHeaders(response, pathname);
   }
 
   const { supabaseUrl, supabasePublishableKey } = getPublicSupabaseEnv();
@@ -102,6 +104,6 @@ export async function middleware(request: NextRequest) {
 
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|woff|woff2|ico)$).*)",
   ],
 };

@@ -145,11 +145,106 @@ export async function listPublishedCatalog(
   const filters = parsed.data;
   const supabase = await createSupabaseServerClient();
 
-  const { data: catRows, error: catError } = await supabase
-    .from("categories")
-    .select(PUBLIC_CATEGORY_SELECT)
-    .eq("active", true)
-    .order("display_order", { ascending: true });
+  const buildProductsQuery = (selectedCategoryId: string | null, inStockProductIds: string[] | null) => {
+    let query = supabase
+      .from("products")
+      .select(PUBLIC_PRODUCT_SELECT, { count: "exact" })
+      .eq("status", "active");
+
+    if (selectedCategoryId) {
+      query = query.eq("category_id", selectedCategoryId);
+    }
+    if (filters.occasion) {
+      query = query.eq("occasion", filters.occasion);
+    }
+    if (filters.color) {
+      query = query.ilike("primary_color", filters.color);
+    }
+    if (filters.badge) {
+      query = query.eq("badge_label", filters.badge);
+    }
+    if (filters.minPricePaise !== undefined) {
+      query = query.gte("price_paise", filters.minPricePaise);
+    }
+    if (filters.maxPricePaise !== undefined) {
+      query = query.lte("price_paise", filters.maxPricePaise);
+    }
+    if (filters.q) {
+      query = query.or(
+        `title.ilike.%${filters.q}%,description.ilike.%${filters.q}%`
+      );
+    }
+    if (filters.inStock === true && inStockProductIds) {
+      query = query.in("id", inStockProductIds);
+    } else if (
+      filters.inStock === false &&
+      inStockProductIds &&
+      inStockProductIds.length > 0
+    ) {
+      query = query.not("id", "in", `(${inStockProductIds.join(",")})`);
+    }
+
+    switch (filters.sort) {
+      case "newest":
+        query = query
+          .order("created_at", { ascending: false })
+          .order("id", { ascending: false });
+        break;
+      case "price_asc":
+        query = query
+          .order("price_paise", { ascending: true })
+          .order("id", { ascending: true });
+        break;
+      case "price_desc":
+        query = query
+          .order("price_paise", { ascending: false })
+          .order("id", { ascending: false });
+        break;
+      case "featured":
+      default:
+        query = query
+          .order("featured_rank", { ascending: true, nullsFirst: false })
+          .order("created_at", { ascending: false })
+          .order("id", { ascending: false });
+        break;
+    }
+
+    const from = (filters.page - 1) * filters.pageSize;
+    const to = from + filters.pageSize - 1;
+    return query.range(from, to);
+  };
+
+  let catRows: unknown[] | null = null;
+  let catError: unknown = null;
+  let productRows: unknown[] | null = null;
+  let count: number | null = null;
+  let prodError: unknown = null;
+
+  if (!filters.category && filters.inStock === undefined) {
+    // Run independent category and product queries concurrently when neither
+    // category slug resolution nor stock-availability prefiltering is needed.
+    const [catResult, prodResult] = await Promise.all([
+      supabase
+        .from("categories")
+        .select(PUBLIC_CATEGORY_SELECT)
+        .eq("active", true)
+        .order("display_order", { ascending: true }),
+      buildProductsQuery(null, null),
+    ]);
+    catRows = catResult.data as unknown[] | null;
+    catError = catResult.error;
+    productRows = prodResult.data as unknown[] | null;
+    count = prodResult.count;
+    prodError = prodResult.error;
+  } else {
+    const catResult = await supabase
+      .from("categories")
+      .select(PUBLIC_CATEGORY_SELECT)
+      .eq("active", true)
+      .order("display_order", { ascending: true });
+    catRows = catResult.data as unknown[] | null;
+    catError = catResult.error;
+  }
 
   if (catError) {
     throw new CatalogUnavailableError("Unable to load catalog categories.");
@@ -159,119 +254,65 @@ export async function listPublishedCatalog(
   const categories = rawCategories.map(mapCategoryRowToDTO);
   const categoryById = new Map(rawCategories.map((cat) => [cat.id, cat]));
 
-  let selectedCategoryId: string | null = null;
-  if (filters.category) {
-    const matched = rawCategories.find((cat) => cat.slug === filters.category);
-    if (!matched) {
-      return emptyCatalogResponse(filters, categories);
-    }
-    selectedCategoryId = matched.id;
-  }
-
-  // If caller requests inStock=true/false, resolve eligible product IDs first so
-  // pagination totals remain accurate without loading the entire catalog.
-  let inStockProductIds: string[] | null = null;
-  if (filters.inStock !== undefined) {
-    const { data: availRows, error: availError } = await supabase
-      .from("published_variant_availability")
-      .select("variant_id, in_stock")
-      .eq("in_stock", true);
-
-    if (availError) {
-      throw new CatalogUnavailableError("Unable to filter by availability.");
-    }
-
-    const inStockVariantIds = (availRows ?? []).map((row) => row.variant_id);
-    if (inStockVariantIds.length === 0) {
-      if (filters.inStock) {
+  if (filters.category || filters.inStock !== undefined) {
+    let selectedCategoryId: string | null = null;
+    if (filters.category) {
+      const matched = rawCategories.find((cat) => cat.slug === filters.category);
+      if (!matched) {
         return emptyCatalogResponse(filters, categories);
       }
-      inStockProductIds = [];
-    } else {
-      const { data: variantProducts, error: vpError } = await supabase
-        .from("product_variants")
-        .select("product_id")
-        .in("id", inStockVariantIds)
-        .eq("active", true);
+      selectedCategoryId = matched.id;
+    }
 
-      if (vpError) {
-        throw new CatalogUnavailableError("Unable to resolve variant availability.");
+    // If caller requests inStock=true/false, resolve eligible product IDs first so
+    // pagination totals remain accurate without loading the entire catalog.
+    let inStockProductIds: string[] | null = null;
+    if (filters.inStock !== undefined) {
+      const { data: availRows, error: availError } = await supabase
+        .from("published_variant_availability")
+        .select("variant_id, in_stock")
+        .eq("in_stock", true);
+
+      if (availError) {
+        throw new CatalogUnavailableError("Unable to filter by availability.");
       }
 
-      inStockProductIds = Array.from(
-        new Set((variantProducts ?? []).map((row) => row.product_id))
-      );
+      const inStockVariantIds = (availRows ?? []).map((row) => row.variant_id);
+      if (inStockVariantIds.length === 0) {
+        if (filters.inStock) {
+          return emptyCatalogResponse(filters, categories);
+        }
+        inStockProductIds = [];
+      } else {
+        const { data: variantProducts, error: vpError } = await supabase
+          .from("product_variants")
+          .select("product_id")
+          .in("id", inStockVariantIds)
+          .eq("active", true);
 
-      if (filters.inStock && inStockProductIds.length === 0) {
-        return emptyCatalogResponse(filters, categories);
+        if (vpError) {
+          throw new CatalogUnavailableError("Unable to resolve variant availability.");
+        }
+
+        inStockProductIds = Array.from(
+          new Set((variantProducts ?? []).map((row) => row.product_id))
+        );
+
+        if (filters.inStock && inStockProductIds.length === 0) {
+          return emptyCatalogResponse(filters, categories);
+        }
       }
     }
-  }
 
-  let query = supabase
-    .from("products")
-    .select(PUBLIC_PRODUCT_SELECT, { count: "exact" })
-    .eq("status", "active");
-
-  if (selectedCategoryId) {
-    query = query.eq("category_id", selectedCategoryId);
-  }
-  if (filters.occasion) {
-    query = query.eq("occasion", filters.occasion);
-  }
-  if (filters.color) {
-    query = query.ilike("primary_color", filters.color);
-  }
-  if (filters.badge) {
-    query = query.eq("badge_label", filters.badge);
-  }
-  if (filters.minPricePaise !== undefined) {
-    query = query.gte("price_paise", filters.minPricePaise);
-  }
-  if (filters.maxPricePaise !== undefined) {
-    query = query.lte("price_paise", filters.maxPricePaise);
-  }
-  if (filters.q) {
-    query = query.or(
-      `title.ilike.%${filters.q}%,description.ilike.%${filters.q}%`
+    const prodResult = await buildProductsQuery(
+      selectedCategoryId,
+      inStockProductIds
     );
-  }
-  if (filters.inStock === true && inStockProductIds) {
-    query = query.in("id", inStockProductIds);
-  } else if (filters.inStock === false && inStockProductIds && inStockProductIds.length > 0) {
-    query = query.not("id", "in", `(${inStockProductIds.join(",")})`);
+    productRows = prodResult.data as unknown[] | null;
+    count = prodResult.count;
+    prodError = prodResult.error;
   }
 
-  switch (filters.sort) {
-    case "newest":
-      query = query
-        .order("created_at", { ascending: false })
-        .order("id", { ascending: false });
-      break;
-    case "price_asc":
-      query = query
-        .order("price_paise", { ascending: true })
-        .order("id", { ascending: true });
-      break;
-    case "price_desc":
-      query = query
-        .order("price_paise", { ascending: false })
-        .order("id", { ascending: false });
-      break;
-    case "featured":
-    default:
-      query = query
-        .order("featured_rank", { ascending: true, nullsFirst: false })
-        .order("created_at", { ascending: false })
-        .order("id", { ascending: false });
-      break;
-  }
-
-  const from = (filters.page - 1) * filters.pageSize;
-  const to = from + filters.pageSize - 1;
-  query = query.range(from, to);
-
-  const { data: productRows, count, error: prodError } = await query;
   if (prodError) {
     throw new CatalogUnavailableError("Unable to load catalog products.");
   }
