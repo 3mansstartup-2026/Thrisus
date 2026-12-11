@@ -69,14 +69,13 @@ export function AdminOrderDrawer({
     fetch(`/api/admin/orders/${encodeURIComponent(orderId)}`, {
       cache: "no-store",
     })
-      .then((res) =>
-        res.json() as Promise<{
+      .then((res) => res.json())
+      .then((raw: unknown) => {
+        const json = raw as {
           ok?: boolean;
           order?: AdminOrderDetailDTO;
           error?: { message?: string };
-        }>
-      )
-      .then((json) => {
+        };
         if (!active) return;
         if (!json.ok || !json.order) {
           setError(json.error?.message ?? "Unable to load order details.");

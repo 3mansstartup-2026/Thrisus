@@ -211,7 +211,11 @@ export function AdminOrdersWorkspace({
               setLoading(true);
               void fetch(`/api/admin/orders?${sp.toString()}`, { cache: "no-store" })
                 .then((r) => r.json())
-                .then((json: { ok?: boolean; result?: AdminOrderListResultDTO }) => {
+                .then((raw: unknown) => {
+                  const json = raw as {
+                    ok?: boolean;
+                    result?: AdminOrderListResultDTO;
+                  };
                   if (json.ok && json.result) setResult(json.result);
                 })
                 .finally(() => setLoading(false));
