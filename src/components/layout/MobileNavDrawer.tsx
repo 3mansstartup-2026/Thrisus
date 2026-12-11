@@ -314,6 +314,16 @@ export function MobileNavDrawer({ open, onClose }: MobileNavDrawerProps) {
               isCutout ? " thrisus-nav-drawer__link--cutout" : ""
             }${active ? " thrisus-nav-drawer__link--active" : ""}`}
             aria-current={active ? "page" : undefined}
+            onPointerDown={() => {
+              if (shouldPrefetch && item.href !== pathname) {
+                router.prefetch(item.href);
+              }
+            }}
+            onTouchStart={() => {
+              if (shouldPrefetch && item.href !== pathname) {
+                router.prefetch(item.href);
+              }
+            }}
             onPointerEnter={() => setHoveredHref(item.href)}
             onPointerLeave={() =>
               setHoveredHref((prev) => (prev === item.href ? null : prev))

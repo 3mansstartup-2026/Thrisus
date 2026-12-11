@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
+import { StorefrontRootShell } from "@/components/layout/StorefrontShell";
 import "./globals.css";
 
 const displayFont = localFont({
@@ -52,7 +53,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${displayFont.variable} ${sansFont.variable}`}>
-      <body>{children}</body>
+      <body>
+        <StorefrontRootShell>{children}</StorefrontRootShell>
+      </body>
     </html>
   );
 }
