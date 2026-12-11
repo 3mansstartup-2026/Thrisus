@@ -62,6 +62,11 @@ Deno.serve(async (req: Request): Promise<Response> => {
 
   const phone = rawPhone.startsWith("+") ? rawPhone : `+${rawPhone}`;
   const deviceId = Deno.env.get("TEXTBEE_DEVICE_ID") || "6b1aa761fe7f17dbc8ca67d0";
+  const rawSimSlot = Deno.env.get("TEXTBEE_SIM_SLOT")?.trim();
+  const simSlotIndex =
+    rawSimSlot !== undefined && rawSimSlot !== "" && /^\d+$/.test(rawSimSlot)
+      ? Number.parseInt(rawSimSlot, 10)
+      : 0;
   const message = `Hi from THRISUS! Your login key is ${otp}. Please enter it within 5 minutes.`;
 
   try {
@@ -74,14 +79,18 @@ Deno.serve(async (req: Request): Promise<Response> => {
       body: JSON.stringify({
         recipients: [phone],
         deviceId,
-        simSlotIndex: 0,
+        simSlotIndex,
         message,
       }),
     });
 
     if (!gatewayRes.ok) {
+      const safeDetail = (await gatewayRes.text().catch(() => ""))
+        .replace(/[\r\n]+/g, " ")
+        .slice(0, 120);
       console.error("TextBee SMS gateway returned non-2xx status", {
         status: gatewayRes.status,
+        detail: safeDetail || "empty_body",
       });
       return jsonResponse({ error: "Failed to deliver SMS OTP" }, 502);
     }

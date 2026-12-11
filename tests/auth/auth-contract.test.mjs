@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
+  formatAuthOtpError,
+  isSmsHookFailureMessage,
+} from "../../src/lib/auth/otp-errors.ts";
+import {
   isStaffRoleAuthorized,
   resolveActiveStaffRole,
 } from "../../src/lib/auth/rbac.ts";
@@ -80,6 +84,25 @@ describe("@auth redirect sanitization, validation schemas, and RBAC helpers", ()
     assert.equal(
       isStaffRoleAuthorized({ role: "owner", active: false }, ["owner"]),
       false
+    );
+  });
+
+  it("maps SMS hook 502 failures to actionable Email OTP guidance @auth", () => {
+    assert.equal(
+      isSmsHookFailureMessage("Unexpected status code returned from hook: 502"),
+      true
+    );
+    assert.equal(isSmsHookFailureMessage("Invalid login credentials"), false);
+    assert.match(
+      formatAuthOtpError(
+        "Unexpected status code returned from hook: 502",
+        "Fallback"
+      ),
+      /Email OTP/i
+    );
+    assert.equal(
+      formatAuthOtpError("User already registered", "Fallback"),
+      "User already registered"
     );
   });
 });

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { signOutAction } from "@/app/auth/actions";
+import { BrandLogo } from "@/components/ui/BrandLogo";
 import { CloseIcon, MenuIcon } from "@/components/ui/icons";
 import {
   hasAdminPermission,
@@ -91,6 +92,7 @@ export function AdminShell({
           </button>
 
           <Link href="/admin" className="thrisus-admin-brand">
+            <BrandLogo variant="admin" />
             <span className="thrisus-admin-brand__title">THRISUS Ops</span>
             <span className="smoke-badge" data-testid="admin-role-badge">
               {ROLE_LABELS[staffRole]}

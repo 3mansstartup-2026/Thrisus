@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
+import { BrandLogo } from "@/components/ui/BrandLogo";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { CrownCrestIcon } from "@/components/ui/icons";
@@ -80,8 +81,13 @@ export function Footer() {
 
         <div className="thrisus-footer__grid">
           <div>
-            <p className="thrisus-footer__brand-title">THRISUS</p>
-            <p className="thrisus-footer__brand-submark">Royal Adornments</p>
+            <Link
+              href="/"
+              className="thrisus-footer__brand-link"
+              aria-label="THRISUS Royal Adornments — Home"
+            >
+              <BrandLogo variant="footer" />
+            </Link>
             <p className="thrisus-footer__brand-copy">
               Royal imitation adornments designed for bridal ceremonies, festive
               gatherings, and heirloom-inspired styling across India.

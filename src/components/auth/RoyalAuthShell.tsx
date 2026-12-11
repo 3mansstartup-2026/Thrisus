@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
+import { BrandLogo } from "@/components/ui/BrandLogo";
 import {
   BagIcon,
   HeartIcon,
   ShieldCheckIcon,
-  ThrisusCrestSvg,
 } from "@/components/ui/icons";
 
 export interface RoyalAuthShellProps {
@@ -48,8 +48,8 @@ export function RoyalAuthShell({
   return (
     <div className="thrisus-account-page thrisus-auth-shell">
       <div className="thrisus-auth-hero">
-        <div className="thrisus-auth-hero__crest" aria-hidden="true">
-          <ThrisusCrestSvg width={28} height={28} />
+        <div className="thrisus-auth-hero__logo-wrap">
+          <BrandLogo variant="hero" priority />
         </div>
         <p className="thrisus-auth-hero__eyebrow">{eyebrow}</p>
         <h1 id={headingId} className="thrisus-auth-hero__title">

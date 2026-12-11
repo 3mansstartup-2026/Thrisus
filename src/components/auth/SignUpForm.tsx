@@ -5,6 +5,10 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { VerifyOtpPanel } from "@/components/auth/VerifyOtpPanel";
 import { EyeIcon, EyeOffIcon } from "@/components/ui/icons";
+import {
+  formatAuthOtpError,
+  isSmsHookFailureMessage,
+} from "@/lib/auth/otp-errors";
 import { hasPublicSupabaseEnv } from "@/lib/env.public";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 
@@ -19,6 +23,7 @@ export function SignUpForm({ nextPath }: { nextPath: string }) {
   const [verifyChannel, setVerifyChannel] = useState<"phone" | "email">("phone");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [smsFallbackOffered, setSmsFallbackOffered] = useState(false);
   const [otpState, setOtpState] = useState<{
     channel: "phone" | "email";
     target: string;
@@ -40,6 +45,7 @@ export function SignUpForm({ nextPath }: { nextPath: string }) {
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setError(null);
+    setSmsFallbackOffered(false);
 
     const trimmedName = fullName.trim();
     const digits = phoneDigits.replace(/\D/g, "");
@@ -101,7 +107,15 @@ export function SignUpForm({ nextPath }: { nextPath: string }) {
             });
 
       if (result.error) {
-        setError(result.error.message || "Unable to create your account.");
+        const isSmsHookErr =
+          verifyChannel === "phone" && isSmsHookFailureMessage(result.error.message);
+        setSmsFallbackOffered(isSmsHookErr);
+        setError(
+          formatAuthOtpError(
+            result.error.message,
+            "Unable to create your account."
+          )
+        );
         return;
       }
 
@@ -252,9 +266,24 @@ export function SignUpForm({ nextPath }: { nextPath: string }) {
       </label>
 
       {error ? (
-        <p className="auth-alert auth-alert-error" role="alert">
-          {error}
-        </p>
+        <div className="auth-alert auth-alert-error" role="alert">
+          <p style={{ margin: 0 }}>{error}</p>
+          {smsFallbackOffered ? (
+            <button
+              type="button"
+              className="thrisus-otp-panel__resend-btn"
+              style={{ marginTop: "0.375rem", paddingInline: 0 }}
+              onClick={() => {
+                setVerifyChannel("email");
+                setError(null);
+                setSmsFallbackOffered(false);
+              }}
+              data-testid="signup-switch-email-otp"
+            >
+              Switch to Email OTP Verification
+            </button>
+          ) : null}
+        </div>
       ) : null}
 
       <button

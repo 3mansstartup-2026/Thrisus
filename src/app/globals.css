@@ -1452,18 +1452,36 @@ textarea {
     display: none;
   }
 
+  .thrisus-header__left {
+    display: contents;
+  }
+
   .thrisus-brand-link {
-    justify-self: center;
+    order: 1;
+    justify-self: start;
+    padding-inline: 0;
   }
 
   .thrisus-desktop-nav {
+    order: 2;
     display: flex;
-    justify-content: flex-start;
-    margin-left: 0.25rem;
+    justify-self: center;
+    justify-content: center;
+    margin-left: 0;
+  }
+
+  .thrisus-header__group--right {
+    order: 3;
+    justify-self: end;
+  }
+
+  .thrisus-desktop-nav__list {
+    gap: 0.375rem;
   }
 
   .thrisus-desktop-nav__link {
-    padding: 0.375rem 0.4375rem;
+    padding: 0.375rem 0.625rem;
+    font-size: 0.8125rem;
   }
 
   .thrisus-footer__vault-card {
@@ -6611,4 +6629,90 @@ textarea {
   color: #7c7482;
   text-decoration: none;
   cursor: default;
+}
+
+/* --- Official THRISUS Logo (public/thirisus logo.png, transparent no-background) --- */
+
+.thrisus-logo-plaque {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 0;
+}
+
+.thrisus-logo-plaque__frame {
+  position: relative;
+  display: block;
+  overflow: hidden;
+}
+
+.thrisus-logo-plaque__img {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: block;
+  width: 138%;
+  height: auto;
+  max-width: none;
+  transform: translate(-45.5%, -50.3%);
+}
+
+.thrisus-logo-plaque--header .thrisus-logo-plaque__frame {
+  width: 6.75rem;
+  height: 2.75rem;
+}
+
+.thrisus-logo-plaque--header .thrisus-logo-plaque__img,
+.thrisus-logo-plaque--footer .thrisus-logo-plaque__img {
+  filter: brightness(0.9) contrast(1.12) saturate(1.14);
+}
+
+.thrisus-logo-plaque--drawer .thrisus-logo-plaque__frame {
+  width: 8.75rem;
+  height: 3.5rem;
+}
+
+.thrisus-logo-plaque--hero .thrisus-logo-plaque__frame {
+  width: 10.5rem;
+  height: 4.25rem;
+}
+
+.thrisus-auth-hero__logo-wrap {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 0.5rem;
+}
+
+.thrisus-logo-plaque--footer .thrisus-logo-plaque__frame {
+  width: 10.5rem;
+  height: 4.25rem;
+}
+
+.thrisus-footer__brand-link {
+  display: inline-flex;
+  margin-bottom: var(--thrisus-space-2);
+  text-decoration: none;
+}
+
+.thrisus-logo-plaque--admin .thrisus-logo-plaque__frame {
+  width: 5.75rem;
+  height: 2.375rem;
+}
+
+@media (min-width: 26rem) {
+  .thrisus-logo-plaque--header .thrisus-logo-plaque__frame {
+    width: 7.75rem;
+    height: 3.125rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  .thrisus-logo-plaque--header .thrisus-logo-plaque__frame {
+    width: 8.75rem;
+    height: 3.5rem;
+  }
 }

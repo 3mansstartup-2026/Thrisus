@@ -12,6 +12,7 @@ import {
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
 } from "react";
+import { BrandLogo } from "@/components/ui/BrandLogo";
 import { useStorefrontPreview } from "@/components/layout/StorefrontShell";
 import { IconButton } from "@/components/ui/IconButton";
 import {
@@ -26,7 +27,6 @@ import {
   HomeIcon,
   ShieldCheckIcon,
   SparkleIcon,
-  ThrisusCrestSvg,
   UserIcon,
 } from "@/components/ui/icons";
 import {
@@ -371,17 +371,10 @@ export function MobileNavDrawer({ open, onClose }: MobileNavDrawerProps) {
       >
         <div className="thrisus-nav-drawer__header">
           <div className="thrisus-nav-drawer__brand">
-            <span className="thrisus-nav-drawer__crest" aria-hidden="true">
-              <ThrisusCrestSvg width={20} height={20} />
-            </span>
-            <div>
-              <h2 id="mobile-nav-title" className="thrisus-nav-drawer__title">
-                THRISUS
-              </h2>
-              <span className="thrisus-nav-drawer__submark">
-                Royal Adornments
-              </span>
-            </div>
+            <BrandLogo variant="drawer" />
+            <h2 id="mobile-nav-title" className="thrisus-sr-only">
+              THRISUS Royal Adornments Navigation
+            </h2>
           </div>
 
           <IconButton

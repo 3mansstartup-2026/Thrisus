@@ -5,6 +5,7 @@ import { useActionState, useState } from "react";
 import { signInAction, type AuthActionState } from "@/app/auth/actions";
 import { VerifyOtpPanel } from "@/components/auth/VerifyOtpPanel";
 import { EyeIcon, EyeOffIcon } from "@/components/ui/icons";
+import { formatAuthOtpError } from "@/lib/auth/otp-errors";
 import { hasPublicSupabaseEnv } from "@/lib/env.public";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 
@@ -59,7 +60,9 @@ export function SignInForm({ nextPath }: { nextPath: string }) {
       const supabase = createSupabaseBrowserClient();
       const { error } = await supabase.auth.signInWithOtp({ phone: fullPhone });
       if (error) {
-        setClientError(error.message || "Unable to send phone OTP.");
+        setClientError(
+          formatAuthOtpError(error.message, "Unable to send phone OTP.")
+        );
         return;
       }
       setOtpState({

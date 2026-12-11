@@ -33,6 +33,10 @@ export const metadata: Metadata = {
   title: "THRISUS Royal Adornments — Bridal & Festive Imitation Jewelry",
   description:
     "Mobile-first royal imitation jewelry storefront featuring Kundan chokers, temple harams, jhumkas, and transparent INR pricing.",
+  icons: {
+    icon: "/thirisus%20logo.png",
+    apple: "/thirisus%20logo.png",
+  },
 };
 
 export const viewport: Viewport = {

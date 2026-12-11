@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { BrandLogo } from "@/components/ui/BrandLogo";
 import { IconButton } from "@/components/ui/IconButton";
 import { HeartIcon } from "@/components/ui/icons";
 
@@ -66,10 +67,7 @@ export function PdpTopBar({ backHref, productTitle }: PdpTopBarProps) {
           className="thrisus-brand-link"
           aria-label="THRISUS Royal Adornments — Home"
         >
-          <span className="thrisus-brand-text">
-            <span className="thrisus-brand-wordmark">THRISUS</span>
-            <span className="thrisus-brand-submark">Royal Adornments</span>
-          </span>
+          <BrandLogo variant="header" priority />
         </Link>
 
         <div className="thrisus-header__group thrisus-header__group--right">

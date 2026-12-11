@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BrandLogo } from "@/components/ui/BrandLogo";
 import { Container } from "@/components/ui/Container";
 import { IconButton } from "@/components/ui/IconButton";
 import {
@@ -6,7 +7,6 @@ import {
   HeartIcon,
   MenuIcon,
   SearchIcon,
-  ThrisusCrestSvg,
   UserIcon,
 } from "@/components/ui/icons";
 import { PRIMARY_NAV_LINKS } from "@/components/layout/navigation-data";
@@ -48,14 +48,6 @@ export function Header({
             <MenuIcon />
           </IconButton>
 
-          <Link
-            href="/"
-            className="thrisus-brand-crest"
-            aria-label="THRISUS Royal Crest"
-          >
-            <ThrisusCrestSvg width={22} height={22} />
-          </Link>
-
           <nav className="thrisus-desktop-nav" aria-label="Primary navigation">
             <ul className="thrisus-desktop-nav__list">
               {PRIMARY_NAV_LINKS.map((item) => (
@@ -74,10 +66,7 @@ export function Header({
           className="thrisus-brand-link"
           aria-label="THRISUS Royal Adornments — Home"
         >
-          <span className="thrisus-brand-text">
-            <span className="thrisus-brand-wordmark">THRISUS</span>
-            <span className="thrisus-brand-submark">Royal Adornments</span>
-          </span>
+          <BrandLogo variant="header" priority />
         </Link>
 
         <div className="thrisus-header__group thrisus-header__group--right">
