@@ -357,6 +357,93 @@ export type Database = {
         };
         Relationships: [];
       };
+      coupon_redemptions: {
+        Row: {
+          coupon_id: string;
+          created_at: string;
+          discount_paise: number;
+          id: string;
+          order_id: string | null;
+          user_id: string | null;
+        };
+        Insert: {
+          coupon_id: string;
+          created_at?: string;
+          discount_paise: number;
+          id?: string;
+          order_id?: string | null;
+          user_id?: string | null;
+        };
+        Update: {
+          coupon_id?: string;
+          created_at?: string;
+          discount_paise?: number;
+          id?: string;
+          order_id?: string | null;
+          user_id?: string | null;
+        };
+        Relationships: [];
+      };
+      coupons: {
+        Row: {
+          code: string;
+          created_at: string;
+          created_by: string | null;
+          discount_type: string;
+          discount_value: number;
+          ends_at: string | null;
+          first_order_only: boolean;
+          id: string;
+          is_active: boolean;
+          max_discount_paise: number;
+          min_order_paise: number;
+          payment_scope: string;
+          starts_at: string;
+          title: string;
+          updated_at: string;
+          usage_limit: number;
+          used_count: number;
+        };
+        Insert: {
+          code: string;
+          created_at?: string;
+          created_by?: string | null;
+          discount_type: string;
+          discount_value: number;
+          ends_at?: string | null;
+          first_order_only?: boolean;
+          id?: string;
+          is_active?: boolean;
+          max_discount_paise?: number;
+          min_order_paise?: number;
+          payment_scope?: string;
+          starts_at?: string;
+          title: string;
+          updated_at?: string;
+          usage_limit?: number;
+          used_count?: number;
+        };
+        Update: {
+          code?: string;
+          created_at?: string;
+          created_by?: string | null;
+          discount_type?: string;
+          discount_value?: number;
+          ends_at?: string | null;
+          first_order_only?: boolean;
+          id?: string;
+          is_active?: boolean;
+          max_discount_paise?: number;
+          min_order_paise?: number;
+          payment_scope?: string;
+          starts_at?: string;
+          title?: string;
+          updated_at?: string;
+          usage_limit?: number;
+          used_count?: number;
+        };
+        Relationships: [];
+      };
       inventory_movements: {
         Row: {
           actor_user_id: string | null;

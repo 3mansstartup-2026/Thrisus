@@ -920,6 +920,18 @@ export function CheckoutView({
             placeholder="e.g. FESTIVE10"
             data-testid="checkout-promo-input"
           />
+          <div className="thrisus-cart-promo__pills" style={{ marginTop: "0.4rem" }}>
+            {(["FESTIVE10", "PREPAID5"] as const).map((code) => (
+              <button
+                key={code}
+                type="button"
+                className="thrisus-cart-promo__pill"
+                onClick={() => setPromoCode(code)}
+              >
+                {code}
+              </button>
+            ))}
+          </div>
           {fieldErrors.promoCode ? (
             <p
               id="checkout-error-promoCode"
