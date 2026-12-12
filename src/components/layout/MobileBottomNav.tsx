@@ -9,6 +9,7 @@ import {
   useState,
   type PointerEvent as ReactPointerEvent,
 } from "react";
+import { useLanguage } from "@/components/layout/LanguageContext";
 import { useStorefrontPreview } from "@/components/layout/StorefrontShell";
 import {
   GridIcon,
@@ -54,6 +55,7 @@ export function MobileBottomNav({
 }: MobileBottomNavProps) {
   const pathname = usePathname();
   const router = useRouter();
+  const { t } = useLanguage();
   const { startRouteNavigation } = useStorefrontPreview();
   const routeKey = `${pathname}|${isSearchOpen ? "1" : "0"}`;
   const [optimisticSelection, setOptimisticSelection] = useState<{
@@ -397,7 +399,7 @@ export function MobileBottomNav({
               <span className="thrisus-bottom-nav__icon-wrap" aria-hidden="true">
                 <HomeIcon />
               </span>
-              <span className="thrisus-bottom-nav__label">Home</span>
+              <span className="thrisus-bottom-nav__label">{t.nav.home}</span>
             </Link>
           </li>
 
@@ -419,7 +421,7 @@ export function MobileBottomNav({
               <span className="thrisus-bottom-nav__icon-wrap" aria-hidden="true">
                 <GridIcon />
               </span>
-              <span className="thrisus-bottom-nav__label">Shop</span>
+              <span className="thrisus-bottom-nav__label">{t.nav.shop}</span>
             </Link>
           </li>
 
@@ -442,7 +444,7 @@ export function MobileBottomNav({
               <span className="thrisus-bottom-nav__icon-wrap" aria-hidden="true">
                 <SearchIcon />
               </span>
-              <span className="thrisus-bottom-nav__label">Search</span>
+              <span className="thrisus-bottom-nav__label">{t.nav.search}</span>
             </button>
           </li>
 
@@ -464,7 +466,7 @@ export function MobileBottomNav({
               <span className="thrisus-bottom-nav__icon-wrap" aria-hidden="true">
                 <HeartIcon />
               </span>
-              <span className="thrisus-bottom-nav__label">Wishlist</span>
+              <span className="thrisus-bottom-nav__label">{t.nav.wishlist}</span>
             </Link>
           </li>
 
@@ -486,7 +488,7 @@ export function MobileBottomNav({
               <span className="thrisus-bottom-nav__icon-wrap" aria-hidden="true">
                 <UserIcon />
               </span>
-              <span className="thrisus-bottom-nav__label">Account</span>
+              <span className="thrisus-bottom-nav__label">{t.nav.account}</span>
             </Link>
           </li>
         </ul>

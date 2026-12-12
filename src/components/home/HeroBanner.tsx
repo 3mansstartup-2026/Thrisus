@@ -1,5 +1,8 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
+import { useLanguage } from "@/components/layout/LanguageContext";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { HERO_EDITORIAL_IMAGE } from "@/lib/catalog/fallback-media";
@@ -9,6 +12,8 @@ import { HERO_EDITORIAL_IMAGE } from "@/lib/catalog/fallback-media";
  * with blended campaign photography, Champagne Gold CTA pill, and reference H1 copy.
  */
 export function HeroBanner() {
+  const { t } = useLanguage();
+
   return (
     <section
       className="thrisus-hero thrisus-hero--bleed"
@@ -32,17 +37,14 @@ export function HeroBanner() {
         <div className="thrisus-hero__content">
           <span className="thrisus-hero__pill">
             <span className="thrisus-hero__pill-dot" aria-hidden="true" />
-            <span>Festive Edit</span>
+            <span>{t.hero.pill}</span>
           </span>
 
           <h1 id="thrisus-hero-heading" className="thrisus-hero__title">
-            Jewellery That Makes Every Moment Yours
+            {t.hero.title}
           </h1>
 
-          <p className="thrisus-hero__subtitle">
-            Handcrafted royal kundan chokers, temple harams, and pearl drops for
-            modern celebrations.
-          </p>
+          <p className="thrisus-hero__subtitle">{t.hero.subtitle}</p>
 
           <div className="thrisus-hero__actions">
             <Button
@@ -52,7 +54,7 @@ export function HeroBanner() {
               className="thrisus-hero__cta-primary"
               data-testid="hero-primary-cta"
             >
-              Shop Festive Edit
+              {t.hero.primaryCta}
             </Button>
 
             <Link
@@ -60,7 +62,7 @@ export function HeroBanner() {
               className="thrisus-hero__cta-link"
               data-testid="hero-secondary-cta"
             >
-              Explore Bridal
+              {t.hero.secondaryCta}
             </Link>
           </div>
         </div>
