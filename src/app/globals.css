@@ -3201,9 +3201,9 @@ textarea {
   top: var(--thrisus-header-height);
   z-index: 20;
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
-  gap: var(--thrisus-space-3);
+  gap: 0.5rem 0.625rem;
   min-height: var(--thrisus-touch-min);
   padding: 0.625rem 0;
   background: rgba(253, 249, 242, 0.94);
@@ -3213,15 +3213,17 @@ textarea {
 }
 
 .thrisus-plp-toolbar__left {
-  display: flex;
-  align-items: center;
-  gap: var(--thrisus-space-3);
-  min-width: 0;
+  display: contents;
 }
 
 .thrisus-plp-toolbar__filter-btn {
+  grid-column: 1;
+  grid-row: 1;
+  justify-self: start;
+  flex-shrink: 0;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 0.4375rem;
   min-height: var(--thrisus-touch-min);
   min-width: var(--thrisus-touch-min);
@@ -3232,6 +3234,7 @@ textarea {
   color: var(--thrisus-brand-plum);
   font-size: 0.8125rem;
   font-weight: 600;
+  white-space: nowrap;
   box-shadow: 0 2px 8px rgba(37, 0, 69, 0.06);
   cursor: pointer;
 }
@@ -3255,6 +3258,8 @@ textarea {
 }
 
 .thrisus-plp-toolbar__total {
+  grid-column: 1 / -1;
+  grid-row: 2;
   margin: 0;
   font-size: var(--thrisus-text-xs);
   font-weight: 600;
@@ -3263,12 +3268,18 @@ textarea {
 }
 
 .thrisus-plp-toolbar__sort {
-  flex-shrink: 0;
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: end;
+  width: 100%;
+  max-width: 11rem;
+  min-width: 0;
 }
 
 .thrisus-plp-toolbar__select {
+  width: 100%;
+  min-width: 0;
   min-height: var(--thrisus-touch-min);
-  max-width: 11.5rem;
   padding: 0.5rem 0.75rem;
   border-radius: var(--thrisus-radius-md);
   border: 1px solid rgba(121, 89, 5, 0.24);
@@ -3276,8 +3287,44 @@ textarea {
   color: var(--thrisus-ink-primary);
   font-size: 0.8125rem;
   font-weight: 500;
+  text-overflow: ellipsis;
   box-shadow: 0 2px 8px rgba(37, 0, 69, 0.06);
   cursor: pointer;
+}
+
+@media (min-width: 40rem) {
+  .thrisus-plp-toolbar {
+    grid-template-columns: 1fr auto;
+  }
+
+  .thrisus-plp-toolbar__left {
+    display: flex;
+    align-items: center;
+    gap: var(--thrisus-space-3);
+    min-width: 0;
+  }
+
+  .thrisus-plp-toolbar__filter-btn {
+    grid-column: auto;
+    grid-row: auto;
+  }
+
+  .thrisus-plp-toolbar__total {
+    grid-column: auto;
+    grid-row: auto;
+  }
+
+  .thrisus-plp-toolbar__sort {
+    grid-column: 2;
+    grid-row: 1;
+    width: auto;
+    max-width: none;
+  }
+
+  .thrisus-plp-toolbar__select {
+    width: auto;
+    max-width: 12rem;
+  }
 }
 
 /* --- Swipeable Active Filter Chips --- */

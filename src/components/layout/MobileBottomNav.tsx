@@ -314,7 +314,7 @@ export function MobileBottomNav({
           <li className="thrisus-bottom-nav__item">
             <Link
               href="/wishlist"
-              prefetch={false}
+              prefetch={true}
               className="thrisus-bottom-nav__action"
               aria-current={isCurrent("/wishlist") ? "page" : undefined}
               data-active={activeIndex === 3 ? "true" : undefined}

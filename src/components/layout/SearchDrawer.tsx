@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { IconButton } from "@/components/ui/IconButton";
@@ -26,6 +26,13 @@ export function SearchDrawer({ open, onClose }: SearchDrawerProps) {
   const inputRef = useRef<HTMLInputElement>(null);
 
   useDialogFocusTrap(open, containerRef, inputRef, onClose);
+
+  useEffect(() => {
+    if (open) {
+      // Warm /search route while user types so pressing Enter feels instant.
+      router.prefetch("/search");
+    }
+  }, [open, router]);
 
   if (!open) {
     return null;
