@@ -1406,6 +1406,81 @@ export type Database = {
         };
         Relationships: [];
       };
+      support_messages: {
+        Row: {
+          body: string;
+          created_at: string;
+          id: string;
+          is_internal_note: boolean;
+          sender_id: string | null;
+          sender_role: string;
+          ticket_id: string;
+        };
+        Insert: {
+          body: string;
+          created_at?: string;
+          id?: string;
+          is_internal_note?: boolean;
+          sender_id?: string | null;
+          sender_role: string;
+          ticket_id: string;
+        };
+        Update: {
+          body?: string;
+          created_at?: string;
+          id?: string;
+          is_internal_note?: boolean;
+          sender_id?: string | null;
+          sender_role?: string;
+          ticket_id?: string;
+        };
+        Relationships: [];
+      };
+      support_tickets: {
+        Row: {
+          assigned_staff_id: string | null;
+          created_at: string;
+          customer_contact: string;
+          customer_name: string;
+          id: string;
+          order_id: string | null;
+          priority: string;
+          status: string;
+          ticket_number: string;
+          topic: string;
+          updated_at: string;
+          user_id: string | null;
+        };
+        Insert: {
+          assigned_staff_id?: string | null;
+          created_at?: string;
+          customer_contact: string;
+          customer_name: string;
+          id?: string;
+          order_id?: string | null;
+          priority?: string;
+          status?: string;
+          ticket_number: string;
+          topic?: string;
+          updated_at?: string;
+          user_id?: string | null;
+        };
+        Update: {
+          assigned_staff_id?: string | null;
+          created_at?: string;
+          customer_contact?: string;
+          customer_name?: string;
+          id?: string;
+          order_id?: string | null;
+          priority?: string;
+          status?: string;
+          ticket_number?: string;
+          topic?: string;
+          updated_at?: string;
+          user_id?: string | null;
+        };
+        Relationships: [];
+      };
       wishlist_items: {
         Row: {
           created_at: string;

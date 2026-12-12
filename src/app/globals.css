@@ -7512,3 +7512,465 @@ textarea {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+
+/* ==========================================================================
+ * Phase D: Customer Care 360, Shiprocket Logistics & Audit Settings Console
+ * ========================================================================== */
+
+.thrisus-crm-page,
+.thrisus-logistics-page,
+.thrisus-settings-page {
+  display: grid;
+  gap: 1.25rem;
+  color: #250045;
+}
+
+.thrisus-crm-head,
+.thrisus-settings-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.thrisus-crm-eyebrow,
+.thrisus-settings-eyebrow {
+  margin: 0;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #795905;
+}
+
+.thrisus-crm-head h1,
+.thrisus-settings-head h1 {
+  margin: 0.15rem 0 0.25rem;
+  font-family: var(--thrisus-font-display);
+  font-size: clamp(1.5rem, 2.5vw, 2rem);
+}
+
+.thrisus-crm-subtitle,
+.thrisus-settings-subtitle {
+  margin: 0;
+  font-size: 0.9rem;
+  color: #4b444f;
+}
+
+.thrisus-crm-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.thrisus-crm-tab {
+  min-height: var(--thrisus-touch-min);
+  padding: 0.45rem 1rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(121, 89, 5, 0.28);
+  background: #ffffff;
+  color: #250045;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.thrisus-crm-tab--active {
+  background: #250045;
+  color: #fdd177;
+  border-color: #fdd177;
+}
+
+.thrisus-crm-panel,
+.thrisus-logistics-bulk-panel,
+.thrisus-settings-panel {
+  display: grid;
+  gap: 0.875rem;
+  padding: 1.125rem;
+  border-radius: 1rem;
+  background: #ffffff;
+  border: 1px solid rgba(121, 89, 5, 0.18);
+}
+
+.thrisus-crm-panel h2,
+.thrisus-logistics-bulk-panel h2,
+.thrisus-settings-panel h2 {
+  margin: 0;
+  font-family: var(--thrisus-font-display);
+  font-size: 1.15rem;
+}
+
+.thrisus-crm-toolbar input,
+.thrisus-crm-filters select,
+.thrisus-crm-new-ticket input,
+.thrisus-crm-new-ticket select,
+.thrisus-crm-new-ticket textarea,
+.thrisus-crm-reply-form textarea,
+.thrisus-crm-reply-bar select,
+.thrisus-logistics-dims input,
+.thrisus-settings-filters input,
+.thrisus-settings-filters select {
+  width: 100%;
+  min-height: var(--thrisus-touch-min);
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.75rem;
+  border: 1.5px solid rgba(121, 89, 5, 0.26);
+  background: #fdf9f2;
+  color: #250045;
+}
+
+.thrisus-crm-table-wrap,
+.thrisus-settings-table-wrap {
+  overflow-x: auto;
+}
+
+.thrisus-crm-table,
+.thrisus-settings-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.thrisus-crm-table th,
+.thrisus-crm-table td,
+.thrisus-settings-table th,
+.thrisus-settings-table td {
+  text-align: left;
+  padding: 0.75rem 0.625rem;
+  border-bottom: 1px solid rgba(121, 89, 5, 0.14);
+}
+
+.thrisus-crm-table th,
+.thrisus-settings-table th {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #795905;
+}
+
+.thrisus-crm-primary-btn,
+.thrisus-crm-outline-btn,
+.thrisus-logistics-primary-btn,
+.thrisus-settings-primary-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--thrisus-touch-min);
+  padding: 0.45rem 1rem;
+  border-radius: 9999px;
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.thrisus-crm-primary-btn,
+.thrisus-logistics-primary-btn,
+.thrisus-settings-primary-btn {
+  background: #250045;
+  color: #fdd177;
+  border: 1px solid #fdd177;
+}
+
+.thrisus-crm-outline-btn {
+  background: #fdf9f2;
+  color: #250045;
+  border: 1px solid rgba(121, 89, 5, 0.28);
+}
+
+.thrisus-crm-inbox-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+@media (min-width: 1024px) {
+  .thrisus-crm-inbox-grid {
+    grid-template-columns: 360px minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+.thrisus-crm-filters,
+.thrisus-crm-row-2,
+.thrisus-settings-filters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.thrisus-crm-ticket-list,
+.thrisus-crm-messages,
+.thrisus-logistics-check-list,
+.thrisus-settings-audit-list,
+.thrisus-crm-drawer__list {
+  display: grid;
+  gap: 0.5rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.thrisus-crm-ticket-card {
+  width: 100%;
+  display: grid;
+  gap: 0.2rem;
+  text-align: left;
+  padding: 0.75rem;
+  border-radius: 0.875rem;
+  border: 1px solid rgba(121, 89, 5, 0.2);
+  background: #fdf9f2;
+  color: #250045;
+  cursor: pointer;
+}
+
+.thrisus-crm-ticket-card--active {
+  border-color: #250045;
+  background: #ffffff;
+  box-shadow: 0 4px 14px rgba(37, 0, 69, 0.1);
+}
+
+.thrisus-crm-ticket-card__top {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.thrisus-crm-new-ticket,
+.thrisus-crm-reply-form {
+  display: grid;
+  gap: 0.5rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid rgba(121, 89, 5, 0.16);
+}
+
+.thrisus-crm-new-ticket h3 {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.thrisus-crm-thread-head,
+.thrisus-logistics-bulk-head,
+.thrisus-settings-panel__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.thrisus-crm-msg {
+  padding: 0.75rem;
+  border-radius: 0.875rem;
+  background: #fdf9f2;
+  border: 1px solid rgba(121, 89, 5, 0.16);
+}
+
+.thrisus-crm-msg--internal {
+  background: rgba(253, 209, 119, 0.2);
+}
+
+.thrisus-crm-msg__meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  color: #795905;
+  margin-bottom: 0.25rem;
+}
+
+.thrisus-crm-msg p {
+  margin: 0;
+}
+
+.thrisus-crm-reply-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.625rem;
+}
+
+.thrisus-crm-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.thrisus-crm-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 65;
+  display: flex;
+  justify-content: flex-end;
+  background: rgba(30, 8, 54, 0.52);
+}
+
+.thrisus-crm-drawer {
+  width: min(100vw, 560px);
+  height: 100dvh;
+  background: #fcfbf9;
+  border-left: 1.5px solid rgba(121, 89, 5, 0.25);
+  display: flex;
+  flex-direction: column;
+}
+
+.thrisus-crm-drawer__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 1.25rem;
+  background: #ffffff;
+  border-bottom: 1px solid rgba(121, 89, 5, 0.18);
+}
+
+.thrisus-crm-drawer__head h2 {
+  margin: 0.1rem 0 0;
+  font-family: var(--thrisus-font-display);
+}
+
+.thrisus-crm-drawer__close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--thrisus-touch-min);
+  height: var(--thrisus-touch-min);
+  border-radius: 9999px;
+  border: 1px solid rgba(121, 89, 5, 0.25);
+  background: #fdf9f2;
+  color: #250045;
+  cursor: pointer;
+}
+
+.thrisus-crm-drawer__body {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 1.125rem;
+  display: grid;
+  align-content: start;
+  gap: 0.875rem;
+}
+
+.thrisus-crm-drawer__card {
+  display: grid;
+  gap: 0.5rem;
+  padding: 1rem;
+  border-radius: 1rem;
+  background: #ffffff;
+  border: 1px solid rgba(121, 89, 5, 0.18);
+}
+
+.thrisus-crm-drawer__card h3 {
+  margin: 0;
+  font-family: var(--thrisus-font-display);
+}
+
+.thrisus-crm-drawer__list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.5rem 0.65rem;
+  border-radius: 0.625rem;
+  background: #fdf9f2;
+  font-size: 0.85rem;
+}
+
+.thrisus-logistics-kpi-grid,
+.thrisus-settings-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 1rem;
+}
+
+.thrisus-logistics-kpi-card,
+.thrisus-settings-card {
+  display: grid;
+  gap: 0.35rem;
+  padding: 1rem 1.125rem;
+  border-radius: 1rem;
+  background: #ffffff;
+  border: 1px solid rgba(121, 89, 5, 0.18);
+}
+
+.thrisus-logistics-kpi-card span,
+.thrisus-settings-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #795905;
+}
+
+.thrisus-logistics-kpi-card strong {
+  font-family: var(--thrisus-font-display);
+  font-size: 1.5rem;
+}
+
+.thrisus-logistics-dims {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  gap: 0.5rem;
+}
+
+.thrisus-logistics-dims label {
+  display: grid;
+  gap: 0.2rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.thrisus-logistics-check-list label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.55rem 0.75rem;
+  border-radius: 0.75rem;
+  background: #fdf9f2;
+  font-size: 0.85rem;
+}
+
+.thrisus-settings-status--ok {
+  color: #166534;
+}
+
+.thrisus-settings-status--warn {
+  color: #795905;
+}
+
+.thrisus-settings-caps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.thrisus-settings-audit-item {
+  padding: 0.75rem;
+  border-radius: 0.875rem;
+  background: #fdf9f2;
+  border: 1px solid rgba(121, 89, 5, 0.16);
+}
+
+.thrisus-settings-audit-item__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.4rem;
+}
+
+.thrisus-settings-json {
+  margin: 0;
+  font-size: 0.75rem;
+  overflow-x: auto;
+  color: #250045;
+}
+
+.thrisus-crm-empty,
+.thrisus-settings-empty {
+  margin: 0;
+  padding: 1rem;
+  border-radius: 0.75rem;
+  background: #fdf9f2;
+  color: #4b444f;
+}

@@ -1,5 +1,5 @@
 import { AdminDeniedView } from "@/components/admin/AdminDeniedView";
-import { AdminShippingWorkspace } from "@/components/admin/AdminShippingWorkspace";
+import { AdminLogisticsWorkspace } from "@/components/admin/AdminLogisticsWorkspace";
 import { requireAdminPageAccess } from "@/lib/admin/guards";
 import { hasAdminPermission } from "@/lib/admin/permissions";
 import { listAdminShippingOverview } from "@/lib/shipping/service";
@@ -30,7 +30,7 @@ export default async function AdminShippingPage() {
   const canFulfill = hasAdminPermission(access.staffRole, "orders_fulfill");
 
   return (
-    <AdminShippingWorkspace
+    <AdminLogisticsWorkspace
       canFulfill={canFulfill}
       initialOverview={overview}
     />
