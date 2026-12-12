@@ -7974,3 +7974,426 @@ textarea {
   background: #fdf9f2;
   color: #4b444f;
 }
+
+/* ==========================================================================
+ * Phase C: Desktop Jewelry Catalog & Inventory Studio (/admin/catalog)
+ * ========================================================================== */
+
+.thrisus-studio-page {
+  display: grid;
+  gap: 1.25rem;
+  color: #250045;
+}
+
+.thrisus-studio-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.thrisus-studio-eyebrow {
+  margin: 0;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #795905;
+}
+
+.thrisus-studio-head h1 {
+  margin: 0.15rem 0 0.25rem;
+  font-family: var(--thrisus-font-display);
+  font-size: clamp(1.5rem, 2.5vw, 2rem);
+}
+
+.thrisus-studio-subtitle {
+  margin: 0;
+  font-size: 0.9rem;
+  color: #4b444f;
+}
+
+.thrisus-studio-primary-btn,
+.thrisus-studio-outline-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--thrisus-touch-min);
+  padding: 0.5rem 1.125rem;
+  border-radius: 9999px;
+  font-size: 0.875rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.thrisus-studio-primary-btn {
+  background: #250045;
+  color: #fdd177;
+  border: 1px solid #fdd177;
+}
+
+.thrisus-studio-outline-btn {
+  background: #fdf9f2;
+  color: #250045;
+  border: 1px solid rgba(121, 89, 5, 0.28);
+}
+
+.thrisus-studio-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 1rem;
+}
+
+.thrisus-studio-kpi-card {
+  display: grid;
+  gap: 0.35rem;
+  padding: 1rem 1.125rem;
+  border-radius: 1rem;
+  background: #ffffff;
+  border: 1px solid rgba(121, 89, 5, 0.18);
+}
+
+.thrisus-studio-kpi-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #795905;
+}
+
+.thrisus-studio-kpi-card strong {
+  font-family: var(--thrisus-font-display);
+  font-size: 1.5rem;
+}
+
+.thrisus-studio-panel {
+  display: grid;
+  gap: 0.875rem;
+  padding: 1.125rem;
+  border-radius: 1rem;
+  background: #ffffff;
+  border: 1px solid rgba(121, 89, 5, 0.18);
+}
+
+.thrisus-studio-create-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 0.625rem;
+}
+
+.thrisus-studio-create-grid input,
+.thrisus-studio-create-grid select,
+.thrisus-studio-filters input,
+.thrisus-studio-filters select {
+  min-height: var(--thrisus-touch-min);
+  padding: 0.45rem 0.75rem;
+  border-radius: 0.75rem;
+  border: 1.5px solid rgba(121, 89, 5, 0.26);
+  background: #fdf9f2;
+  color: #250045;
+}
+
+.thrisus-studio-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 0.625rem;
+  align-items: center;
+}
+
+.thrisus-studio-filter-pill {
+  min-height: var(--thrisus-touch-min);
+  padding: 0.45rem 0.9rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(121, 89, 5, 0.3);
+  background: #ffffff;
+  color: #250045;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.thrisus-studio-filter-pill--active {
+  background: #250045;
+  color: #fdd177;
+  border-color: #fdd177;
+}
+
+.thrisus-studio-table-wrap {
+  overflow-x: auto;
+}
+
+.thrisus-studio-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.thrisus-studio-table th,
+.thrisus-studio-table td {
+  text-align: left;
+  padding: 0.75rem 0.625rem;
+  border-bottom: 1px solid rgba(121, 89, 5, 0.14);
+  vertical-align: middle;
+}
+
+.thrisus-studio-table th {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #795905;
+}
+
+.thrisus-studio-piece-cell {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.thrisus-studio-thumb-wrap {
+  width: 3rem;
+  aspect-ratio: 4 / 5;
+  border-radius: 0.5rem;
+  overflow: hidden;
+  border: 1px solid rgba(121, 89, 5, 0.22);
+  background: #fdf9f2;
+  flex-shrink: 0;
+}
+
+.thrisus-studio-thumb {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.thrisus-studio-sub {
+  font-size: 0.75rem;
+  color: #4b444f;
+}
+
+.thrisus-studio-stock-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.2rem 0.45rem;
+  border-radius: 9999px;
+  background: #fdf9f2;
+  border: 1px solid rgba(121, 89, 5, 0.24);
+}
+
+.thrisus-studio-stock-stepper button {
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 9999px;
+  border: 0;
+  background: #ffffff;
+  color: #250045;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.thrisus-studio-status-pill {
+  min-height: 2rem;
+  padding: 0.2rem 0.75rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(121, 89, 5, 0.28);
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.thrisus-studio-status-pill--active {
+  background: #250045;
+  color: #fdd177;
+  border-color: #fdd177;
+}
+
+.thrisus-studio-status-pill--draft {
+  background: #fdf9f2;
+  color: #795905;
+}
+
+.thrisus-studio-status-pill--archived {
+  background: #f5f0f9;
+  color: #4b444f;
+}
+
+.thrisus-studio-row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.thrisus-studio-empty {
+  margin: 0;
+  padding: 1rem;
+  border-radius: 0.75rem;
+  background: #fdf9f2;
+  color: #4b444f;
+}
+
+.thrisus-studio-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 65;
+  display: flex;
+  justify-content: flex-end;
+  background: rgba(30, 8, 54, 0.52);
+}
+
+.thrisus-studio-drawer {
+  width: min(100vw, 560px);
+  height: 100dvh;
+  background: #fcfbf9;
+  border-left: 1.5px solid rgba(121, 89, 5, 0.25);
+  display: flex;
+  flex-direction: column;
+}
+
+.thrisus-studio-drawer__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 1rem 1.25rem;
+  background: #ffffff;
+  border-bottom: 1px solid rgba(121, 89, 5, 0.18);
+}
+
+.thrisus-studio-drawer__head h2 {
+  margin: 0.1rem 0 0;
+  font-family: var(--thrisus-font-display);
+  font-size: 1.2rem;
+}
+
+.thrisus-studio-drawer__head-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.thrisus-studio-drawer__close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--thrisus-touch-min);
+  height: var(--thrisus-touch-min);
+  border-radius: 9999px;
+  border: 1px solid rgba(121, 89, 5, 0.25);
+  background: #fdf9f2;
+  color: #250045;
+  cursor: pointer;
+}
+
+.thrisus-studio-drawer__body {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 1.125rem;
+  display: grid;
+  align-content: start;
+  gap: 1rem;
+}
+
+.thrisus-studio-drawer__form,
+.thrisus-studio-section {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1rem;
+  border-radius: 1rem;
+  background: #ffffff;
+  border: 1px solid rgba(121, 89, 5, 0.18);
+}
+
+.thrisus-studio-drawer__form h3,
+.thrisus-studio-section h3 {
+  margin: 0;
+  font-family: var(--thrisus-font-display);
+  font-size: 1.05rem;
+}
+
+.thrisus-studio-form-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.625rem;
+}
+
+.thrisus-studio-field {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.thrisus-studio-field input,
+.thrisus-studio-field select,
+.thrisus-studio-upload-box input,
+.thrisus-studio-variant-add input {
+  min-height: var(--thrisus-touch-min);
+  padding: 0.45rem 0.75rem;
+  border-radius: 0.75rem;
+  border: 1.5px solid rgba(121, 89, 5, 0.26);
+  background: #fdf9f2;
+  color: #250045;
+}
+
+.thrisus-studio-discount-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--thrisus-touch-min);
+  border-radius: 0.75rem;
+  background: #250045;
+  color: #fdd177;
+  font-weight: 700;
+}
+
+.thrisus-studio-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.thrisus-studio-media-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+}
+
+.thrisus-studio-media-card {
+  display: grid;
+  gap: 0.25rem;
+  text-align: center;
+  font-size: 0.72rem;
+}
+
+.thrisus-studio-upload-box {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.thrisus-studio-variant-list {
+  display: grid;
+  gap: 0.5rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.thrisus-studio-variant-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.55rem 0.75rem;
+  border-radius: 0.75rem;
+  background: #fdf9f2;
+}
+
+.thrisus-studio-variant-add {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
