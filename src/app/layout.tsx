@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
+import { LanguageProvider } from "@/components/layout/LanguageContext";
 import { StorefrontRootShell } from "@/components/layout/StorefrontShell";
 import "./globals.css";
 
@@ -54,7 +55,9 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${displayFont.variable} ${sansFont.variable}`}>
       <body>
-        <StorefrontRootShell>{children}</StorefrontRootShell>
+        <LanguageProvider>
+          <StorefrontRootShell>{children}</StorefrontRootShell>
+        </LanguageProvider>
       </body>
     </html>
   );

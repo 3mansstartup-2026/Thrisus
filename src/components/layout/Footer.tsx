@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
+import { useLanguage } from "@/components/layout/LanguageContext";
 import { BrandLogo } from "@/components/ui/BrandLogo";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
@@ -19,6 +20,7 @@ const PAYMENT_BADGES = ["UPI", "RuPay", "Visa", "Mastercard", "Cash On Delivery"
  * shop and care nav landmarks, and payment badges. Excludes staff/admin routes.
  */
 export function Footer() {
+  const { languageOption, t, openModal } = useLanguage();
   const [email, setEmail] = useState("");
   const [notice, setNotice] = useState<string | null>(null);
 
@@ -39,14 +41,13 @@ export function Footer() {
           <div className="thrisus-footer__vault-copy">
             <span className="thrisus-footer__vault-eyebrow">
               <CrownCrestIcon width={14} height={14} />
-              <span>Royal Vault</span>
+              <span>{t.footer.vaultEyebrow}</span>
             </span>
             <h2 className="thrisus-footer__vault-title">
-              Join the Royal Vault
+              {t.footer.vaultTitle}
             </h2>
             <p className="thrisus-footer__vault-desc">
-              Exclusive bridal curations, early access &amp; seasonal heirloom releases
-              crafted in Jaipur.
+              {t.footer.vaultDesc}
             </p>
           </div>
 
@@ -64,11 +65,11 @@ export function Footer() {
                 autoComplete="email"
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
-                placeholder="Enter your royal email address"
+                placeholder={t.footer.vaultPlaceholder}
                 className="thrisus-footer__input"
               />
               <Button type="submit" variant="gold">
-                Claim Privilege
+                {t.footer.vaultCta}
               </Button>
             </form>
             {notice ? (
@@ -89,16 +90,15 @@ export function Footer() {
               <BrandLogo variant="footer" />
             </Link>
             <p className="thrisus-footer__brand-copy">
-              Royal imitation adornments designed for bridal ceremonies, festive
-              gatherings, and heirloom-inspired styling across India.
+              {t.footer.brandCopy}
             </p>
             <Button href="/contact" variant="outline" size="sm">
-              Bridal Styling Inquiry
+              {t.footer.bridalInquiry}
             </Button>
           </div>
 
           <nav aria-label="Footer shop links">
-            <h3 className="thrisus-footer__heading">Collections</h3>
+            <h3 className="thrisus-footer__heading">{t.footer.collections}</h3>
             <ul className="thrisus-footer__link-list">
               {FOOTER_SHOP_LINKS.map((item) => (
                 <li key={item.href}>
@@ -111,7 +111,7 @@ export function Footer() {
           </nav>
 
           <nav aria-label="Footer care and policies">
-            <h3 className="thrisus-footer__heading">Care &amp; Policies</h3>
+            <h3 className="thrisus-footer__heading">{t.footer.careAndPolicies}</h3>
             <ul className="thrisus-footer__link-list">
               {FOOTER_CARE_LINKS.map((item) => (
                 <li key={item.href}>
@@ -133,7 +133,36 @@ export function Footer() {
               </span>
             ))}
           </div>
-          <span>Prices shown in INR (₹).</span>
+          <div className="thrisus-footer__locale-row">
+            <span className="thrisus-footer__lang-label">{t.footer.languageLabel}</span>
+            <button
+              type="button"
+              className="thrisus-footer__lang-btn"
+              onClick={openModal}
+              data-testid="footer-language-trigger"
+            >
+              <span>{languageOption.nativeLabel}</span>
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <line x1="4" x2="14" y1="7" y2="7" />
+                <line x1="18" x2="20" y1="7" y2="7" />
+                <circle cx="16" cy="7" r="2" />
+                <line x1="4" x2="6" y1="17" y2="17" />
+                <line x1="10" x2="20" y1="17" y2="17" />
+                <circle cx="8" cy="17" r="2" />
+              </svg>
+            </button>
+            <span>Prices shown in INR (₹).</span>
+          </div>
         </div>
       </Container>
     </footer>

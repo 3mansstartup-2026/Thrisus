@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { useLanguage } from "@/components/layout/LanguageContext";
 import { BrandLogo } from "@/components/ui/BrandLogo";
 import { Container } from "@/components/ui/Container";
 import { IconButton } from "@/components/ui/IconButton";
@@ -33,6 +34,15 @@ export function Header({
   bagCount = 0,
   wishlistCount = 0,
 }: HeaderProps) {
+  const { t } = useLanguage();
+  const navLabelByHref: Record<string, string> = {
+    "/collections/new-arrivals": t.nav.newArrivals,
+    "/collections/bridal": t.nav.bridalSets,
+    "/collections/necklaces": t.nav.necklaces,
+    "/collections/earrings": t.nav.earrings,
+    "/collections/bangles": t.nav.bangles,
+  };
+
   return (
     <header className="thrisus-header">
       <Container className="thrisus-header__row">
@@ -53,7 +63,7 @@ export function Header({
               {PRIMARY_NAV_LINKS.map((item) => (
                 <li key={item.href}>
                   <Link href={item.href} className="thrisus-desktop-nav__link">
-                    {item.label}
+                    {navLabelByHref[item.href] ?? item.label}
                   </Link>
                 </li>
               ))}

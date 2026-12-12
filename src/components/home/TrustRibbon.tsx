@@ -1,9 +1,11 @@
+"use client";
+
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { useLanguage } from "@/components/layout/LanguageContext";
 
 interface TrustItem {
-  id: string;
-  title: string;
+  id: "shipping" | "cod" | "returns" | "velvetBox";
   href: string;
   icon: ReactNode;
 }
@@ -11,7 +13,6 @@ interface TrustItem {
 const TRUST_ITEMS: readonly TrustItem[] = [
   {
     id: "shipping",
-    title: "Free Shipping",
     href: "/policies/shipping",
     icon: (
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true">
@@ -24,7 +25,6 @@ const TRUST_ITEMS: readonly TrustItem[] = [
   },
   {
     id: "cod",
-    title: "Cash On Delivery",
     href: "/policies/shipping",
     icon: (
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true">
@@ -35,7 +35,6 @@ const TRUST_ITEMS: readonly TrustItem[] = [
   },
   {
     id: "returns",
-    title: "Easy Returns",
     href: "/policies/returns",
     icon: (
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true">
@@ -47,8 +46,7 @@ const TRUST_ITEMS: readonly TrustItem[] = [
     ),
   },
   {
-    id: "velvet-box",
-    title: "Royal Velvet Box",
+    id: "velvetBox",
     href: "/policies/care",
     icon: (
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true">
@@ -66,6 +64,8 @@ const TRUST_ITEMS: readonly TrustItem[] = [
  * hero banner, pairing soft ivory icon medallions with crisp labels and policy links.
  */
 export function TrustRibbon() {
+  const { t } = useLanguage();
+
   return (
     <section
       className="thrisus-trust-float-wrap"
@@ -77,7 +77,7 @@ export function TrustRibbon() {
           <li key={item.id} className="thrisus-trust-float__item">
             <Link href={item.href} className="thrisus-trust-float__link">
               <span className="thrisus-trust-float__icon">{item.icon}</span>
-              <span className="thrisus-trust-float__title">{item.title}</span>
+              <span className="thrisus-trust-float__title">{t.trust[item.id]}</span>
             </Link>
           </li>
         ))}
