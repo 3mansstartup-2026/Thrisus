@@ -1,8 +1,14 @@
 import { AdminDeniedView } from "@/components/admin/AdminDeniedView";
 import { AdminOrdersWorkspace } from "@/components/admin/AdminOrdersWorkspace";
 import { requireAdminPageAccess } from "@/lib/admin/guards";
-import { canRoleAccessAdminOrders } from "@/lib/admin/order-operations-schemas";
-import { listAdminOrdersForStaff } from "@/lib/admin/order-operations-service";
+import {
+  canRoleAccessAdminOrders,
+  type AdminOrderListResultDTO,
+} from "@/lib/admin/order-operations-schemas";
+import {
+  AdminOrderOperationsError,
+  listAdminOrdersForStaff,
+} from "@/lib/admin/order-operations-service";
 
 export const dynamic = "force-dynamic";
 
@@ -38,15 +44,33 @@ export default async function AdminOrdersPage({
     }
   }
 
-  const initialResult = await listAdminOrdersForStaff({
-    session: access.session,
-    rawQuery,
-  });
+  let initialResult: AdminOrderListResultDTO = {
+    isPreviewMode: false,
+    page: 1,
+    pageSize: 20,
+    totalCount: 0,
+    totalPages: 0,
+    orders: [],
+  };
+  let initialError: string | null = null;
+
+  try {
+    initialResult = await listAdminOrdersForStaff({
+      session: access.session,
+      rawQuery,
+    });
+  } catch (err) {
+    initialError =
+      err instanceof AdminOrderOperationsError
+        ? err.message
+        : "Unable to load live orders right now. Verify Supabase service credentials or retry.";
+  }
 
   return (
     <AdminOrdersWorkspace
       initialResult={initialResult}
       staffRole={access.staffRole}
+      initialError={initialError}
     />
   );
 }
