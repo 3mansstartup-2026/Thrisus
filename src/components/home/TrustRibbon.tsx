@@ -1,9 +1,11 @@
+"use client";
+
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { useLanguage } from "@/components/layout/LanguageContext";
 
 interface TrustItem {
-  id: string;
-  title: string;
+  id: "shipping" | "cod" | "returns" | "velvetBox";
   href: string;
   icon: ReactNode;
 }
@@ -11,7 +13,6 @@ interface TrustItem {
 const TRUST_ITEMS: readonly TrustItem[] = [
   {
     id: "shipping",
-    title: "Free Shipping",
     href: "/policies/shipping",
     icon: (
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true">
@@ -24,7 +25,6 @@ const TRUST_ITEMS: readonly TrustItem[] = [
   },
   {
     id: "cod",
-    title: "Cash On Delivery",
     href: "/policies/shipping",
     icon: (
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true">
@@ -35,7 +35,6 @@ const TRUST_ITEMS: readonly TrustItem[] = [
   },
   {
     id: "returns",
-    title: "Easy Returns",
     href: "/policies/returns",
     icon: (
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true">
@@ -47,8 +46,7 @@ const TRUST_ITEMS: readonly TrustItem[] = [
     ),
   },
   {
-    id: "velvet-box",
-    title: "Royal Velvet Box",
+    id: "velvetBox",
     href: "/policies/care",
     icon: (
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true">
@@ -62,22 +60,24 @@ const TRUST_ITEMS: readonly TrustItem[] = [
 ] as const;
 
 /**
- * 4-across white Trust Strip below the Hero banner matching the reference card layout
- * with gold-ringed circular icons and policy links.
+ * Elevated floating Trust Ribbon straddling the bottom edge of the full-bleed
+ * hero banner, pairing soft ivory icon medallions with crisp labels and policy links.
  */
 export function TrustRibbon() {
+  const { t } = useLanguage();
+
   return (
     <section
-      className="thrisus-trust-wrap"
-      aria-label="THRISUS craft and service highlights"
+      className="thrisus-trust-float-wrap"
+      aria-label="THRISUS craft and service promises"
       data-testid="home-trust-ribbon"
     >
-      <ul className="thrisus-trust-ribbon">
+      <ul className="thrisus-trust-float">
         {TRUST_ITEMS.map((item) => (
-          <li key={item.id} className="thrisus-trust-ribbon__item">
-            <Link href={item.href} className="thrisus-trust-ribbon__link">
-              <span className="thrisus-trust-ribbon__icon">{item.icon}</span>
-              <span className="thrisus-trust-ribbon__title">{item.title}</span>
+          <li key={item.id} className="thrisus-trust-float__item">
+            <Link href={item.href} className="thrisus-trust-float__link">
+              <span className="thrisus-trust-float__icon">{item.icon}</span>
+              <span className="thrisus-trust-float__title">{t.trust[item.id]}</span>
             </Link>
           </li>
         ))}

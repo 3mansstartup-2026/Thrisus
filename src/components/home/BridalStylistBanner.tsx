@@ -1,8 +1,9 @@
 import { Button } from "@/components/ui/Button";
+import { CrownCrestIcon } from "@/components/ui/icons";
 
 /**
- * Mid-page dark royal plum banner card featuring a satin gold pill eyebrow,
- * serif display title, and gold action button matching the promotional block in the reference.
+ * Mid-page dark royal plum banner card featuring a Champagne Gold pill eyebrow,
+ * serif display title, and gold action button matching the AI Studio & reference layouts.
  */
 export function BridalStylistBanner() {
   return (
@@ -13,13 +14,17 @@ export function BridalStylistBanner() {
     >
       <div className="thrisus-stylist-banner">
         <div className="thrisus-stylist-banner__copy">
-          <span className="thrisus-stylist-banner__pill">FESTIVE CONCIERGE</span>
+          <span className="thrisus-stylist-banner__pill">
+            <CrownCrestIcon width={14} height={14} />
+            <span>Festive Special • Bridal Edit</span>
+          </span>
           <h2 id="bridal-stylist-heading" className="thrisus-stylist-banner__title">
             Curated Jewellery Sets &amp; Bridal Styling
           </h2>
           <p className="thrisus-stylist-banner__desc">
-            Pair our royal chokers, temple harams, and jhumkas to match your
-            ceremony palette — delivered with velvet keepsake packaging.
+            Share your lehenga or saree palette and receive curated Kundan, Polki,
+            and temple pairing suggestions with complimentary royal velvet box
+            packaging.
           </p>
         </div>
 

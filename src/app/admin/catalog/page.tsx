@@ -1,9 +1,10 @@
-import { AdminCatalogWorkspace } from "@/components/admin/AdminCatalogWorkspace";
+import { AdminCatalogStudio } from "@/components/admin/AdminCatalogStudio";
 import { AdminDeniedView } from "@/components/admin/AdminDeniedView";
 import {
   listAdminCategories,
   listAdminProducts,
 } from "@/lib/admin/catalog-service";
+import { getAdminCatalogStudioEnrichment } from "@/lib/admin/catalog-studio-service";
 import { requireAdminPageAccess } from "@/lib/admin/guards";
 import { hasAdminPermission } from "@/lib/admin/permissions";
 import type { CatalogStatus } from "@/types/database.types";
@@ -50,6 +51,11 @@ export default async function AdminCatalogOpsPage({
     })),
   ]);
 
+  const enriched = await getAdminCatalogStudioEnrichment(
+    access.session,
+    productPage.items
+  );
+
   const normalizedStatus: "all" | CatalogStatus =
     statusParam === "draft" ||
     statusParam === "active" ||
@@ -58,33 +64,22 @@ export default async function AdminCatalogOpsPage({
       : "all";
 
   return (
-    <div className="thrisus-admin-stack">
-      <div className="thrisus-account-header">
-        <div>
-          <h1>Catalog Management</h1>
-          <p className="auth-lead">
-            Create, edit, publish, archive, and manage product variants &amp;
-            Cloudinary assets.
-          </p>
-        </div>
-      </div>
-
-      <AdminCatalogWorkspace
-        canWrite={canWrite}
-        initialCategories={categories}
-        initialProducts={productPage.items}
-        pagination={{
-          page: productPage.page,
-          pageSize: productPage.pageSize,
-          total: productPage.total,
-          totalPages: productPage.totalPages,
-        }}
-        filters={{
-          q,
-          status: normalizedStatus,
-          categoryId,
-        }}
-      />
-    </div>
+    <AdminCatalogStudio
+      canWrite={canWrite}
+      initialCategories={categories}
+      initialItems={enriched.items}
+      initialStats={enriched.stats}
+      pagination={{
+        page: productPage.page,
+        pageSize: productPage.pageSize,
+        total: productPage.total,
+        totalPages: productPage.totalPages,
+      }}
+      filters={{
+        q,
+        status: normalizedStatus,
+        categoryId,
+      }}
+    />
   );
 }

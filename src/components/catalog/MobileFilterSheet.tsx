@@ -383,7 +383,7 @@ export function MobileFilterSheet({
             Clear All
           </Button>
           <Button
-            variant="gold"
+            variant="burnished"
             fullWidth
             onClick={() => {
               onApply({ ...draft, page: 1 });

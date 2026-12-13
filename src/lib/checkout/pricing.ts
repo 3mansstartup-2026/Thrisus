@@ -262,12 +262,15 @@ export interface ServerPromoRecord {
   maxDiscountPaise: number;
   minOrderPaise: number;
   startsAt: string;
-  expiresAt: string;
+  expiresAt: string | null;
   usedCount: number;
   usageLimit: number;
   perUserLimit: number;
   userRedemptionsCount?: number;
   active: boolean;
+  paymentScope?: "ALL" | "PREPAID_ONLY";
+  firstOrderOnly?: boolean;
+  hasPriorOrders?: boolean;
 }
 
 export interface QuoteComputedLineItem {
@@ -314,6 +317,8 @@ export type QuoteCalculationErrorCode =
   | "PROMO_EXPIRED"
   | "PROMO_CAP_REACHED"
   | "PROMO_USER_LIMIT_REACHED"
+  | "PROMO_PREPAID_ONLY"
+  | "PROMO_FIRST_ORDER_ONLY"
   | "MIN_ORDER_NOT_MET"
   | "COD_INELIGIBLE";
 
@@ -419,27 +424,44 @@ export function calculateServerQuote(params: {
 
     const nowMs = (params.now ?? new Date()).getTime();
     const startMs = new Date(promo.startsAt).getTime();
-    const endMs = new Date(promo.expiresAt).getTime();
+    const endMs = promo.expiresAt ? new Date(promo.expiresAt).getTime() : null;
 
-    if (Number.isNaN(startMs) || Number.isNaN(endMs) || nowMs < startMs) {
+    if (Number.isNaN(startMs) || nowMs < startMs) {
       return {
         ok: false,
         code: "PROMO_NOT_STARTED",
         message: `Promo code "${promo.code}" is not active yet.`,
       };
     }
-    if (nowMs >= endMs) {
+    if (endMs !== null && !Number.isNaN(endMs) && nowMs >= endMs) {
       return {
         ok: false,
         code: "PROMO_EXPIRED",
         message: `Promo code "${promo.code}" has expired.`,
       };
     }
-    if (promo.usedCount >= promo.usageLimit) {
+    if (promo.usageLimit > 0 && promo.usedCount >= promo.usageLimit) {
       return {
         ok: false,
         code: "PROMO_CAP_REACHED",
         message: `Promo code "${promo.code}" has reached its redemption limit.`,
+      };
+    }
+    if (
+      promo.paymentScope === "PREPAID_ONLY" &&
+      params.paymentMethod === "cod"
+    ) {
+      return {
+        ok: false,
+        code: "PROMO_PREPAID_ONLY",
+        message: `Promo "${promo.code}" is valid on Prepaid UPI/Card orders only.`,
+      };
+    }
+    if (promo.firstOrderOnly && promo.hasPriorOrders) {
+      return {
+        ok: false,
+        code: "PROMO_FIRST_ORDER_ONLY",
+        message: `Promo "${promo.code}" is valid for your first THRISUS order only.`,
       };
     }
     if ((promo.userRedemptionsCount ?? 0) >= promo.perUserLimit) {
@@ -464,7 +486,11 @@ export function calculateServerQuote(params: {
         ? Math.floor((subtotalPaise * promo.discountValue) / 100)
         : promo.discountValue;
 
-    discountPaise = Math.max(0, Math.min(rawDiscount, promo.maxDiscountPaise, subtotalPaise));
+    const maxCap =
+      promo.maxDiscountPaise > 0
+        ? Math.min(promo.maxDiscountPaise, subtotalPaise)
+        : subtotalPaise;
+    discountPaise = Math.max(0, Math.min(rawDiscount, maxCap));
     appliedPromoCode = promo.code;
   }
 

@@ -17,6 +17,7 @@ import {
 } from "@/components/catalog/catalog-url";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
+import { ChevronLeftIcon } from "@/components/ui/icons";
 import type { CatalogListResponseDTO } from "@/lib/catalog/types";
 
 export interface CatalogListingViewProps {
@@ -109,11 +110,39 @@ export function CatalogListingView({
     });
   };
 
+  const handleBackNavigation = () => {
+    if (typeof window !== "undefined" && window.history.length > 1) {
+      router.back();
+      return;
+    }
+    router.push("/");
+  };
+
   return (
     <div className="thrisus-plp" data-testid="catalog-listing-view">
       <div className="thrisus-plp__hero">
-        <Badge tone="gold">{eyebrow}</Badge>
-        <h1 className="thrisus-plp__title">{title}</h1>
+        {showSearchForm ? (
+          <div className="thrisus-plp__top-row">
+            <button
+              type="button"
+              className="thrisus-plp__back-btn"
+              onClick={handleBackNavigation}
+              aria-label="Go back"
+              data-testid="search-back-button"
+            >
+              <ChevronLeftIcon width={20} height={20} />
+            </button>
+            <div className="thrisus-plp__top-titles">
+              <Badge tone="gold">{eyebrow}</Badge>
+              <h1 className="thrisus-plp__title">{title}</h1>
+            </div>
+          </div>
+        ) : (
+          <>
+            <Badge tone="gold">{eyebrow}</Badge>
+            <h1 className="thrisus-plp__title">{title}</h1>
+          </>
+        )}
         <p className="thrisus-plp__description">{description}</p>
 
         {!lockCategory && data.categories.length > 0 ? (
@@ -255,6 +284,31 @@ export function CatalogListingView({
         lockCategory={lockCategory}
         defaultSort={defaultSort}
       />
+
+      <section
+        className="thrisus-guarantee-card"
+        aria-label="Thrisus Guarantee"
+      >
+        <span className="thrisus-guarantee-card__icon" aria-hidden="true">
+          <svg
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.75"
+          >
+            <path d="M12 3 4 7v5c0 5 3.5 8.5 8 9 4.5-.5 8-4 8-9V7l-8-4Z" />
+            <path d="m9 12 2 2 4-4" />
+          </svg>
+        </span>
+        <div>
+          <h2 className="thrisus-guarantee-card__title">Thrisus Guarantee</h2>
+          <p className="thrisus-guarantee-card__desc">
+            22K micro gold plating with skin-safe hypoallergenic brass core.
+          </p>
+        </div>
+      </section>
 
       {isFilterOpen ? (
         <MobileFilterSheet

@@ -97,6 +97,8 @@ export class CheckoutServiceError extends Error {
       | "PROMO_EXPIRED"
       | "PROMO_CAP_REACHED"
       | "PROMO_USER_LIMIT_REACHED"
+      | "PROMO_PREPAID_ONLY"
+      | "PROMO_FIRST_ORDER_ONLY"
       | "MIN_ORDER_NOT_MET"
       | "COD_INELIGIBLE"
       | "ADDRESS_NOT_FOUND"
@@ -1193,39 +1195,80 @@ export async function createCheckoutQuote(rawInput: unknown): Promise<{
   const admin = createSupabaseAdminClient();
   let promoRecord: ServerPromoRecord | null = null;
   if (input.promoCode) {
-    const { data: promoRow } = await admin
-      .from("promotions")
+    const { data: couponRow } = await admin
+      .from("coupons")
       .select(
-        "id, code, discount_type, discount_value, max_discount_paise, min_order_paise, starts_at, expires_at, used_count, usage_limit, per_user_limit, active"
+        "id, code, discount_type, discount_value, max_discount_paise, min_order_paise, payment_scope, first_order_only, starts_at, ends_at, used_count, usage_limit, is_active"
       )
       .eq("code", input.promoCode)
       .maybeSingle();
 
-    if (promoRow) {
-      let userRedemptionsCount = 0;
-      if (identity.userId) {
+    if (couponRow) {
+      let hasPriorOrders = false;
+      if (couponRow.first_order_only && identity.userId) {
         const { count } = await admin
-          .from("promotion_redemptions")
+          .from("orders")
           .select("id", { count: "exact", head: true })
-          .eq("promotion_id", promoRow.id)
-          .eq("user_id", identity.userId);
-        userRedemptionsCount = count ?? 0;
+          .eq("user_id", identity.userId)
+          .neq("status", "cancelled");
+        hasPriorOrders = (count ?? 0) > 0;
       }
       promoRecord = {
-        id: promoRow.id,
-        code: promoRow.code,
-        discountType: promoRow.discount_type === "fixed_paise" ? "fixed_paise" : "percent",
-        discountValue: promoRow.discount_value,
-        maxDiscountPaise: promoRow.max_discount_paise,
-        minOrderPaise: promoRow.min_order_paise,
-        startsAt: promoRow.starts_at,
-        expiresAt: promoRow.expires_at,
-        usedCount: promoRow.used_count,
-        usageLimit: promoRow.usage_limit,
-        perUserLimit: promoRow.per_user_limit,
-        userRedemptionsCount,
-        active: promoRow.active,
+        id: couponRow.id,
+        code: couponRow.code,
+        discountType:
+          couponRow.discount_type === "flat_paise" ? "fixed_paise" : "percent",
+        discountValue: couponRow.discount_value,
+        maxDiscountPaise: couponRow.max_discount_paise,
+        minOrderPaise: couponRow.min_order_paise,
+        startsAt: couponRow.starts_at,
+        expiresAt: couponRow.ends_at,
+        usedCount: couponRow.used_count,
+        usageLimit: couponRow.usage_limit,
+        perUserLimit: 999,
+        userRedemptionsCount: 0,
+        active: couponRow.is_active,
+        paymentScope:
+          couponRow.payment_scope === "PREPAID_ONLY" ? "PREPAID_ONLY" : "ALL",
+        firstOrderOnly: couponRow.first_order_only,
+        hasPriorOrders,
       };
+    } else {
+      const { data: promoRow } = await admin
+        .from("promotions")
+        .select(
+          "id, code, discount_type, discount_value, max_discount_paise, min_order_paise, starts_at, expires_at, used_count, usage_limit, per_user_limit, active"
+        )
+        .eq("code", input.promoCode)
+        .maybeSingle();
+
+      if (promoRow) {
+        let userRedemptionsCount = 0;
+        if (identity.userId) {
+          const { count } = await admin
+            .from("promotion_redemptions")
+            .select("id", { count: "exact", head: true })
+            .eq("promotion_id", promoRow.id)
+            .eq("user_id", identity.userId);
+          userRedemptionsCount = count ?? 0;
+        }
+        promoRecord = {
+          id: promoRow.id,
+          code: promoRow.code,
+          discountType:
+            promoRow.discount_type === "fixed_paise" ? "fixed_paise" : "percent",
+          discountValue: promoRow.discount_value,
+          maxDiscountPaise: promoRow.max_discount_paise,
+          minOrderPaise: promoRow.min_order_paise,
+          startsAt: promoRow.starts_at,
+          expiresAt: promoRow.expires_at,
+          usedCount: promoRow.used_count,
+          usageLimit: promoRow.usage_limit,
+          perUserLimit: promoRow.per_user_limit,
+          userRedemptionsCount,
+          active: promoRow.active,
+        };
+      }
     }
   }
 

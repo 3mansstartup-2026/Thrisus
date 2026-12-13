@@ -1,6 +1,4 @@
-import Link from "next/link";
-import { AccountNav } from "@/components/account/AccountNav";
-import { ProfileForm } from "@/components/auth/ProfileForm";
+import { RoyalProfileView } from "@/components/account/RoyalProfileView";
 import { StorefrontShell } from "@/components/layout/StorefrontShell";
 import { requireUser } from "@/lib/auth/session";
 import {
@@ -24,86 +22,41 @@ export default async function AccountPage({
     getCustomerWishlistProductIds(session.user.id).catch(() => []),
   ]);
 
+  const userMetadata = (session.user.user_metadata ?? {}) as Record<
+    string,
+    unknown
+  >;
+  const metadataName =
+    typeof userMetadata.full_name === "string"
+      ? userMetadata.full_name
+      : typeof userMetadata.display_name === "string"
+        ? userMetadata.display_name
+        : "";
+  const metadataCity =
+    typeof userMetadata.default_city === "string"
+      ? userMetadata.default_city
+      : "";
+  const metadataPhone =
+    typeof userMetadata.phone === "string" ? userMetadata.phone : "";
+
+  const resolvedName = session.profile?.display_name || metadataName;
+  const resolvedPhone =
+    session.profile?.phone || session.user.phone || metadataPhone;
+  const roleLabel = session.staffRole ? `Staff: ${session.staffRole}` : "Customer";
+
   return (
     <StorefrontShell wishlistCount={wishlistIds.length}>
       <div className="thrisus-account-page">
-        <div className="thrisus-account-header">
-          <div>
-            <h1 id="account-heading">Your Account</h1>
-            <p className="auth-lead">
-              Manage your profile, delivery addresses, saved wishlist, and orders.
-            </p>
-          </div>
-          <span className="smoke-badge" data-testid="account-role-badge">
-            {session.staffRole ? `Staff: ${session.staffRole}` : "Customer"}
-          </span>
-        </div>
-
-        <AccountNav />
-
-        {isForbidden ? (
-          <p className="auth-alert auth-alert-error" role="alert">
-            You do not have permission to access that staff area.
-          </p>
-        ) : null}
-
-        <div className="thrisus-account-grid">
-          <section className="auth-card" aria-labelledby="profile-form-heading">
-            <h2 id="profile-form-heading">Personal details</h2>
-            <p className="auth-lead">
-              Roles and permissions are managed server-side only.
-            </p>
-
-            <ProfileForm
-              email={session.user.email ?? ""}
-              initialDisplayName={session.profile?.display_name ?? ""}
-              initialPhone={session.profile?.phone ?? ""}
-            />
-          </section>
-
-          <section
-            className="thrisus-account-overview"
-            aria-label="Account shortcuts"
-          >
-            <article className="auth-card">
-              <h2>Address Book</h2>
-              <p className="auth-lead">
-                {addresses.length === 0
-                  ? "No saved delivery addresses yet."
-                  : `${addresses.length} saved delivery ${
-                      addresses.length === 1 ? "address" : "addresses"
-                    }.`}
-              </p>
-              <Link href="/account/addresses" className="smoke-action-link">
-                Manage addresses
-              </Link>
-            </article>
-
-            <article className="auth-card">
-              <h2>Saved Wishlist</h2>
-              <p className="auth-lead">
-                {wishlistIds.length === 0
-                  ? "No saved pieces yet."
-                  : `${wishlistIds.length} saved ${
-                      wishlistIds.length === 1 ? "piece" : "pieces"
-                    } in your wishlist.`}
-              </p>
-              <Link href="/wishlist" className="smoke-action-link">
-                View wishlist
-              </Link>
-            </article>
-
-            <article className="auth-card">
-              <h2>Order History</h2>
-              <p className="auth-lead">
-                No orders placed yet. Your confirmed orders will appear here.
-              </p>
-              <Link href="/account/orders" className="smoke-action-link">
-                View order history
-              </Link>
-            </article>
-          </section>
-        </div>
+        <RoyalProfileView
+          initialName={resolvedName}
+          initialPhone={resolvedPhone}
+          email={session.user.email ?? ""}
+          initialCity={metadataCity}
+          roleLabel={roleLabel}
+          addressCount={addresses.length}
+          wishlistCount={wishlistIds.length}
+          isForbidden={isForbidden}
+        />
       </div>
     </StorefrontShell>
   );

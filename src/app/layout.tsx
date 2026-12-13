@@ -1,25 +1,44 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Playfair_Display } from "next/font/google";
+import localFont from "next/font/local";
+import { LanguageProvider } from "@/components/layout/LanguageContext";
+import { StorefrontRootShell } from "@/components/layout/StorefrontShell";
 import "./globals.css";
 
-const displayFont = Playfair_Display({
-  subsets: ["latin"],
-  weight: ["500", "600", "700"],
+const displayFont = localFont({
+  src: [
+    {
+      path: "./fonts/playfair-display-latin.woff2",
+      weight: "400 700",
+      style: "normal",
+    },
+    {
+      path: "./fonts/playfair-display-italic-latin.woff2",
+      weight: "400 700",
+      style: "italic",
+    },
+  ],
   variable: "--font-thrisus-display",
   display: "swap",
+  adjustFontFallback: "Times New Roman",
 });
 
-const sansFont = Inter({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+const sansFont = localFont({
+  src: "./fonts/inter-latin.woff2",
+  weight: "300 700",
+  style: "normal",
   variable: "--font-thrisus-sans",
   display: "swap",
+  adjustFontFallback: "Arial",
 });
 
 export const metadata: Metadata = {
   title: "THRISUS Royal Adornments — Bridal & Festive Imitation Jewelry",
   description:
     "Mobile-first royal imitation jewelry storefront featuring Kundan chokers, temple harams, jhumkas, and transparent INR pricing.",
+  icons: {
+    icon: "/thirisus%20logo.png",
+    apple: "/thirisus%20logo.png",
+  },
 };
 
 export const viewport: Viewport = {
@@ -35,7 +54,11 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${displayFont.variable} ${sansFont.variable}`}>
-      <body>{children}</body>
+      <body>
+        <LanguageProvider>
+          <StorefrontRootShell>{children}</StorefrontRootShell>
+        </LanguageProvider>
+      </body>
     </html>
   );
 }

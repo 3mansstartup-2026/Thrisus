@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
+import { AdminOrderDrawer } from "@/components/admin/AdminOrderDrawer";
 import { formatInrFromPaise } from "@/components/catalog/formatters";
 import { Button } from "@/components/ui/Button";
 import {
@@ -55,6 +56,11 @@ export function AdminOrdersWorkspace({
   );
   const [sortDir, setSortDir] = useState<"asc" | "desc">("desc");
   const [pageSize, setPageSize] = useState(initialResult.pageSize || 20);
+  const [activeTab, setActiveTab] = useState<
+    "all" | "confirmed" | "processing" | "in_transit" | "delivered" | "recon"
+  >("all");
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [drawerOrderId, setDrawerOrderId] = useState<string | null>(null);
 
   async function fetchOrders(targetPage: number, overridePageSize?: number) {
     setLoading(true);
@@ -117,6 +123,8 @@ export function AdminOrdersWorkspace({
     setSortBy("created_at");
     setSortDir("desc");
     setPageSize(20);
+    setActiveTab("all");
+    setSelectedIds([]);
     setErrorMsg(null);
 
     setLoading(true);
@@ -158,6 +166,78 @@ export function AdminOrdersWorkspace({
           <p style={{ margin: "0.25rem 0 0" }}>
             Read-only triage access: inspect order timelines, add internal support notes, and escalate cancellation or refund requests to the Owner.
           </p>
+        </div>
+      ) : null}
+
+      {/* Quick Status Filter Tabs */}
+      <div className="thrisus-cmd-tabs" role="tablist" aria-label="Order quick filters">
+        {(
+          [
+            { id: "all", label: "All Orders" },
+            { id: "confirmed", label: "Confirmed" },
+            { id: "processing", label: "Ready to Ship" },
+            { id: "in_transit", label: "In Transit" },
+            { id: "delivered", label: "Delivered" },
+            { id: "recon", label: "Reconciliation" },
+          ] as const
+        ).map((tab) => (
+          <button
+            key={tab.id}
+            type="button"
+            role="tab"
+            aria-selected={activeTab === tab.id}
+            className={`thrisus-cmd-tab${
+              activeTab === tab.id ? " thrisus-cmd-tab--active" : ""
+            }`}
+            onClick={() => {
+              setActiveTab(tab.id);
+              const nextOrderStatus =
+                tab.id === "confirmed" || tab.id === "processing" || tab.id === "delivered"
+                  ? tab.id
+                  : "";
+              const nextShipStatus = tab.id === "in_transit" ? "in_transit" : "";
+              const nextRecon = tab.id === "recon";
+              setOrderStatus(nextOrderStatus);
+              setShipmentStatus(nextShipStatus);
+              setReconciliationOnly(nextRecon);
+              const sp = new URLSearchParams();
+              if (q.trim()) sp.set("q", q.trim());
+              sp.set("searchField", searchField);
+              if (nextOrderStatus) sp.set("orderStatus", nextOrderStatus);
+              if (nextShipStatus) sp.set("shipmentStatus", nextShipStatus);
+              if (nextRecon) sp.set("reconciliationOnly", "true");
+              sp.set("page", "1");
+              sp.set("pageSize", String(pageSize));
+              setLoading(true);
+              void fetch(`/api/admin/orders?${sp.toString()}`, { cache: "no-store" })
+                .then((r) => r.json())
+                .then((raw: unknown) => {
+                  const json = raw as {
+                    ok?: boolean;
+                    result?: AdminOrderListResultDTO;
+                  };
+                  if (json.ok && json.result) setResult(json.result);
+                })
+                .finally(() => setLoading(false));
+            }}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
+
+      {selectedIds.length > 0 ? (
+        <div className="thrisus-cmd-bulk-bar" role="status">
+          <span>
+            <strong>{selectedIds.length}</strong> order(s) selected for triage
+          </span>
+          <button
+            type="button"
+            className="thrisus-cmd-outline-btn"
+            onClick={() => setSelectedIds([])}
+          >
+            Clear Selection
+          </button>
         </div>
       ) : null}
 
@@ -488,7 +568,14 @@ export function AdminOrdersWorkspace({
                       ) : null}
                     </div>
 
-                    <div>
+                    <div className="thrisus-cmd-row-actions">
+                      <button
+                        type="button"
+                        className="thrisus-cmd-outline-btn"
+                        onClick={() => setDrawerOrderId(ord.orderId)}
+                      >
+                        Quick Inspect
+                      </button>
                       <Link
                         href={`/admin/orders/${encodeURIComponent(ord.orderId)}`}
                         className="smoke-action-link"
@@ -506,6 +593,23 @@ export function AdminOrdersWorkspace({
               <table className="thrisus-admin-table">
                 <thead>
                   <tr>
+                    <th>
+                      <input
+                        type="checkbox"
+                        aria-label="Select all orders on this page"
+                        checked={
+                          result.orders.length > 0 &&
+                          result.orders.every((o) => selectedIds.includes(o.orderId))
+                        }
+                        onChange={(e) => {
+                          if (e.target.checked) {
+                            setSelectedIds(result.orders.map((o) => o.orderId));
+                          } else {
+                            setSelectedIds([]);
+                          }
+                        }}
+                      />
+                    </th>
                     <th>Order # &amp; Date</th>
                     <th>Customer (Masked)</th>
                     <th>Order Status</th>
@@ -524,6 +628,20 @@ export function AdminOrdersWorkspace({
                       : null;
                     return (
                       <tr key={ord.orderId}>
+                        <td>
+                          <input
+                            type="checkbox"
+                            aria-label={`Select order ${ord.orderNumber}`}
+                            checked={selectedIds.includes(ord.orderId)}
+                            onChange={(e) => {
+                              setSelectedIds((prev) =>
+                                e.target.checked
+                                  ? [...prev, ord.orderId]
+                                  : prev.filter((id) => id !== ord.orderId)
+                              );
+                            }}
+                          />
+                        </td>
                         <td>
                           <strong>{ord.orderNumber}</strong>
                           <br />
@@ -578,12 +696,21 @@ export function AdminOrdersWorkspace({
                           <strong>{formatInrFromPaise(ord.totalPaise)}</strong>
                         </td>
                         <td>
-                          <Link
-                            href={`/admin/orders/${encodeURIComponent(ord.orderId)}`}
-                            className="smoke-action-link"
-                          >
-                            Details
-                          </Link>
+                          <div className="thrisus-cmd-row-actions">
+                            <button
+                              type="button"
+                              className="thrisus-cmd-outline-btn"
+                              onClick={() => setDrawerOrderId(ord.orderId)}
+                            >
+                              Inspect
+                            </button>
+                            <Link
+                              href={`/admin/orders/${encodeURIComponent(ord.orderId)}`}
+                              className="smoke-action-link"
+                            >
+                              Details
+                            </Link>
+                          </div>
                         </td>
                       </tr>
                     );
@@ -617,6 +744,14 @@ export function AdminOrdersWorkspace({
           </>
         )}
       </section>
+
+      {drawerOrderId ? (
+        <AdminOrderDrawer
+          orderId={drawerOrderId}
+          onClose={() => setDrawerOrderId(null)}
+          onOrderMutated={() => void fetchOrders(result.page)}
+        />
+      ) : null}
     </div>
   );
 }

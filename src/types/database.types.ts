@@ -357,6 +357,93 @@ export type Database = {
         };
         Relationships: [];
       };
+      coupon_redemptions: {
+        Row: {
+          coupon_id: string;
+          created_at: string;
+          discount_paise: number;
+          id: string;
+          order_id: string | null;
+          user_id: string | null;
+        };
+        Insert: {
+          coupon_id: string;
+          created_at?: string;
+          discount_paise: number;
+          id?: string;
+          order_id?: string | null;
+          user_id?: string | null;
+        };
+        Update: {
+          coupon_id?: string;
+          created_at?: string;
+          discount_paise?: number;
+          id?: string;
+          order_id?: string | null;
+          user_id?: string | null;
+        };
+        Relationships: [];
+      };
+      coupons: {
+        Row: {
+          code: string;
+          created_at: string;
+          created_by: string | null;
+          discount_type: string;
+          discount_value: number;
+          ends_at: string | null;
+          first_order_only: boolean;
+          id: string;
+          is_active: boolean;
+          max_discount_paise: number;
+          min_order_paise: number;
+          payment_scope: string;
+          starts_at: string;
+          title: string;
+          updated_at: string;
+          usage_limit: number;
+          used_count: number;
+        };
+        Insert: {
+          code: string;
+          created_at?: string;
+          created_by?: string | null;
+          discount_type: string;
+          discount_value: number;
+          ends_at?: string | null;
+          first_order_only?: boolean;
+          id?: string;
+          is_active?: boolean;
+          max_discount_paise?: number;
+          min_order_paise?: number;
+          payment_scope?: string;
+          starts_at?: string;
+          title: string;
+          updated_at?: string;
+          usage_limit?: number;
+          used_count?: number;
+        };
+        Update: {
+          code?: string;
+          created_at?: string;
+          created_by?: string | null;
+          discount_type?: string;
+          discount_value?: number;
+          ends_at?: string | null;
+          first_order_only?: boolean;
+          id?: string;
+          is_active?: boolean;
+          max_discount_paise?: number;
+          min_order_paise?: number;
+          payment_scope?: string;
+          starts_at?: string;
+          title?: string;
+          updated_at?: string;
+          usage_limit?: number;
+          used_count?: number;
+        };
+        Relationships: [];
+      };
       inventory_movements: {
         Row: {
           actor_user_id: string | null;
@@ -1403,6 +1490,81 @@ export type Database = {
           safe_error_code?: string | null;
           safe_summary?: Json;
           shipment_id?: string | null;
+        };
+        Relationships: [];
+      };
+      support_messages: {
+        Row: {
+          body: string;
+          created_at: string;
+          id: string;
+          is_internal_note: boolean;
+          sender_id: string | null;
+          sender_role: string;
+          ticket_id: string;
+        };
+        Insert: {
+          body: string;
+          created_at?: string;
+          id?: string;
+          is_internal_note?: boolean;
+          sender_id?: string | null;
+          sender_role: string;
+          ticket_id: string;
+        };
+        Update: {
+          body?: string;
+          created_at?: string;
+          id?: string;
+          is_internal_note?: boolean;
+          sender_id?: string | null;
+          sender_role?: string;
+          ticket_id?: string;
+        };
+        Relationships: [];
+      };
+      support_tickets: {
+        Row: {
+          assigned_staff_id: string | null;
+          created_at: string;
+          customer_contact: string;
+          customer_name: string;
+          id: string;
+          order_id: string | null;
+          priority: string;
+          status: string;
+          ticket_number: string;
+          topic: string;
+          updated_at: string;
+          user_id: string | null;
+        };
+        Insert: {
+          assigned_staff_id?: string | null;
+          created_at?: string;
+          customer_contact: string;
+          customer_name: string;
+          id?: string;
+          order_id?: string | null;
+          priority?: string;
+          status?: string;
+          ticket_number: string;
+          topic?: string;
+          updated_at?: string;
+          user_id?: string | null;
+        };
+        Update: {
+          assigned_staff_id?: string | null;
+          created_at?: string;
+          customer_contact?: string;
+          customer_name?: string;
+          id?: string;
+          order_id?: string | null;
+          priority?: string;
+          status?: string;
+          ticket_number?: string;
+          topic?: string;
+          updated_at?: string;
+          user_id?: string | null;
         };
         Relationships: [];
       };

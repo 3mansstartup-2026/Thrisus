@@ -1,10 +1,12 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import {
   createContext,
   useCallback,
   useContext,
   useEffect,
+  useMemo,
   useRef,
   useState,
   type ReactNode,
@@ -19,15 +21,33 @@ import { Container } from "@/components/ui/Container";
 
 interface StorefrontPreviewContextValue {
   addPreviewItem: (productTitle: string, productId?: string) => void;
+  startRouteNavigation: (targetHref?: string) => void;
 }
 
 const StorefrontPreviewContext = createContext<StorefrontPreviewContextValue>({
   addPreviewItem: () => {},
+  startRouteNavigation: () => {},
+});
+
+interface StorefrontShellConfig {
+  fullBleed?: boolean;
+  bagCount?: number;
+  wishlistCount?: number;
+}
+
+interface StorefrontShellContextValue {
+  hasOuterShell: boolean;
+  syncShellConfig: (config: StorefrontShellConfig) => void;
+}
+
+const StorefrontShellContext = createContext<StorefrontShellContextValue>({
+  hasOuterShell: false,
+  syncShellConfig: () => {},
 });
 
 /**
- * Provides optimistic bag feedback to child storefront cards and synchronizes
- * cart item additions with `/api/cart/items`.
+ * Provides optimistic bag feedback and instant route-transition progress hooks
+ * to storefront shell and child cards.
  */
 export function useStorefrontPreview(): StorefrontPreviewContextValue {
   return useContext(StorefrontPreviewContext);
@@ -37,13 +57,9 @@ export interface StorefrontShellProps {
   children: ReactNode;
   bagCount?: number;
   wishlistCount?: number;
+  fullBleed?: boolean;
 }
 
-/**
- * Shared public storefront layout shell integrating AnnouncementBar, sticky Header,
- * accessible MobileNavDrawer & SearchDrawer, semantic `<main>`, Footer, and
- * MobileBottomNav while preserving Server Component children.
- */
 function buildQuickAddKey(): string {
   return `quick-${globalThis.crypto.randomUUID()}`;
 }
@@ -59,13 +75,16 @@ async function readCartTotalQuantity(res: Response): Promise<number | null> {
     : null;
 }
 
-export function StorefrontShell({
+function PersistentStorefrontChrome({
   children,
   bagCount = 0,
   wishlistCount = 0,
+  fullBleed = false,
 }: StorefrontShellProps) {
+  const pathname = usePathname();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [navPendingPath, setNavPendingPath] = useState<string | null>(null);
   const [syncedBagCount, setSyncedBagCount] = useState<number | null>(null);
   const [previewBagCount, setPreviewBagCount] = useState(0);
   const [liveNotice, setLiveNotice] = useState("");
@@ -96,6 +115,18 @@ export function StorefrontShell({
       window.removeEventListener("thrisus:cart-updated", onCartUpdated);
     };
   }, [bagCount]);
+
+  const startRouteNavigation = useCallback(
+    (targetHref?: string) => {
+      if (targetHref && targetHref === pathname) {
+        return;
+      }
+      setNavPendingPath(pathname);
+    },
+    [pathname]
+  );
+
+  const isRoutePending = navPendingPath !== null && navPendingPath === pathname;
 
   const captureFocusTrigger = () => {
     if (document.activeElement instanceof HTMLElement) {
@@ -160,8 +191,17 @@ export function StorefrontShell({
   const displayedBagCount = (syncedBagCount ?? bagCount) + previewBagCount;
 
   return (
-    <StorefrontPreviewContext.Provider value={{ addPreviewItem }}>
+    <StorefrontPreviewContext.Provider
+      value={{ addPreviewItem, startRouteNavigation }}
+    >
       <div className="thrisus-shell">
+        <div
+          className={`thrisus-route-progress${
+            isRoutePending ? " thrisus-route-progress--active" : ""
+          }`}
+          aria-hidden="true"
+        />
+
         <a href="#main-content" className="thrisus-skip-link">
           Skip to main content
         </a>
@@ -181,8 +221,12 @@ export function StorefrontShell({
           {liveNotice}
         </div>
 
-        <main id="main-content" className="thrisus-main" tabIndex={-1}>
-          <Container>{children}</Container>
+        <main
+          id="main-content"
+          className={fullBleed ? "thrisus-main thrisus-main--bleed" : "thrisus-main"}
+          tabIndex={-1}
+        >
+          {fullBleed ? children : <Container>{children}</Container>}
         </main>
 
         <Footer />
@@ -196,5 +240,90 @@ export function StorefrontShell({
         <SearchDrawer open={isSearchOpen} onClose={handleCloseSearch} />
       </div>
     </StorefrontPreviewContext.Provider>
+  );
+}
+
+/**
+ * Root-mounted persistent storefront shell so Header and MobileBottomNav stay
+ * mounted across client route transitions, bypassing `/admin` and `/products/*`.
+ */
+export function StorefrontRootShell({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
+  const [config, setConfig] = useState<StorefrontShellConfig>({});
+
+  const syncShellConfig = useCallback((next: StorefrontShellConfig) => {
+    setConfig((prev) => {
+      if (
+        prev.fullBleed === next.fullBleed &&
+        prev.bagCount === next.bagCount &&
+        prev.wishlistCount === next.wishlistCount
+      ) {
+        return prev;
+      }
+      return next;
+    });
+  }, []);
+
+  const contextValue = useMemo<StorefrontShellContextValue>(
+    () => ({ hasOuterShell: true, syncShellConfig }),
+    [syncShellConfig]
+  );
+
+  const bypassShell =
+    pathname.startsWith("/admin") || pathname.startsWith("/products/");
+
+  if (bypassShell) {
+    return (
+      <StorefrontShellContext.Provider value={contextValue}>
+        {children}
+      </StorefrontShellContext.Provider>
+    );
+  }
+
+  const resolvedFullBleed = config.fullBleed ?? pathname === "/";
+
+  return (
+    <StorefrontShellContext.Provider value={contextValue}>
+      <PersistentStorefrontChrome
+        fullBleed={resolvedFullBleed}
+        bagCount={config.bagCount ?? 0}
+        wishlistCount={config.wishlistCount ?? 0}
+      >
+        {children}
+      </PersistentStorefrontChrome>
+    </StorefrontShellContext.Provider>
+  );
+}
+
+/**
+ * Page-level storefront wrapper: when mounted inside `StorefrontRootShell`,
+ * syncs layout props (`fullBleed`, `bagCount`, `wishlistCount`) without
+ * rendering duplicate chrome; otherwise renders the full shell standalone.
+ */
+export function StorefrontShell({
+  children,
+  bagCount = 0,
+  wishlistCount = 0,
+  fullBleed = false,
+}: StorefrontShellProps) {
+  const { hasOuterShell, syncShellConfig } = useContext(StorefrontShellContext);
+
+  useEffect(() => {
+    if (!hasOuterShell) return;
+    syncShellConfig({ fullBleed, bagCount, wishlistCount });
+  }, [hasOuterShell, syncShellConfig, fullBleed, bagCount, wishlistCount]);
+
+  if (hasOuterShell) {
+    return <>{children}</>;
+  }
+
+  return (
+    <PersistentStorefrontChrome
+      bagCount={bagCount}
+      wishlistCount={wishlistCount}
+      fullBleed={fullBleed}
+    >
+      {children}
+    </PersistentStorefrontChrome>
   );
 }
