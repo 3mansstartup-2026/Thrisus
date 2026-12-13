@@ -1,6 +1,7 @@
 import { z } from "zod";
 
-export const MAX_CLOUDINARY_IMAGE_BYTES = 5 * 1024 * 1024; // 5 MB
+export const MAX_CLOUDINARY_IMAGE_BYTES = 10 * 1024 * 1024; // 10 MB
+export const MAX_CLOUDINARY_VIDEO_BYTES = 30 * 1024 * 1024; // 30 MB
 
 export const ALLOWED_IMAGE_MIME_TYPES = [
   "image/jpeg",
@@ -19,6 +20,16 @@ export const ALLOWED_IMAGE_FORMATS = [
 
 export const ALLOWED_IMAGE_FORMATS_STRING = ALLOWED_IMAGE_FORMATS.join(",");
 
+export const ALLOWED_VIDEO_MIME_TYPES = [
+  "video/mp4",
+  "video/quicktime",
+  "video/webm",
+] as const;
+
+export const ALLOWED_VIDEO_FORMATS = ["mp4", "mov", "webm"] as const;
+
+export const ALLOWED_VIDEO_FORMATS_STRING = ALLOWED_VIDEO_FORMATS.join(",");
+
 const FOLDER_REGEX = /^[a-zA-Z0-9][a-zA-Z0-9/_-]{1,80}$/;
 
 export function sanitizeUploadFolder(rawFolder: string): string {
@@ -31,32 +42,73 @@ export function sanitizeUploadFolder(rawFolder: string): string {
 
 export const signUploadRequestSchema = z
   .object({
+    resourceType: z.enum(["image", "video"]).optional().default("image"),
     filename: z
       .string()
       .trim()
-      .min(3, "Image filename is required.")
+      .min(3, "Filename is required.")
       .max(160, "Filename is too long.")
       .refine((val) => {
-        if (val.includes("..") || val.includes("/") || val.includes("\\")) {
-          return false;
-        }
-        const ext = val.split(".").pop()?.toLowerCase() ?? "";
-        return (ALLOWED_IMAGE_FORMATS as readonly string[]).includes(ext);
-      }, "Only jpg, jpeg, png, webp, and avif image files are allowed."),
-    mimeType: z.enum(ALLOWED_IMAGE_MIME_TYPES, {
-      error: "Unsupported image MIME type. Use JPEG, PNG, WebP, or AVIF.",
-    }),
+        return !val.includes("..") && !val.includes("/") && !val.includes("\\");
+      }, "Invalid filename path."),
+    mimeType: z.string().trim().min(3, "MIME type is required."),
     sizeBytes: z
       .number()
       .int()
-      .min(1, "Image file cannot be empty.")
-      .max(
-        MAX_CLOUDINARY_IMAGE_BYTES,
-        "Image file must be 5 MB or smaller."
-      ),
+      .min(1, "File cannot be empty.")
+      .max(MAX_CLOUDINARY_VIDEO_BYTES, "File exceeds maximum allowed size (30 MB)."),
     productId: z.string().uuid().optional(),
   })
-  .strict();
+  .strict()
+  .superRefine((val, ctx) => {
+    const ext = val.filename.split(".").pop()?.toLowerCase() ?? "";
+    if (val.resourceType === "video") {
+      if (!(ALLOWED_VIDEO_FORMATS as readonly string[]).includes(ext)) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["filename"],
+          message: "Only mp4, mov, and webm video files are allowed.",
+        });
+      }
+      if (!(ALLOWED_VIDEO_MIME_TYPES as readonly string[]).includes(val.mimeType)) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["mimeType"],
+          message: "Unsupported video MIME type. Use MP4, MOV, or WebM.",
+        });
+      }
+      if (val.sizeBytes > MAX_CLOUDINARY_VIDEO_BYTES) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["sizeBytes"],
+          message: "Video file must be 30 MB or smaller.",
+        });
+      }
+      return;
+    }
+
+    if (!(ALLOWED_IMAGE_FORMATS as readonly string[]).includes(ext)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["filename"],
+        message: "Only jpg, jpeg, png, webp, and avif image files are allowed.",
+      });
+    }
+    if (!(ALLOWED_IMAGE_MIME_TYPES as readonly string[]).includes(val.mimeType)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["mimeType"],
+        message: "Unsupported image MIME type. Use JPEG, PNG, WebP, or AVIF.",
+      });
+    }
+    if (val.sizeBytes > MAX_CLOUDINARY_IMAGE_BYTES) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["sizeBytes"],
+        message: "Image file must be 10 MB or smaller.",
+      });
+    }
+  });
 
 export type SignUploadRequestInput = z.infer<typeof signUploadRequestSchema>;
 
@@ -138,7 +190,7 @@ export function validateReturnedCloudinaryAsset(input: {
     input.bytes !== null &&
     (input.bytes <= 0 || input.bytes > MAX_CLOUDINARY_IMAGE_BYTES)
   ) {
-    return { ok: false, reason: "Uploaded asset size exceeds 5 MB limit." };
+    return { ok: false, reason: "Uploaded asset size exceeds 10 MB limit." };
   }
 
   if (
