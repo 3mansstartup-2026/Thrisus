@@ -254,20 +254,30 @@ export function AdminOrderDrawer({
               {/* Status Overview */}
               <section className="thrisus-cmd-drawer__card">
                 <div className="thrisus-cmd-drawer__badges">
-                  <span
-                    className={`thrisus-status-badge thrisus-status-badge--${
-                      ORDER_STATUS_META[detail.orderStatus].tone
-                    }`}
-                  >
-                    Order: {ORDER_STATUS_META[detail.orderStatus].label}
-                  </span>
-                  <span
-                    className={`thrisus-status-badge thrisus-status-badge--${
-                      PAYMENT_STATUS_META[detail.paymentStatus].tone
-                    }`}
-                  >
-                    Payment: {PAYMENT_STATUS_META[detail.paymentStatus].label}
-                  </span>
+                  {(() => {
+                    const oMeta = ORDER_STATUS_META[detail.orderStatus] ?? {
+                      label: detail.orderStatus,
+                      tone: "neutral" as const,
+                    };
+                    const pMeta = PAYMENT_STATUS_META[detail.paymentStatus] ?? {
+                      label: detail.paymentStatus,
+                      tone: "neutral" as const,
+                    };
+                    return (
+                      <>
+                        <span
+                          className={`thrisus-status-badge thrisus-status-badge--${oMeta.tone}`}
+                        >
+                          Order: {oMeta.label}
+                        </span>
+                        <span
+                          className={`thrisus-status-badge thrisus-status-badge--${pMeta.tone}`}
+                        >
+                          Payment: {pMeta.label}
+                        </span>
+                      </>
+                    );
+                  })()}
                   {detail.shipment ? (
                     <span
                       className={`thrisus-status-badge thrisus-status-badge--${

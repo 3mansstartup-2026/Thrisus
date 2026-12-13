@@ -75,6 +75,7 @@ export function AdminProductDrawer({
     setDimensionsText(p.dimensionsText ?? "");
     setCareInstructions(p.careInstructions ?? "");
     setClaimsApproved(p.claimsApproved);
+    setSparkleReelUrl(p.sparkleVideoUrl ?? "");
   }
 
   useEffect(() => {
@@ -154,6 +155,7 @@ export function AdminProductDrawer({
             dimensionsText: dimensionsText.trim() || null,
             careInstructions: careInstructions.trim() || null,
             claimsApproved,
+            sparkleVideoUrl: sparkleReelUrl.trim() || null,
           }),
         }
       );

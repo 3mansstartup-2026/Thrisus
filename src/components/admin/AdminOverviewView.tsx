@@ -180,8 +180,14 @@ export function AdminOverviewView({
                 </thead>
                 <tbody>
                   {snapshot.recentOrders.map((order) => {
-                    const orderMeta = ORDER_STATUS_META[order.orderStatus];
-                    const payMeta = PAYMENT_STATUS_META[order.paymentStatus];
+                    const orderMeta = ORDER_STATUS_META[order.orderStatus] ?? {
+                      label: order.orderStatus.replace(/_/g, " "),
+                      tone: "neutral" as const,
+                    };
+                    const payMeta = PAYMENT_STATUS_META[order.paymentStatus] ?? {
+                      label: order.paymentStatus.replace(/_/g, " "),
+                      tone: "neutral" as const,
+                    };
                     const shipMeta = order.shipmentStatus
                       ? getShipmentStatusMeta(order.shipmentStatus)
                       : null;

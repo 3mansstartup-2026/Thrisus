@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState, type FormEvent } from "react";
 import { AdminProductDrawer } from "@/components/admin/AdminProductDrawer";
+import { CloseIcon } from "@/components/ui/icons";
 import { formatInrFromPaise } from "@/components/catalog/formatters";
 import type { AdminCategoryDTO } from "@/lib/admin/catalog-service";
 import type {
@@ -67,6 +68,9 @@ export function AdminCatalogStudio({
   );
   const [newMrpPaise, setNewMrpPaise] = useState("199900");
   const [newPricePaise, setNewPricePaise] = useState("149900");
+  const [newOccasion, setNewOccasion] = useState("");
+  const [newSparkleVideoUrl, setNewSparkleVideoUrl] = useState("");
+  const [newPhotoFile, setNewPhotoFile] = useState<File | null>(null);
 
   const visibleItems = useMemo(() => {
     return items.filter((item) => {
@@ -184,21 +188,121 @@ export function AdminCatalogStudio({
           categoryId: newCategoryId || null,
           mrpPaise: Number(newMrpPaise),
           pricePaise: Number(newPricePaise),
+          occasion: newOccasion.trim() || null,
+          sparkleVideoUrl: newSparkleVideoUrl.trim() || null,
           status: "draft",
           claimsApproved: false,
         }),
       });
       const raw: unknown = await res.json();
-      const json = raw as { ok?: boolean; error?: { message?: string } };
+      const json = raw as {
+        ok?: boolean;
+        product?: { id?: string };
+        error?: { message?: string };
+      };
       if (!res.ok || !json.ok) {
         setError(json.error?.message ?? "Unable to create draft piece.");
         return;
       }
+
+      const createdProductId = json.product?.id;
+      let photoWarning: string | null = null;
+      if (newPhotoFile && createdProductId) {
+        try {
+          const signRes = await fetch("/api/media/sign-upload", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              filename: newPhotoFile.name,
+              mimeType: newPhotoFile.type,
+              sizeBytes: newPhotoFile.size,
+              productId: createdProductId,
+            }),
+          });
+          const signRaw: unknown = await signRes.json();
+          const signJson = signRaw as {
+            ok?: boolean;
+            upload?: {
+              apiKey: string;
+              timestamp: number;
+              folder: string;
+              allowedFormats: string;
+              signature: string;
+              uploadUrl: string;
+            };
+            error?: { message?: string };
+          };
+          if (!signRes.ok || !signJson.ok || !signJson.upload) {
+            photoWarning = signJson.error?.message ?? "Unable to sign photo upload.";
+          } else {
+            const form = new FormData();
+            form.append("file", newPhotoFile);
+            form.append("api_key", signJson.upload.apiKey);
+            form.append("timestamp", String(signJson.upload.timestamp));
+            form.append("folder", signJson.upload.folder);
+            form.append("allowed_formats", signJson.upload.allowedFormats);
+            form.append("signature", signJson.upload.signature);
+
+            const uploadRes = await fetch(signJson.upload.uploadUrl, {
+              method: "POST",
+              body: form,
+            });
+            if (!uploadRes.ok) {
+              photoWarning = "Cloudinary upload failed.";
+            } else {
+              const uploadedRaw: unknown = await uploadRes.json();
+              const uploaded = uploadedRaw as {
+                public_id: string;
+                secure_url: string;
+                width?: number;
+                height?: number;
+                bytes?: number;
+              };
+              const attachRes = await fetch(
+                `/api/admin/catalog/products/${encodeURIComponent(createdProductId)}/images`,
+                {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({
+                    cloudinaryPublicId: uploaded.public_id,
+                    secureUrl: uploaded.secure_url,
+                    altText: `${newTitle.trim()} 4:5 studio view`,
+                    role: "hero",
+                    width: uploaded.width ?? null,
+                    height: uploaded.height ?? null,
+                    bytes: uploaded.bytes ?? newPhotoFile.size,
+                  }),
+                }
+              );
+              const attachRaw: unknown = await attachRes.json();
+              const attachJson = attachRaw as { ok?: boolean; error?: { message?: string } };
+              if (!attachRes.ok || !attachJson.ok) {
+                photoWarning =
+                  attachJson.error?.message ?? "Unable to attach uploaded hero photo.";
+              }
+            }
+          }
+        } catch {
+          photoWarning = "Network error while uploading hero photo.";
+        }
+      }
+
       setNewTitle("");
       setNewSlug("");
       setNewSku("");
+      setNewOccasion("");
+      setNewSparkleVideoUrl("");
+      setNewPhotoFile(null);
       setCreateOpen(false);
-      setNotice("Draft jewelry piece created.");
+      if (photoWarning) {
+        setError(`Draft jewelry piece created, but hero photo failed: ${photoWarning}`);
+      } else {
+        setNotice(
+          newPhotoFile
+            ? "Draft jewelry piece & 4:5 hero photo created."
+            : "Draft jewelry piece created."
+        );
+      }
       router.refresh();
     } catch {
       setError("Network error while creating product.");
@@ -266,64 +370,167 @@ export function AdminCatalogStudio({
       </section>
 
       {createOpen && canWrite ? (
-        <section className="thrisus-studio-panel" aria-label="Create draft piece">
-          <h2>Create Draft Jewelry Piece</h2>
-          <form className="thrisus-studio-create-grid" onSubmit={handleCreateDraft}>
-            <input
-              type="text"
-              required
-              value={newTitle}
-              onChange={(e) => setNewTitle(e.target.value)}
-              placeholder="Product Title"
-            />
-            <input
-              type="text"
-              required
-              value={newSlug}
-              onChange={(e) => setNewSlug(e.target.value)}
-              placeholder="url-slug"
-            />
-            <input
-              type="text"
-              required
-              value={newSku}
-              onChange={(e) => setNewSku(e.target.value)}
-              placeholder="Primary SKU"
-            />
-            <select
-              value={newCategoryId}
-              onChange={(e) => setNewCategoryId(e.target.value)}
-            >
-              <option value="">Category</option>
-              {initialCategories.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
-            <input
-              type="number"
-              required
-              value={newMrpPaise}
-              onChange={(e) => setNewMrpPaise(e.target.value)}
-              placeholder="MRP Paise"
-            />
-            <input
-              type="number"
-              required
-              value={newPricePaise}
-              onChange={(e) => setNewPricePaise(e.target.value)}
-              placeholder="Price Paise"
-            />
-            <button
-              type="submit"
-              disabled={busy}
-              className="thrisus-studio-primary-btn"
-            >
-              Create Draft
-            </button>
-          </form>
-        </section>
+        <div
+          className="thrisus-studio-drawer-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Create new jewelry piece"
+          data-testid="admin-create-product-drawer"
+          onClick={(e) => {
+            if (e.target === e.currentTarget && !busy) setCreateOpen(false);
+          }}
+        >
+          <aside className="thrisus-studio-drawer">
+            <div className="thrisus-studio-drawer__head">
+              <div>
+                <p className="thrisus-studio-eyebrow">New Catalog Piece</p>
+                <h2>+ New Jewelry Piece</h2>
+              </div>
+              <button
+                type="button"
+                className="thrisus-studio-drawer__close"
+                disabled={busy}
+                onClick={() => setCreateOpen(false)}
+                aria-label="Close new jewelry piece drawer"
+              >
+                <CloseIcon width={18} height={18} />
+              </button>
+            </div>
+
+            <div className="thrisus-studio-drawer__body">
+              <form className="thrisus-studio-drawer__form" onSubmit={handleCreateDraft}>
+                <h3>Core Details &amp; Pricing</h3>
+                <div className="thrisus-studio-form-row">
+                  <label className="thrisus-studio-field">
+                    <span>Product Title</span>
+                    <input
+                      type="text"
+                      required
+                      value={newTitle}
+                      onChange={(e) => setNewTitle(e.target.value)}
+                      placeholder="Royal Kundan Bridal Choker"
+                    />
+                  </label>
+                  <label className="thrisus-studio-field">
+                    <span>URL Slug</span>
+                    <input
+                      type="text"
+                      required
+                      value={newSlug}
+                      onChange={(e) => setNewSlug(e.target.value)}
+                      placeholder="royal-kundan-bridal-choker"
+                    />
+                  </label>
+                </div>
+
+                <div className="thrisus-studio-form-row">
+                  <label className="thrisus-studio-field">
+                    <span>Primary SKU</span>
+                    <input
+                      type="text"
+                      required
+                      value={newSku}
+                      onChange={(e) => setNewSku(e.target.value)}
+                      placeholder="TH-KND-001"
+                    />
+                  </label>
+                  <label className="thrisus-studio-field">
+                    <span>Category</span>
+                    <select
+                      value={newCategoryId}
+                      onChange={(e) => setNewCategoryId(e.target.value)}
+                    >
+                      <option value="">Uncategorized</option>
+                      {initialCategories.map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {c.name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                </div>
+
+                <div className="thrisus-studio-form-row">
+                  <label className="thrisus-studio-field">
+                    <span>MRP (Paise)</span>
+                    <input
+                      type="number"
+                      required
+                      min={100}
+                      value={newMrpPaise}
+                      onChange={(e) => setNewMrpPaise(e.target.value)}
+                      placeholder="199900"
+                    />
+                  </label>
+                  <label className="thrisus-studio-field">
+                    <span>Selling Price (Paise)</span>
+                    <input
+                      type="number"
+                      required
+                      min={100}
+                      value={newPricePaise}
+                      onChange={(e) => setNewPricePaise(e.target.value)}
+                      placeholder="149900"
+                    />
+                  </label>
+                </div>
+
+                <div className="thrisus-studio-form-row">
+                  <label className="thrisus-studio-field">
+                    <span>Occasion</span>
+                    <input
+                      type="text"
+                      value={newOccasion}
+                      onChange={(e) => setNewOccasion(e.target.value)}
+                      placeholder="Bridal / Festive"
+                    />
+                  </label>
+                  <label className="thrisus-studio-field">
+                    <span>9:16 Sparkle Reel Video URL (Optional)</span>
+                    <input
+                      type="url"
+                      value={newSparkleVideoUrl}
+                      onChange={(e) => setNewSparkleVideoUrl(e.target.value)}
+                      placeholder="https://res.cloudinary.com/.../sparkle.mp4"
+                    />
+                  </label>
+                </div>
+
+                <label className="thrisus-studio-field">
+                  <span>4:5 Studio Hero Photo (Optional — Signed Cloudinary Upload)</span>
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp,image/avif"
+                    onChange={(e) => setNewPhotoFile(e.target.files?.[0] ?? null)}
+                  />
+                  {newPhotoFile ? (
+                    <small className="thrisus-studio-cell-sub">
+                      Selected: {newPhotoFile.name} ({Math.round(newPhotoFile.size / 1024)} KB)
+                    </small>
+                  ) : null}
+                </label>
+
+                <div className="thrisus-studio-drawer__head-actions">
+                  <button
+                    type="button"
+                    disabled={busy}
+                    className="thrisus-studio-outline-btn"
+                    onClick={() => setCreateOpen(false)}
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={busy}
+                    className="thrisus-studio-primary-btn"
+                  >
+                    {busy ? "Creating..." : "Create Draft Piece"}
+                  </button>
+                </div>
+              </form>
+            </div>
+          </aside>
+        </div>
       ) : null}
 
       {/* Search & Filter Bar */}
