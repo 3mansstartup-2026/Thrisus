@@ -495,7 +495,11 @@ export function AdminProductDrawer({
           ) : (
             <>
               <div className="thrisus-studio-2col">
-                <form className="thrisus-studio-drawer__form thrisus-studio-col" onSubmit={handleSaveProduct}>
+                <form
+                  id="thrisus-studio-edit-form"
+                  className="thrisus-studio-drawer__form thrisus-studio-col"
+                  onSubmit={handleSaveProduct}
+                >
                   <h3>Details, ₹ Pricing &amp; Craft Specs</h3>
                   <div className="thrisus-studio-form-row">
                     <label className="thrisus-studio-field">
@@ -688,16 +692,6 @@ export function AdminProductDrawer({
                     />
                     <span>Compliance &amp; Imitation Disclosure Approved</span>
                   </label>
-
-                  {canWrite ? (
-                    <button
-                      type="submit"
-                      disabled={busy}
-                      className="thrisus-studio-primary-btn"
-                    >
-                      {busy ? "Saving..." : "Save Specs & Publish State"}
-                    </button>
-                  ) : null}
                 </form>
 
                 {/* Right Column — Visual Media Studio (4:5 Photos + 9:16 Sparkle Reel) */}
@@ -937,6 +931,28 @@ export function AdminProductDrawer({
             </>
           )}
         </div>
+        {product ? (
+          <footer className="thrisus-studio-drawer__footer">
+            <button
+              type="button"
+              disabled={busy}
+              className="thrisus-studio-outline-btn"
+              onClick={onClose}
+            >
+              Cancel
+            </button>
+            {canWrite ? (
+              <button
+                type="submit"
+                form="thrisus-studio-edit-form"
+                disabled={busy}
+                className="thrisus-studio-primary-btn"
+              >
+                {busy ? "Saving..." : "Save Specs & Publish State"}
+              </button>
+            ) : null}
+          </footer>
+        ) : null}
       </aside>
     </div>
   );

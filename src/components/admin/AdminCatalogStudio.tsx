@@ -534,7 +534,11 @@ export function AdminCatalogStudio({
             </div>
 
             <div className="thrisus-studio-drawer__body">
-              <form className="thrisus-studio-2col" onSubmit={handleCreateDraft}>
+              <form
+                id="thrisus-studio-create-form"
+                className="thrisus-studio-2col"
+                onSubmit={handleCreateDraft}
+              >
                 {/* Left Column — Details, Rupee Pricing & Craft Specs */}
                 <div className="thrisus-studio-col thrisus-studio-drawer__form">
                   <h3>Details, ₹ Pricing &amp; Craft Specs</h3>
@@ -909,30 +913,32 @@ export function AdminCatalogStudio({
                     ) : null}
                   </section>
 
-                  <div className="thrisus-studio-drawer__head-actions">
-                    <button
-                      type="button"
-                      disabled={busy}
-                      className="thrisus-studio-outline-btn"
-                      onClick={() => setCreateOpen(false)}
-                    >
-                      Cancel
-                    </button>
-                    <button
-                      type="submit"
-                      disabled={busy}
-                      className="thrisus-studio-primary-btn"
-                    >
-                      {busy
-                        ? "Uploading & Saving..."
-                        : newStatus === "active"
-                        ? "Publish Jewelry Piece"
-                        : "Create Draft Piece"}
-                    </button>
-                  </div>
                 </div>
               </form>
             </div>
+
+            <footer className="thrisus-studio-drawer__footer">
+              <button
+                type="button"
+                disabled={busy}
+                className="thrisus-studio-outline-btn"
+                onClick={() => setCreateOpen(false)}
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                form="thrisus-studio-create-form"
+                disabled={busy}
+                className="thrisus-studio-primary-btn"
+              >
+                {busy
+                  ? "Uploading & Saving..."
+                  : newStatus === "active"
+                  ? "Publish Jewelry Piece"
+                  : "Create Draft Piece"}
+              </button>
+            </footer>
           </aside>
         </div>
       ) : null}
