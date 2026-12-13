@@ -917,6 +917,7 @@ export type Database = {
           seo_title: string | null;
           sku: string;
           slug: string;
+          sparkle_video_url: string | null;
           status: CatalogStatus;
           title: string;
           updated_at: string;
@@ -943,6 +944,7 @@ export type Database = {
           seo_title?: string | null;
           sku: string;
           slug: string;
+          sparkle_video_url?: string | null;
           status?: CatalogStatus;
           title: string;
           updated_at?: string;
@@ -969,6 +971,7 @@ export type Database = {
           seo_title?: string | null;
           sku?: string;
           slug?: string;
+          sparkle_video_url?: string | null;
           status?: CatalogStatus;
           title?: string;
           updated_at?: string;

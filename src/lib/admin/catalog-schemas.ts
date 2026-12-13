@@ -166,6 +166,17 @@ export const productUpsertSchema = z
       .nullable()
       .optional()
       .default(null),
+    sparkleVideoUrl: z
+      .string()
+      .trim()
+      .max(500)
+      .transform((v) => (v === "" ? null : v))
+      .nullable()
+      .optional()
+      .default(null)
+      .refine((v) => v === null || /^https:\/\//i.test(v), {
+        message: "Sparkle video URL must begin with https://.",
+      }),
   })
   .strict()
   .refine((data) => data.pricePaise <= data.mrpPaise, {

@@ -84,6 +84,7 @@ export interface AdminProductDetailDTO extends AdminProductSummaryDTO {
   dimensionsText: string | null;
   seoTitle: string | null;
   seoDescription: string | null;
+  sparkleVideoUrl: string | null;
   variants: AdminVariantDTO[];
   images: AdminProductImageDTO[];
 }
@@ -354,7 +355,7 @@ export async function getAdminProductDetail(
   const { data: product, error } = await supabase
     .from("products")
     .select(
-      "id, category_id, slug, sku, title, description, material_disclosure, plating_disclosure, care_instructions, claims_approved, mrp_paise, price_paise, status, featured_rank, occasion, primary_color, badge_label, weight_grams, dimensions_text, seo_title, seo_description, updated_at"
+      "id, category_id, slug, sku, title, description, material_disclosure, plating_disclosure, care_instructions, claims_approved, mrp_paise, price_paise, status, featured_rank, occasion, primary_color, badge_label, weight_grams, dimensions_text, seo_title, seo_description, sparkle_video_url, updated_at"
     )
     .eq("id", productId)
     .maybeSingle();
@@ -428,6 +429,7 @@ export async function getAdminProductDetail(
     dimensionsText: product.dimensions_text,
     seoTitle: product.seo_title,
     seoDescription: product.seo_description,
+    sparkleVideoUrl: product.sparkle_video_url,
     updatedAt: product.updated_at,
     variants: (variants ?? []).map((v) => ({
       id: v.id,
@@ -518,6 +520,7 @@ export async function upsertAdminProduct(
     dimensions_text: input.dimensionsText,
     seo_title: input.seoTitle,
     seo_description: input.seoDescription,
+    sparkle_video_url: input.sparkleVideoUrl,
   };
 
   if (productId) {
