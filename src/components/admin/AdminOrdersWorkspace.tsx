@@ -22,6 +22,7 @@ import type { StaffRole } from "@/types/database.types";
 export interface AdminOrdersWorkspaceProps {
   initialResult: AdminOrderListResultDTO;
   staffRole: StaffRole;
+  initialError?: string | null;
 }
 
 function formatDateTime(iso: string): string {
@@ -36,10 +37,11 @@ function formatDateTime(iso: string): string {
 export function AdminOrdersWorkspace({
   initialResult,
   staffRole,
+  initialError = null,
 }: AdminOrdersWorkspaceProps) {
   const [result, setResult] = useState<AdminOrderListResultDTO>(initialResult);
   const [loading, setLoading] = useState(false);
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(initialError);
 
   const [q, setQ] = useState("");
   const [searchField, setSearchField] =
@@ -513,8 +515,14 @@ export function AdminOrdersWorkspace({
             {/* Mobile-first stacked order cards (< 900px) */}
             <ul className="thrisus-shipping-list thrisus-admin-orders-cards">
               {result.orders.map((ord) => {
-                const oMeta = ORDER_STATUS_META[ord.orderStatus];
-                const pMeta = PAYMENT_STATUS_META[ord.paymentStatus];
+                const oMeta = ORDER_STATUS_META[ord.orderStatus] ?? {
+                  label: ord.orderStatus,
+                  tone: "neutral" as const,
+                };
+                const pMeta = PAYMENT_STATUS_META[ord.paymentStatus] ?? {
+                  label: ord.paymentStatus,
+                  tone: "neutral" as const,
+                };
                 const sMeta = ord.shipmentStatus
                   ? getShipmentStatusMeta(ord.shipmentStatus)
                   : null;
@@ -621,8 +629,14 @@ export function AdminOrdersWorkspace({
                 </thead>
                 <tbody>
                   {result.orders.map((ord) => {
-                    const oMeta = ORDER_STATUS_META[ord.orderStatus];
-                    const pMeta = PAYMENT_STATUS_META[ord.paymentStatus];
+                    const oMeta = ORDER_STATUS_META[ord.orderStatus] ?? {
+                      label: ord.orderStatus,
+                      tone: "neutral" as const,
+                    };
+                    const pMeta = PAYMENT_STATUS_META[ord.paymentStatus] ?? {
+                      label: ord.paymentStatus,
+                      tone: "neutral" as const,
+                    };
                     const sMeta = ord.shipmentStatus
                       ? getShipmentStatusMeta(ord.shipmentStatus)
                       : null;
