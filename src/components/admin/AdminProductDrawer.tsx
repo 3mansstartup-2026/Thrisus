@@ -2,7 +2,13 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
+import {
+  useEffect,
+  useState,
+  type ChangeEvent,
+  type DragEvent,
+  type FormEvent,
+} from "react";
 import { formatInrFromPaise } from "@/components/catalog/formatters";
 import { CloseIcon } from "@/components/ui/icons";
 import type {
@@ -10,6 +16,7 @@ import type {
   AdminProductDetailDTO,
   AdminVariantDTO,
 } from "@/lib/admin/catalog-service";
+import { uploadFileToCloudinary } from "@/lib/media/client-upload";
 import type { CatalogStatus, ProductOccasion } from "@/types/database.types";
 
 export interface AdminProductDrawerProps {
@@ -43,8 +50,8 @@ export function AdminProductDrawer({
   const [categoryId, setCategoryId] = useState("");
   const [occasion, setOccasion] = useState<"" | ProductOccasion>("");
   const [status, setStatus] = useState<CatalogStatus>("draft");
-  const [mrpPaise, setMrpPaise] = useState("199900");
-  const [pricePaise, setPricePaise] = useState("149900");
+  const [mrpRupees, setMrpRupees] = useState("1999");
+  const [priceRupees, setPriceRupees] = useState("1499");
   const [weightGrams, setWeightGrams] = useState("");
   const [platingDisclosure, setPlatingDisclosure] = useState("");
   const [materialDisclosure, setMaterialDisclosure] = useState("");
@@ -52,6 +59,11 @@ export function AdminProductDrawer({
   const [careInstructions, setCareInstructions] = useState("");
   const [claimsApproved, setClaimsApproved] = useState(false);
   const [sparkleReelUrl, setSparkleReelUrl] = useState("");
+  const [showVideoUrlInput, setShowVideoUrlInput] = useState(false);
+  const [photoDragOver, setPhotoDragOver] = useState(false);
+  const [videoDragOver, setVideoDragOver] = useState(false);
+  const [photoUploadProgress, setPhotoUploadProgress] = useState<number | null>(null);
+  const [videoUploading, setVideoUploading] = useState(false);
 
   // New Variant Matrix row
   const [newVarSku, setNewVarSku] = useState("");
@@ -67,8 +79,8 @@ export function AdminProductDrawer({
     setCategoryId(p.categoryId ?? "");
     setOccasion(p.occasion ?? "");
     setStatus(p.status);
-    setMrpPaise(String(p.mrpPaise));
-    setPricePaise(String(p.pricePaise));
+    setMrpRupees(String(Math.round(p.mrpPaise / 100)));
+    setPriceRupees(String(Math.round(p.pricePaise / 100)));
     setWeightGrams(p.weightGrams ? String(p.weightGrams) : "");
     setPlatingDisclosure(p.platingDisclosure ?? "");
     setMaterialDisclosure(p.materialDisclosure ?? "");
@@ -147,8 +159,8 @@ export function AdminProductDrawer({
             categoryId: categoryId || null,
             occasion: occasion || null,
             status,
-            mrpPaise: Number(mrpPaise),
-            pricePaise: Number(pricePaise),
+            mrpPaise: Math.round((Number(mrpRupees) || 0) * 100),
+            pricePaise: Math.round((Number(priceRupees) || 0) * 100),
             weightGrams: weightGrams ? Number(weightGrams) : null,
             platingDisclosure: platingDisclosure.trim() || null,
             materialDisclosure: materialDisclosure.trim() || null,
@@ -175,98 +187,176 @@ export function AdminProductDrawer({
     }
   }
 
-  async function handleCloudinaryUpload(event: ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0];
-    if (!file || !product || !canWrite) return;
+  async function uploadPhotoFiles(fileList: FileList | File[]) {
+    const files = Array.from(fileList);
+    if (files.length === 0 || !product || !canWrite) return;
     setBusy(true);
     setError(null);
     setFeedback(null);
+    setPhotoUploadProgress(5);
 
     try {
-      const signRes = await fetch("/api/media/sign-upload", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          filename: file.name,
-          mimeType: file.type,
-          sizeBytes: file.size,
+      let currentCount = product.images.length;
+      for (const [idx, file] of files.entries()) {
+        const uploaded = await uploadFileToCloudinary({
+          file,
+          resourceType: "image",
           productId: product.id,
-        }),
-      });
-      const signRaw: unknown = await signRes.json();
-      const signJson = signRaw as {
-        ok?: boolean;
-        upload?: {
-          apiKey: string;
-          timestamp: number;
-          folder: string;
-          allowedFormats: string;
-          signature: string;
-          uploadUrl: string;
-        };
-        error?: { message?: string };
-      };
-      if (!signRes.ok || !signJson.ok || !signJson.upload) {
-        setError(signJson.error?.message ?? "Unable to sign upload.");
-        return;
-      }
+        });
 
-      const form = new FormData();
-      form.append("file", file);
-      form.append("api_key", signJson.upload.apiKey);
-      form.append("timestamp", String(signJson.upload.timestamp));
-      form.append("folder", signJson.upload.folder);
-      form.append("allowed_formats", signJson.upload.allowedFormats);
-      form.append("signature", signJson.upload.signature);
-
-      const uploadRes = await fetch(signJson.upload.uploadUrl, {
-        method: "POST",
-        body: form,
-      });
-      if (!uploadRes.ok) {
-        setError("Cloudinary upload failed.");
-        return;
-      }
-      const uploadedRaw: unknown = await uploadRes.json();
-      const uploaded = uploadedRaw as {
-        public_id: string;
-        secure_url: string;
-        width?: number;
-        height?: number;
-        bytes?: number;
-      };
-
-      const attachRes = await fetch(
-        `/api/admin/catalog/products/${encodeURIComponent(product.id)}/images`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            cloudinaryPublicId: uploaded.public_id,
-            secureUrl: uploaded.secure_url,
-            altText: uploadAltText.trim() || `${title} 4:5 studio view`,
-            role: product.images.length === 0 ? "hero" : "detail",
-            width: uploaded.width ?? null,
-            height: uploaded.height ?? null,
-            bytes: uploaded.bytes ?? file.size,
-          }),
+        const attachRes = await fetch(
+          `/api/admin/catalog/products/${encodeURIComponent(product.id)}/images`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              cloudinaryPublicId: uploaded.publicId,
+              secureUrl: uploaded.secureUrl,
+              altText: uploadAltText.trim() || `${title} 4:5 studio view`,
+              role: currentCount === 0 ? "hero" : "detail",
+              width: uploaded.width,
+              height: uploaded.height,
+              bytes: uploaded.bytes,
+            }),
+          }
+        );
+        const attachRaw: unknown = await attachRes.json();
+        const attachJson = attachRaw as { ok?: boolean; error?: { message?: string } };
+        if (!attachRes.ok || !attachJson.ok) {
+          throw new Error(attachJson.error?.message ?? "Unable to attach uploaded image.");
         }
-      );
-      const attachRaw: unknown = await attachRes.json();
-      const attachJson = attachRaw as { ok?: boolean; error?: { message?: string } };
-      if (!attachRes.ok || !attachJson.ok) {
-        setError(attachJson.error?.message ?? "Unable to attach uploaded image.");
-        return;
+        currentCount += 1;
+        setPhotoUploadProgress(Math.round(((idx + 1) / files.length) * 100));
       }
 
       setUploadAltText("");
-      setFeedback("4:5 Cloudinary media attached.");
+      setFeedback(
+        files.length > 1
+          ? `Uploaded & attached ${files.length} 4:5 Cloudinary photos.`
+          : "4:5 Cloudinary media attached."
+      );
+      await refreshDetail();
+      onSaved();
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Network error during Cloudinary upload."
+      );
+    } finally {
+      setBusy(false);
+      setPhotoUploadProgress(null);
+    }
+  }
+
+  function handleCloudinaryUpload(event: ChangeEvent<HTMLInputElement>) {
+    if (event.target.files?.length) {
+      void uploadPhotoFiles(event.target.files);
+      event.target.value = "";
+    }
+  }
+
+  function handlePhotoDrop(event: DragEvent<HTMLLabelElement>) {
+    event.preventDefault();
+    setPhotoDragOver(false);
+    if (event.dataTransfer.files?.length) {
+      void uploadPhotoFiles(event.dataTransfer.files);
+    }
+  }
+
+  async function handleDeleteImage(imageId: string) {
+    if (!product || !canWrite) return;
+    setBusy(true);
+    setError(null);
+    setFeedback(null);
+    try {
+      const res = await fetch(
+        `/api/admin/catalog/products/${encodeURIComponent(product.id)}/images?imageId=${encodeURIComponent(imageId)}`,
+        { method: "DELETE" }
+      );
+      const raw: unknown = await res.json();
+      const json = raw as { ok?: boolean; error?: { message?: string } };
+      if (!res.ok || !json.ok) {
+        setError(json.error?.message ?? "Unable to remove photo.");
+        return;
+      }
+      setFeedback("Photo removed from gallery.");
       await refreshDetail();
       onSaved();
     } catch {
-      setError("Network error during Cloudinary upload.");
+      setError("Network error while removing photo.");
     } finally {
       setBusy(false);
+    }
+  }
+
+  async function uploadSparkleVideo(file: File) {
+    if (!product || !canWrite) return;
+    setVideoUploading(true);
+    setBusy(true);
+    setError(null);
+    setFeedback(null);
+    try {
+      const uploaded = await uploadFileToCloudinary({
+        file,
+        resourceType: "video",
+        productId: product.id,
+      });
+      setSparkleReelUrl(uploaded.secureUrl);
+      const saveRes = await fetch(
+        `/api/admin/catalog/products/${encodeURIComponent(product.id)}`,
+        {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            title: title.trim(),
+            slug: slug.trim(),
+            categoryId: categoryId || null,
+            occasion: occasion || null,
+            status,
+            mrpPaise: Math.round((Number(mrpRupees) || 0) * 100),
+            pricePaise: Math.round((Number(priceRupees) || 0) * 100),
+            weightGrams: weightGrams ? Number(weightGrams) : null,
+            platingDisclosure: platingDisclosure.trim() || null,
+            materialDisclosure: materialDisclosure.trim() || null,
+            dimensionsText: dimensionsText.trim() || null,
+            careInstructions: careInstructions.trim() || null,
+            claimsApproved,
+            sparkleVideoUrl: uploaded.secureUrl,
+          }),
+        }
+      );
+      const saveRaw: unknown = await saveRes.json();
+      const saveJson = saveRaw as { ok?: boolean; error?: { message?: string } };
+      if (!saveRes.ok || !saveJson.ok) {
+        setFeedback("9:16 sparkle video uploaded to Cloudinary. Click Save Specs to persist.");
+      } else {
+        setFeedback("9:16 sparkle video uploaded to Cloudinary & saved to Supabase.");
+        await refreshDetail();
+        onSaved();
+      }
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Network error during video upload."
+      );
+    } finally {
+      setVideoUploading(false);
+      setBusy(false);
+    }
+  }
+
+  function handleVideoInputChange(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    if (file) {
+      void uploadSparkleVideo(file);
+      event.target.value = "";
+    }
+  }
+
+  function handleVideoDrop(event: DragEvent<HTMLLabelElement>) {
+    event.preventDefault();
+    setVideoDragOver(false);
+    const file = event.dataTransfer.files?.[0];
+    if (file) {
+      void uploadSparkleVideo(file);
     }
   }
 
@@ -344,8 +434,8 @@ export function AdminProductDrawer({
     }
   }
 
-  const mrpNum = Number(mrpPaise) || 0;
-  const priceNum = Number(pricePaise) || 0;
+  const mrpNum = Math.round((Number(mrpRupees) || 0) * 100);
+  const priceNum = Math.round((Number(priceRupees) || 0) * 100);
   const discountPct =
     mrpNum > priceNum && mrpNum > 0
       ? Math.round(((mrpNum - priceNum) / mrpNum) * 100)
@@ -362,7 +452,7 @@ export function AdminProductDrawer({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <aside className="thrisus-studio-drawer">
+      <aside className="thrisus-studio-drawer thrisus-studio-drawer--wide">
         <div className="thrisus-studio-drawer__head">
           <div>
             <p className="thrisus-studio-eyebrow">Jewelry Product Studio</p>
@@ -404,233 +494,363 @@ export function AdminProductDrawer({
             <p className="thrisus-studio-empty">Product unavailable.</p>
           ) : (
             <>
-              <form className="thrisus-studio-drawer__form" onSubmit={handleSaveProduct}>
-                <h3>Core Details &amp; Pricing</h3>
-                <div className="thrisus-studio-form-row">
-                  <label className="thrisus-studio-field">
-                    <span>Title</span>
-                    <input
-                      type="text"
-                      required
-                      disabled={!canWrite}
-                      value={title}
-                      onChange={(e) => setTitle(e.target.value)}
-                    />
-                  </label>
-                  <label className="thrisus-studio-field">
-                    <span>Slug</span>
-                    <input
-                      type="text"
-                      required
-                      disabled={!canWrite}
-                      value={slug}
-                      onChange={(e) => setSlug(e.target.value)}
-                    />
-                  </label>
-                </div>
+              <div className="thrisus-studio-2col">
+                <form
+                  id="thrisus-studio-edit-form"
+                  className="thrisus-studio-drawer__form thrisus-studio-col"
+                  onSubmit={handleSaveProduct}
+                >
+                  <h3>Details, ₹ Pricing &amp; Craft Specs</h3>
+                  <div className="thrisus-studio-form-row">
+                    <label className="thrisus-studio-field">
+                      <span>Title</span>
+                      <input
+                        type="text"
+                        required
+                        disabled={!canWrite}
+                        value={title}
+                        onChange={(e) => setTitle(e.target.value)}
+                      />
+                    </label>
+                    <label className="thrisus-studio-field">
+                      <span>Slug</span>
+                      <input
+                        type="text"
+                        required
+                        disabled={!canWrite}
+                        value={slug}
+                        onChange={(e) => setSlug(e.target.value)}
+                      />
+                    </label>
+                  </div>
 
-                <div className="thrisus-studio-form-row">
-                  <label className="thrisus-studio-field">
-                    <span>Category</span>
-                    <select
-                      disabled={!canWrite}
-                      value={categoryId}
-                      onChange={(e) => setCategoryId(e.target.value)}
-                    >
-                      <option value="">Uncategorized</option>
-                      {categories.map((cat) => (
-                        <option key={cat.id} value={cat.id}>
-                          {cat.name}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
+                  <div className="thrisus-studio-form-row">
+                    <label className="thrisus-studio-field">
+                      <span>Category</span>
+                      <select
+                        disabled={!canWrite}
+                        value={categoryId}
+                        onChange={(e) => setCategoryId(e.target.value)}
+                      >
+                        <option value="">Uncategorized</option>
+                        {categories.map((cat) => (
+                          <option key={cat.id} value={cat.id}>
+                            {cat.name}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
 
-                  <label className="thrisus-studio-field">
-                    <span>Occasion</span>
-                    <select
-                      disabled={!canWrite}
-                      value={occasion}
-                      onChange={(e) =>
-                        setOccasion(e.target.value as "" | ProductOccasion)
-                      }
-                    >
-                      <option value="">All Occasions</option>
-                      <option value="bridal">Bridal</option>
-                      <option value="festive">Festive</option>
-                      <option value="daily">Daily</option>
-                    </select>
-                  </label>
-                </div>
-
-                <div className="thrisus-studio-form-row">
-                  <label className="thrisus-studio-field">
-                    <span>Publish Status</span>
-                    <select
-                      disabled={!canWrite}
-                      value={status}
-                      onChange={(e) => setStatus(e.target.value as CatalogStatus)}
-                    >
-                      <option value="draft">Draft</option>
-                      <option value="active">Published (Active)</option>
-                      <option value="archived">Archived</option>
-                    </select>
-                  </label>
+                    <label className="thrisus-studio-field">
+                      <span>Occasion</span>
+                      <select
+                        disabled={!canWrite}
+                        value={occasion}
+                        onChange={(e) =>
+                          setOccasion(e.target.value as "" | ProductOccasion)
+                        }
+                      >
+                        <option value="">All Occasions</option>
+                        <option value="bridal">Bridal</option>
+                        <option value="festive">Festive</option>
+                        <option value="daily">Daily</option>
+                      </select>
+                    </label>
+                  </div>
 
                   <div className="thrisus-studio-field">
-                    <span>Discount Preview</span>
-                    <div className="thrisus-studio-discount-pill">
-                      {discountPct > 0 ? `${discountPct}% OFF` : "At MRP"}
+                    <span>Publish Status</span>
+                    <div className="thrisus-studio-status-pills">
+                      <button
+                        type="button"
+                        disabled={!canWrite}
+                        className={`thrisus-studio-status-pill ${
+                          status === "draft" ? "thrisus-studio-status-pill--active" : ""
+                        }`}
+                        onClick={() => setStatus("draft")}
+                      >
+                        Save as Draft
+                      </button>
+                      <button
+                        type="button"
+                        disabled={!canWrite}
+                        className={`thrisus-studio-status-pill ${
+                          status === "active" ? "thrisus-studio-status-pill--active" : ""
+                        }`}
+                        onClick={() => setStatus("active")}
+                      >
+                        Publish Live
+                      </button>
+                      <button
+                        type="button"
+                        disabled={!canWrite}
+                        className={`thrisus-studio-status-pill ${
+                          status === "archived" ? "thrisus-studio-status-pill--active" : ""
+                        }`}
+                        onClick={() => setStatus("archived")}
+                      >
+                        Archived
+                      </button>
                     </div>
                   </div>
-                </div>
 
-                <div className="thrisus-studio-form-row">
-                  <label className="thrisus-studio-field">
-                    <span>MRP (Paise)</span>
-                    <input
-                      type="number"
-                      min={100}
-                      disabled={!canWrite}
-                      value={mrpPaise}
-                      onChange={(e) => setMrpPaise(e.target.value)}
-                    />
-                  </label>
-                  <label className="thrisus-studio-field">
-                    <span>Selling Price (Paise)</span>
-                    <input
-                      type="number"
-                      min={100}
-                      disabled={!canWrite}
-                      value={pricePaise}
-                      onChange={(e) => setPricePaise(e.target.value)}
-                    />
-                  </label>
-                </div>
-
-                <h3>Imitation Jewelry Craft Specs</h3>
-                <div className="thrisus-studio-form-row">
-                  <label className="thrisus-studio-field">
-                    <span>Gross Weight (g)</span>
-                    <input
-                      type="number"
-                      step="0.1"
-                      disabled={!canWrite}
-                      value={weightGrams}
-                      onChange={(e) => setWeightGrams(e.target.value)}
-                      placeholder="48.5"
-                    />
-                  </label>
-                  <label className="thrisus-studio-field">
-                    <span>Dimensions</span>
-                    <input
-                      type="text"
-                      disabled={!canWrite}
-                      value={dimensionsText}
-                      onChange={(e) => setDimensionsText(e.target.value)}
-                      placeholder="Necklace 18 in • Earrings 4.5 cm"
-                    />
-                  </label>
-                </div>
-
-                <label className="thrisus-studio-field">
-                  <span>Anti-Tarnish Plating Thickness</span>
-                  <input
-                    type="text"
-                    disabled={!canWrite}
-                    value={platingDisclosure}
-                    onChange={(e) => setPlatingDisclosure(e.target.value)}
-                    placeholder="1.5 Micron 22K Gold Anti-Tarnish Finish"
-                  />
-                </label>
-
-                <label className="thrisus-studio-field">
-                  <span>Base Metal &amp; Stone Composition</span>
-                  <input
-                    type="text"
-                    disabled={!canWrite}
-                    value={materialDisclosure}
-                    onChange={(e) => setMaterialDisclosure(e.target.value)}
-                    placeholder="Skin-Safe Brass/Copper Alloy with Synthetic Kundan"
-                  />
-                </label>
-
-                <label className="thrisus-studio-field">
-                  <span>Care Instructions</span>
-                  <input
-                    type="text"
-                    disabled={!canWrite}
-                    value={careInstructions}
-                    onChange={(e) => setCareInstructions(e.target.value)}
-                    placeholder="Store in velvet chest; avoid perfume spray."
-                  />
-                </label>
-
-                <label className="thrisus-studio-checkbox">
-                  <input
-                    type="checkbox"
-                    disabled={!canWrite}
-                    checked={claimsApproved}
-                    onChange={(e) => setClaimsApproved(e.target.checked)}
-                  />
-                  <span>Compliance &amp; Imitation Disclosure Approved</span>
-                </label>
-
-                {canWrite ? (
-                  <button
-                    type="submit"
-                    disabled={busy}
-                    className="thrisus-studio-primary-btn"
-                  >
-                    {busy ? "Saving..." : "Save Specs & Publish State"}
-                  </button>
-                ) : null}
-              </form>
-
-              {/* 4:5 Signed Cloudinary Media + Optional 9:16 Sparkle Reel */}
-              <section className="thrisus-studio-section">
-                <h3>4:5 Media &amp; 9:16 Sparkle Reel</h3>
-                <div className="thrisus-studio-media-grid">
-                  {product.images.map((img) => (
-                    <div key={img.id} className="thrisus-studio-media-card">
-                      <Image
-                        src={img.secureUrl}
-                        alt={img.altText}
-                        width={96}
-                        height={120}
-                        className="thrisus-studio-thumb"
+                  <div className="thrisus-studio-form-row">
+                    <label className="thrisus-studio-field">
+                      <span>MRP (₹)</span>
+                      <input
+                        type="number"
+                        min={1}
+                        step="1"
+                        disabled={!canWrite}
+                        value={mrpRupees}
+                        onChange={(e) => setMrpRupees(e.target.value)}
                       />
-                      <span>{img.role}</span>
+                    </label>
+                    <label className="thrisus-studio-field">
+                      <span>Selling Price (₹)</span>
+                      <input
+                        type="number"
+                        min={1}
+                        step="1"
+                        disabled={!canWrite}
+                        value={priceRupees}
+                        onChange={(e) => setPriceRupees(e.target.value)}
+                      />
+                    </label>
+                    <div className="thrisus-studio-field">
+                      <span>Discount Preview</span>
+                      <div className="thrisus-studio-discount-pill">
+                        {discountPct > 0 ? `${discountPct}% OFF` : "At MRP"}
+                      </div>
                     </div>
-                  ))}
-                </div>
+                  </div>
 
-                {canWrite ? (
-                  <div className="thrisus-studio-upload-box">
+                  <h3>Imitation Jewelry Craft Specs</h3>
+                  <div className="thrisus-studio-form-row">
+                    <label className="thrisus-studio-field">
+                      <span>Gross Weight (g)</span>
+                      <input
+                        type="number"
+                        step="0.1"
+                        disabled={!canWrite}
+                        value={weightGrams}
+                        onChange={(e) => setWeightGrams(e.target.value)}
+                        placeholder="48.5"
+                      />
+                    </label>
+                    <label className="thrisus-studio-field">
+                      <span>Dimensions</span>
+                      <input
+                        type="text"
+                        disabled={!canWrite}
+                        value={dimensionsText}
+                        onChange={(e) => setDimensionsText(e.target.value)}
+                        placeholder="Necklace 18 in • Earrings 4.5 cm"
+                      />
+                    </label>
+                  </div>
+
+                  <label className="thrisus-studio-field">
+                    <span>Anti-Tarnish Plating Thickness</span>
                     <input
                       type="text"
-                      value={uploadAltText}
-                      onChange={(e) => setUploadAltText(e.target.value)}
-                      placeholder="Alt text for new 4:5 photo"
+                      disabled={!canWrite}
+                      value={platingDisclosure}
+                      onChange={(e) => setPlatingDisclosure(e.target.value)}
+                      placeholder="1.5 Micron 22K Gold Anti-Tarnish Finish"
                     />
-                    <input
-                      type="file"
-                      accept="image/jpeg,image/png,image/webp"
-                      onChange={handleCloudinaryUpload}
-                    />
-                  </div>
-                ) : null}
+                  </label>
 
-                <label className="thrisus-studio-field">
-                  <span>9:16 Sparkle Reel Video URL (Optional Preview)</span>
-                  <input
-                    type="url"
-                    value={sparkleReelUrl}
-                    onChange={(e) => setSparkleReelUrl(e.target.value)}
-                    placeholder="https://res.cloudinary.com/.../sparkle-reel.mp4"
-                  />
-                </label>
-              </section>
+                  <label className="thrisus-studio-field">
+                    <span>Base Metal &amp; Stone Composition</span>
+                    <input
+                      type="text"
+                      disabled={!canWrite}
+                      value={materialDisclosure}
+                      onChange={(e) => setMaterialDisclosure(e.target.value)}
+                      placeholder="Skin-Safe Brass/Copper Alloy with Synthetic Kundan"
+                    />
+                  </label>
+
+                  <label className="thrisus-studio-field">
+                    <span>Care Instructions</span>
+                    <input
+                      type="text"
+                      disabled={!canWrite}
+                      value={careInstructions}
+                      onChange={(e) => setCareInstructions(e.target.value)}
+                      placeholder="Store in velvet chest; avoid perfume spray."
+                    />
+                  </label>
+
+                  <label className="thrisus-studio-checkbox">
+                    <input
+                      type="checkbox"
+                      disabled={!canWrite}
+                      checked={claimsApproved}
+                      onChange={(e) => setClaimsApproved(e.target.checked)}
+                    />
+                    <span>Compliance &amp; Imitation Disclosure Approved</span>
+                  </label>
+                </form>
+
+                {/* Right Column — Visual Media Studio (4:5 Photos + 9:16 Sparkle Reel) */}
+                <div className="thrisus-studio-col">
+                  <section className="thrisus-studio-media-panel">
+                    <div className="thrisus-studio-media-panel__head">
+                      <h3>4:5 Studio Photos ({product.images.length})</h3>
+                    </div>
+
+                    {canWrite ? (
+                      <>
+                        <input
+                          type="text"
+                          value={uploadAltText}
+                          onChange={(e) => setUploadAltText(e.target.value)}
+                          placeholder="Alt text for new 4:5 photos (optional)"
+                        />
+                        <label
+                          className={`thrisus-studio-dropzone ${
+                            photoDragOver ? "thrisus-studio-dropzone--active" : ""
+                          }`}
+                          onDragOver={(e) => {
+                            e.preventDefault();
+                            setPhotoDragOver(true);
+                          }}
+                          onDragLeave={() => setPhotoDragOver(false)}
+                          onDrop={handlePhotoDrop}
+                        >
+                          <input
+                            type="file"
+                            multiple
+                            accept="image/jpeg,image/png,image/webp,image/avif"
+                            onChange={handleCloudinaryUpload}
+                          />
+                          <strong>Drop 4:5 photos or click to browse</strong>
+                          <span>JPG, PNG, WebP up to 10 MB • Multi-select supported</span>
+                        </label>
+                      </>
+                    ) : null}
+
+                    {photoUploadProgress !== null ? (
+                      <div className="thrisus-studio-progress" aria-label="Uploading photos">
+                        <div
+                          className="thrisus-studio-progress__bar"
+                          style={{ width: `${photoUploadProgress}%` }}
+                        />
+                      </div>
+                    ) : null}
+
+                    <div className="thrisus-studio-photo-grid">
+                      {product.images.map((img, idx) => (
+                        <div key={img.id} className="thrisus-studio-photo-card">
+                          <div className="thrisus-studio-photo-card__frame">
+                            <Image
+                              src={img.secureUrl}
+                              alt={img.altText}
+                              width={140}
+                              height={175}
+                            />
+                            {img.role === "hero" || idx === 0 ? (
+                              <span className="thrisus-studio-hero-badge">★ Primary Hero</span>
+                            ) : null}
+                          </div>
+                          <div className="thrisus-studio-photo-card__actions">
+                            <span className="thrisus-studio-cell-sub">{img.role}</span>
+                            {canWrite ? (
+                              <button
+                                type="button"
+                                disabled={busy}
+                                className="thrisus-studio-mini-btn thrisus-studio-mini-btn--danger"
+                                onClick={() => void handleDeleteImage(img.id)}
+                              >
+                                Remove
+                              </button>
+                            ) : null}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </section>
+
+                  <section className="thrisus-studio-media-panel">
+                    <div className="thrisus-studio-media-panel__head">
+                      <h3>9:16 Sparkle Video Reel</h3>
+                      <button
+                        type="button"
+                        className="thrisus-studio-mini-btn"
+                        onClick={() => setShowVideoUrlInput((v) => !v)}
+                      >
+                        {showVideoUrlInput ? "Upload File" : "Paste URL instead"}
+                      </button>
+                    </div>
+
+                    {sparkleReelUrl ? (
+                      <div className="thrisus-studio-reel-frame">
+                        <video
+                          src={sparkleReelUrl}
+                          controls
+                          muted
+                          loop
+                          playsInline
+                        />
+                      </div>
+                    ) : null}
+
+                    {canWrite && !showVideoUrlInput ? (
+                      <label
+                        className={`thrisus-studio-dropzone ${
+                          videoDragOver ? "thrisus-studio-dropzone--active" : ""
+                        }`}
+                        onDragOver={(e) => {
+                          e.preventDefault();
+                          setVideoDragOver(true);
+                        }}
+                        onDragLeave={() => setVideoDragOver(false)}
+                        onDrop={handleVideoDrop}
+                      >
+                        <input
+                          type="file"
+                          accept="video/mp4,video/quicktime,video/webm"
+                          onChange={handleVideoInputChange}
+                        />
+                        <strong>
+                          {videoUploading
+                            ? "Uploading 9:16 video to Cloudinary..."
+                            : sparkleReelUrl
+                            ? "Drop or click to replace 9:16 sparkle video"
+                            : "Drop 9:16 video or click to browse"}
+                        </strong>
+                        <span>MP4, MOV, WebM up to 30 MB • Direct Cloudinary Reel</span>
+                      </label>
+                    ) : null}
+
+                    {showVideoUrlInput ? (
+                      <label className="thrisus-studio-field">
+                        <span>9:16 Sparkle Reel Video URL</span>
+                        <input
+                          type="url"
+                          disabled={!canWrite}
+                          value={sparkleReelUrl}
+                          onChange={(e) => setSparkleReelUrl(e.target.value)}
+                          placeholder="https://res.cloudinary.com/.../sparkle-reel.mp4"
+                        />
+                      </label>
+                    ) : null}
+
+                    {canWrite && sparkleReelUrl ? (
+                      <button
+                        type="button"
+                        disabled={busy}
+                        className="thrisus-studio-mini-btn thrisus-studio-mini-btn--danger"
+                        onClick={() => setSparkleReelUrl("")}
+                      >
+                        Clear Sparkle Video
+                      </button>
+                    ) : null}
+                  </section>
+                </div>
+              </div>
 
               {/* Variant Matrix Editor */}
               <section className="thrisus-studio-section">
@@ -711,6 +931,28 @@ export function AdminProductDrawer({
             </>
           )}
         </div>
+        {product ? (
+          <footer className="thrisus-studio-drawer__footer">
+            <button
+              type="button"
+              disabled={busy}
+              className="thrisus-studio-outline-btn"
+              onClick={onClose}
+            >
+              Cancel
+            </button>
+            {canWrite ? (
+              <button
+                type="submit"
+                form="thrisus-studio-edit-form"
+                disabled={busy}
+                className="thrisus-studio-primary-btn"
+              >
+                {busy ? "Saving..." : "Save Specs & Publish State"}
+              </button>
+            ) : null}
+          </footer>
+        ) : null}
       </aside>
     </div>
   );

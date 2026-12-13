@@ -19,6 +19,8 @@ export interface AdminCatalogStudioItemDTO extends AdminProductSummaryDTO {
   minPricePaise: number;
   maxPricePaise: number;
   thumbnailUrl: string;
+  photoCount: number;
+  hasSparkleVideo: boolean;
   primaryVariantId: string | null;
   primarySku: string;
 }
@@ -60,6 +62,8 @@ export async function getAdminCatalogStudioEnrichment(
       categorySlug: "",
       title: p.title,
     }).url,
+    photoCount: 0,
+    hasSparkleVideo: false,
     primaryVariantId: null,
     primarySku: p.sku,
   }));
@@ -77,6 +81,7 @@ export async function getAdminCatalogStudioEnrichment(
       allInvRes,
       variantsRes,
       imagesRes,
+      sparkleRes,
     ] = await Promise.all([
       supabase
         .from("products")
@@ -105,6 +110,12 @@ export async function getAdminCatalogStudioEnrichment(
             .in("product_id", productIds)
             .order("sort_order", { ascending: true })
         : Promise.resolve({ data: [] }),
+      productIds.length > 0
+        ? supabase
+            .from("products")
+            .select("id, sparkle_video_url")
+            .in("id", productIds)
+        : Promise.resolve({ data: [] }),
     ]);
 
     let lowStockVariants = 0;
@@ -123,9 +134,21 @@ export async function getAdminCatalogStudioEnrichment(
     };
 
     const imageByProduct = new Map<string, string>();
+    const photoCountByProduct = new Map<string, number>();
     for (const img of imagesRes.data ?? []) {
+      photoCountByProduct.set(
+        img.product_id,
+        (photoCountByProduct.get(img.product_id) ?? 0) + 1
+      );
       if (!imageByProduct.has(img.product_id) && img.secure_url) {
         imageByProduct.set(img.product_id, img.secure_url);
+      }
+    }
+
+    const sparkleByProduct = new Set<string>();
+    for (const row of sparkleRes.data ?? []) {
+      if (row.sparkle_video_url && row.sparkle_video_url.trim().length > 0) {
+        sparkleByProduct.add(row.id);
       }
     }
 
@@ -181,6 +204,8 @@ export async function getAdminCatalogStudioEnrichment(
             categorySlug: "",
             title: p.title,
           }).url,
+        photoCount: photoCountByProduct.get(p.id) ?? 0,
+        hasSparkleVideo: sparkleByProduct.has(p.id),
         primaryVariantId: primary?.id ?? null,
         primarySku: primary?.sku ?? p.sku,
       };
