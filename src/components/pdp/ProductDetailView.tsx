@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Footer } from "@/components/layout/Footer";
 import { formatProductBadgeLabel } from "@/components/catalog/formatters";
@@ -37,10 +38,12 @@ export function ProductDetailView({
   const firstAvailable =
     product.variants.find((v) => v.inStock) ?? product.variants[0] ?? null;
 
+  const router = useRouter();
   const [selectedVariantId, setSelectedVariantId] = useState<string | null>(
     firstAvailable?.id ?? null
   );
   const [justAdded, setJustAdded] = useState(false);
+  const [buyingNow, setBuyingNow] = useState(false);
   const [bagNotice, setBagNotice] = useState("");
   const [bagSynced, setBagSynced] = useState(false);
 
@@ -94,6 +97,27 @@ export function ProductDetailView({
         }
       })
       .catch(() => {});
+  };
+
+  const handleBuyNow = async () => {
+    if (!effectiveInStock || !activeVariant || buyingNow) return;
+    setBuyingNow(true);
+    try {
+      await fetch("/api/cart/items", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          variantId: activeVariant.id,
+          quantity: 1,
+          idempotencyKey: buildPdpIdemKey(),
+        }),
+      });
+    } catch {
+      // Navigate cleanly even in offline preview mode
+    } finally {
+      router.push("/checkout");
+      setBuyingNow(false);
+    }
   };
 
   return (
@@ -166,7 +190,9 @@ export function ProductDetailView({
                 mrpPaise={product.mrpPaise}
                 inStock={effectiveInStock}
                 justAdded={justAdded}
+                buyingNow={buyingNow}
                 onAddToBag={handleAddToBag}
+                onBuyNow={() => void handleBuyNow()}
               />
 
               <WishlistToggleButton

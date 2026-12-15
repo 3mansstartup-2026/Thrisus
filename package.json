@@ -35,7 +35,9 @@
     "db:stop": "npx supabase stop",
     "db:reset": "npx supabase db reset",
     "db:types": "npx supabase gen types typescript --local --schema public > src/types/database.types.ts",
-    "db:test": "npx supabase test db"
+    "db:test": "npx supabase test db",
+    "seed:demo": "node scripts/seed-demo-storefront.mjs",
+    "seed:demo:clean": "node scripts/seed-demo-storefront.mjs --clean"
   },
   "dependencies": {
     "@opennextjs/cloudflare": "1.20.20",
