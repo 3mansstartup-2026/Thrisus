@@ -4,6 +4,16 @@ export interface ZoomPanState {
   scale: number;
 }
 
+export function clampHoverCoords(
+  xPct: number,
+  yPct: number
+): { xPct: number; yPct: number } {
+  return {
+    xPct: Math.max(0, Math.min(100, Math.round(xPct * 10) / 10)),
+    yPct: Math.max(0, Math.min(100, Math.round(yPct * 10) / 10)),
+  };
+}
+
 export function clampPinchScale(scale: number): number {
   return Math.max(1, Math.min(4, Number(scale.toFixed(2))));
 }

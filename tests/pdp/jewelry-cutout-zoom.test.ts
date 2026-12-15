@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   buildGallerySlides,
+  clampHoverCoords,
   clampPinchScale,
   clampZoomPan,
   computeFocalZoomPan,
@@ -49,6 +50,11 @@ describe("PDP draggable zoom, pinch, swipeable video & jewelry cutout", () => {
     });
     expect(slides.map((s) => s.kind)).toEqual(["image", "video", "image"]);
     expect(slides[1]?.videoUrl).toBe("https://cdn.example.com/reel.mp4");
+  });
+
+  it("clamps desktop hover lens coordinates cleanly between 0% and 100%", () => {
+    expect(clampHoverCoords(-12.4, 108.9)).toEqual({ xPct: 0, yPct: 100 });
+    expect(clampHoverCoords(42.36, 61.84)).toEqual({ xPct: 42.4, yPct: 61.8 });
   });
 
   it("keys edge-connected studio backdrop pixels to transparent while preserving interior gold jewelry", () => {

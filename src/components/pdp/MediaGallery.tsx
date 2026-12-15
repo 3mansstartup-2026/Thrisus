@@ -1,7 +1,12 @@
 "use client";
 
 import Image from "next/image";
-import { useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { useRef, useState, type MouseEvent as ReactMouseEvent } from "react";
+import {
+  TransformComponent,
+  TransformWrapper,
+  type ReactZoomPanPinchRef,
+} from "react-zoom-pan-pinch";
 import { useDialogFocusTrap } from "@/components/layout/useDialogFocusTrap";
 import { VirtualTryOnModal } from "@/components/pdp/VirtualTryOnModal";
 import { IconButton } from "@/components/ui/IconButton";
@@ -9,11 +14,8 @@ import { CloseIcon } from "@/components/ui/icons";
 import { resolvePdpFallbackSlides } from "@/lib/catalog/fallback-media";
 import {
   buildGallerySlides,
-  clampPinchScale,
-  clampZoomPan,
-  computeFocalZoomPan,
+  clampHoverCoords,
   type UnifiedGallerySlide,
-  type ZoomPanState,
 } from "@/lib/catalog/jewelry-cutout";
 import type { PublicProductImageDTO } from "@/lib/catalog/types";
 
@@ -28,9 +30,11 @@ export interface MediaGalleryProps {
 }
 
 /**
- * Swipeable 4:5 media gallery with inline Sparkle Video as Slide 2,
- * clean bottom corner pills ("Try On" & "Zoom"), and an Amazon-style
- * full-screen pinch, double-tap, and drag zoom lightbox.
+ * Swipeable 4:5 media gallery powered by react-zoom-pan-pinch:
+ * - Inline 1x–3.5x pinch/double-tap zoom on photo slides (with 1x horizontal swipe)
+ * - Slide 2 inline Sparkle Video lookbook player
+ * - Desktop (>= 1024px) Amazon-style hover lens & 2.8x side flyout
+ * - Full-screen 1x–4x physics zoom lightbox with bottom thumbnail strip
  */
 export function MediaGallery({
   title,
@@ -44,33 +48,22 @@ export function MediaGallery({
   const trackRef = useRef<HTMLDivElement>(null);
   const zoomDialogRef = useRef<HTMLDivElement>(null);
   const zoomCloseBtnRef = useRef<HTMLButtonElement>(null);
-  const zoomStageRef = useRef<HTMLDivElement>(null);
   const returnTriggerRef = useRef<HTMLElement | null>(null);
-
-  const pointersRef = useRef<Map<number, { x: number; y: number }>>(new Map());
-  const dragRef = useRef<{
-    pointerId: number;
-    startX: number;
-    startY: number;
-    originX: number;
-    originY: number;
-    moved: boolean;
-  } | null>(null);
-  const pinchRef = useRef<{
-    startDist: number;
-    startScale: number;
-    originX: number;
-    originY: number;
-  } | null>(null);
-  const lastTapRef = useRef<number>(0);
+  const inlineZoomRefs = useRef<Record<number, ReactZoomPanPinchRef | null>>({});
+  const modalZoomRef = useRef<ReactZoomPanPinchRef | null>(null);
 
   const [activeIndex, setActiveIndex] = useState(0);
   const [failedIds, setFailedIds] = useState<Record<string, boolean>>({});
   const [isZoomOpen, setIsZoomOpen] = useState(false);
   const [tryOnOpen, setTryOnOpen] = useState(false);
   const [reelPlaying, setReelPlaying] = useState(true);
-  const [zoomPan, setZoomPan] = useState<ZoomPanState>({ x: 0, y: 0, scale: 1 });
-  const [isGestureActive, setIsGestureActive] = useState(false);
+  const [inlineScales, setInlineScales] = useState<Record<number, number>>({});
+  const [modalScale, setModalScale] = useState(1);
+  const [hoverLens, setHoverLens] = useState<{
+    xPct: number;
+    yPct: number;
+    active: boolean;
+  }>({ xPct: 50, yPct: 50, active: false });
 
   const fallbackSlides = resolvePdpFallbackSlides({
     slug,
@@ -97,11 +90,7 @@ export function MediaGallery({
 
   const handleCloseModal = () => {
     setIsZoomOpen(false);
-    setZoomPan({ x: 0, y: 0, scale: 1 });
-    setIsGestureActive(false);
-    pointersRef.current.clear();
-    dragRef.current = null;
-    pinchRef.current = null;
+    setModalScale(1);
     const trigger = returnTriggerRef.current;
     returnTriggerRef.current = null;
     if (trigger && trigger.isConnected) {
@@ -115,14 +104,16 @@ export function MediaGallery({
     if (document.activeElement instanceof HTMLElement) {
       returnTriggerRef.current = document.activeElement;
     }
-    setZoomPan({ x: 0, y: 0, scale: 1 });
+    setModalScale(1);
+    setHoverLens((prev) => ({ ...prev, active: false }));
     setIsZoomOpen(true);
   };
 
   const scrollToSlide = (index: number) => {
     const safeIdx = Math.max(0, Math.min(slides.length - 1, index));
     setActiveIndex(safeIdx);
-    setZoomPan({ x: 0, y: 0, scale: 1 });
+    setModalScale(1);
+    modalZoomRef.current?.resetTransform(0);
     const track = trackRef.current;
     if (track) {
       track.scrollTo({ left: track.clientWidth * safeIdx, behavior: "smooth" });
@@ -138,162 +129,38 @@ export function MediaGallery({
     }
   };
 
-  const getStageRect = () => {
-    const rect = zoomStageRef.current?.getBoundingClientRect();
-    return {
-      left: rect?.left ?? 0,
-      top: rect?.top ?? 0,
-      width: rect?.width || 360,
-      height: rect?.height || 450,
-    };
-  };
-
-  const setZoomLevel = (scale: number) => {
-    const rect = getStageRect();
-    setIsGestureActive(false);
-    setZoomPan((prev) =>
-      clampZoomPan(
-        scale <= 1 ? { x: 0, y: 0, scale: 1 } : { x: prev.x, y: prev.y, scale },
-        { width: rect.width, height: rect.height }
-      )
-    );
-  };
-
-  const toggleDoubleTapZoom = (clientX: number, clientY: number) => {
-    const rect = getStageRect();
-    setIsGestureActive(false);
-    setZoomPan((prev) => {
-      if (prev.scale > 1.15) {
-        return { x: 0, y: 0, scale: 1 };
-      }
-      return computeFocalZoomPan({
-        targetScale: 2.5,
-        tapX: clientX,
-        tapY: clientY,
-        rect,
-      });
-    });
-  };
-
-  const handleZoomPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (event.button !== 0 && event.pointerType === "mouse") return;
-    event.currentTarget.setPointerCapture(event.pointerId);
-    pointersRef.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
-
-    if (pointersRef.current.size === 2) {
-      const pts = Array.from(pointersRef.current.values());
-      const dist = Math.hypot(pts[1]!.x - pts[0]!.x, pts[1]!.y - pts[0]!.y);
-      pinchRef.current = {
-        startDist: Math.max(10, dist),
-        startScale: zoomPan.scale,
-        originX: zoomPan.x,
-        originY: zoomPan.y,
-      };
-      dragRef.current = null;
-      setIsGestureActive(true);
-      return;
-    }
-
-    if (pointersRef.current.size === 1) {
-      dragRef.current = {
-        pointerId: event.pointerId,
-        startX: event.clientX,
-        startY: event.clientY,
-        originX: zoomPan.x,
-        originY: zoomPan.y,
-        moved: false,
-      };
-      if (zoomPan.scale > 1) {
-        setIsGestureActive(true);
-      }
-    }
-  };
-
-  const handleZoomPointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (pointersRef.current.has(event.pointerId)) {
-      pointersRef.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
-    }
-
-    const rect = getStageRect();
-
-    // 2-finger pinch zoom
-    if (pointersRef.current.size === 2 && pinchRef.current) {
-      const pts = Array.from(pointersRef.current.values());
-      const dist = Math.hypot(pts[1]!.x - pts[0]!.x, pts[1]!.y - pts[0]!.y);
-      const nextScale = clampPinchScale(
-        pinchRef.current.startScale * (dist / pinchRef.current.startDist)
-      );
-      setZoomPan(
-        clampZoomPan(
-          {
-            x: pinchRef.current.originX,
-            y: pinchRef.current.originY,
-            scale: nextScale,
-          },
-          { width: rect.width, height: rect.height }
-        )
-      );
-      return;
-    }
-
-    // 1-finger / mouse drag pan
-    const drag = dragRef.current;
-    if (!drag || drag.pointerId !== event.pointerId) return;
-    const dx = event.clientX - drag.startX;
-    const dy = event.clientY - drag.startY;
-    if (Math.hypot(dx, dy) > 4) {
-      drag.moved = true;
-    }
-    if (zoomPan.scale <= 1) return;
-    setZoomPan((prev) =>
-      clampZoomPan(
-        {
-          x: drag.originX + dx,
-          y: drag.originY + dy,
-          scale: prev.scale,
-        },
-        { width: rect.width, height: rect.height }
-      )
-    );
-  };
-
-  const handleZoomPointerUp = (event: ReactPointerEvent<HTMLDivElement>) => {
-    pointersRef.current.delete(event.pointerId);
-    if (pointersRef.current.size < 2) {
-      pinchRef.current = null;
-    }
-
-    const drag = dragRef.current;
-    if (drag && drag.pointerId === event.pointerId) {
-      if (!drag.moved) {
-        const now = event.timeStamp;
-        if (now - lastTapRef.current < 300) {
-          toggleDoubleTapZoom(event.clientX, event.clientY);
-          lastTapRef.current = 0;
-        } else {
-          lastTapRef.current = now;
-        }
-      }
-      dragRef.current = null;
-    }
-
-    if (pointersRef.current.size === 0) {
-      setIsGestureActive(false);
-    }
-    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
-      event.currentTarget.releasePointerCapture(event.pointerId);
-    }
-  };
-
   const activeSlide = slides[activeIndex] ?? slides[0]!;
+  const activeInlineScale = inlineScales[activeIndex] ?? 1;
+
   const resolveSlideUrl = (slide: UnifiedGallerySlide, index: number): string => {
     if (!failedIds[slide.id] && slide.url) {
       return slide.url;
     }
     return fallbackSlides[index % fallbackSlides.length]!.url;
   };
+
   const primaryPhotoUrl = resolveSlideUrl(slides[0]!, 0);
   const activeModalUrl = resolveSlideUrl(activeSlide, activeIndex);
+
+  const handleViewportMouseMove = (event: ReactMouseEvent<HTMLDivElement>) => {
+    if (activeSlide.kind === "video" || activeInlineScale > 1.02) {
+      if (hoverLens.active) setHoverLens((prev) => ({ ...prev, active: false }));
+      return;
+    }
+    const rect = event.currentTarget.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
+    const coords = clampHoverCoords(
+      ((event.clientX - rect.left) / rect.width) * 100,
+      ((event.clientY - rect.top) / rect.height) * 100
+    );
+    setHoverLens({ ...coords, active: true });
+  };
+
+  const handleViewportMouseLeave = () => {
+    if (hoverLens.active) {
+      setHoverLens((prev) => ({ ...prev, active: false }));
+    }
+  };
 
   return (
     <section
@@ -301,7 +168,11 @@ export function MediaGallery({
       aria-label="Product media gallery"
       data-testid="pdp-media-gallery"
     >
-      <div className="thrisus-pdp-gallery__viewport">
+      <div
+        className="thrisus-pdp-gallery__viewport"
+        onMouseMove={handleViewportMouseMove}
+        onMouseLeave={handleViewportMouseLeave}
+      >
         <div
           ref={trackRef}
           className="thrisus-pdp-gallery__track"
@@ -313,6 +184,8 @@ export function MediaGallery({
           {slides.map((slide, index) => {
             const displayUrl = resolveSlideUrl(slide, index);
             const isLocal = displayUrl.startsWith("/images/thrisus/");
+            const slideScale = inlineScales[index] ?? 1;
+
             if (slide.kind === "video") {
               return (
                 <div
@@ -362,19 +235,48 @@ export function MediaGallery({
 
             return (
               <div key={slide.id} className="thrisus-pdp-gallery__slide">
-                <Image
-                  src={displayUrl}
-                  alt={slide.alt}
-                  fill
-                  priority={index === 0}
-                  loading={index === 0 ? undefined : "eager"}
-                  unoptimized={isLocal}
-                  sizes="(max-width: 767px) 100vw, 52vw"
-                  className="thrisus-product-card__img"
-                  onError={() =>
-                    setFailedIds((prev) => ({ ...prev, [slide.id]: true }))
-                  }
-                />
+                <TransformWrapper
+                  ref={(instance) => {
+                    inlineZoomRefs.current[index] = instance;
+                  }}
+                  minScale={1}
+                  maxScale={3.5}
+                  initialScale={1}
+                  centerOnInit
+                  doubleClick={{ mode: "toggle", step: 2.2 }}
+                  panning={{
+                    disabled: slideScale <= 1.02,
+                    velocityDisabled: false,
+                  }}
+                  wheel={{ disabled: true }}
+                  onTransform={(_ref, state) => {
+                    setInlineScales((prev) =>
+                      prev[index] === state.scale
+                        ? prev
+                        : { ...prev, [index]: state.scale }
+                    );
+                  }}
+                >
+                  <TransformComponent
+                    wrapperClass="thrisus-pdp-inline-zoom-wrap"
+                    contentClass="thrisus-pdp-inline-zoom-content"
+                  >
+                    <Image
+                      src={displayUrl}
+                      alt={slide.alt}
+                      fill
+                      priority={index === 0}
+                      loading={index === 0 ? undefined : "eager"}
+                      unoptimized={isLocal}
+                      sizes="(max-width: 767px) 100vw, 52vw"
+                      className="thrisus-product-card__img"
+                      draggable={false}
+                      onError={() =>
+                        setFailedIds((prev) => ({ ...prev, [slide.id]: true }))
+                      }
+                    />
+                  </TransformComponent>
+                </TransformWrapper>
               </div>
             );
           })}
@@ -382,6 +284,29 @@ export function MediaGallery({
 
         {badgeText && activeSlide.kind !== "video" ? (
           <span className="thrisus-product-card__tag">{badgeText}</span>
+        ) : null}
+
+        {activeInlineScale > 1.05 ? (
+          <button
+            type="button"
+            className="thrisus-pdp-gallery__pill-btn thrisus-pdp-gallery__reset-pill"
+            onClick={() => inlineZoomRefs.current[activeIndex]?.resetTransform(220)}
+            data-testid="pdp-inline-zoom-reset"
+          >
+            Reset 1×
+          </button>
+        ) : null}
+
+        {hoverLens.active && activeSlide.kind !== "video" && activeInlineScale <= 1.02 ? (
+          <div
+            className="thrisus-pdp-hover-lens"
+            aria-hidden="true"
+            data-testid="pdp-hover-lens"
+            style={{
+              left: `${hoverLens.xPct}%`,
+              top: `${hoverLens.yPct}%`,
+            }}
+          />
         ) : null}
 
         <div className="thrisus-pdp-gallery__overlays">
@@ -411,6 +336,20 @@ export function MediaGallery({
             </button>
           ) : null}
         </div>
+
+        {hoverLens.active && activeSlide.kind !== "video" && activeInlineScale <= 1.02 ? (
+          <div
+            className="thrisus-pdp-hover-flyout"
+            aria-hidden="true"
+            data-testid="pdp-hover-flyout"
+            style={{
+              backgroundImage: `url("${activeModalUrl}")`,
+              backgroundPosition: `${hoverLens.xPct}% ${hoverLens.yPct}%`,
+            }}
+          >
+            <span className="thrisus-pdp-hover-flyout__badge">2.8× Craft View</span>
+          </div>
+        ) : null}
       </div>
 
       <div className="thrisus-pdp-gallery__dots" role="tablist" aria-label="Gallery slides">
@@ -461,7 +400,7 @@ export function MediaGallery({
                 {activeIndex + 1} / {slides.length}
               </span>
               <span className="thrisus-amazon-zoom-modal__hint">
-                Pinch or double-tap to zoom ({zoomPan.scale.toFixed(1)}×)
+                Pinch or double-tap to zoom ({modalScale.toFixed(1)}×)
               </span>
             </div>
             <IconButton
@@ -475,15 +414,9 @@ export function MediaGallery({
           </div>
 
           <div
-            ref={zoomStageRef}
             className={`thrisus-amazon-zoom-modal__stage${
-              zoomPan.scale > 1 ? " thrisus-amazon-zoom-modal__stage--pannable" : ""
+              modalScale > 1.02 ? " thrisus-amazon-zoom-modal__stage--pannable" : ""
             }`}
-            onPointerDown={handleZoomPointerDown}
-            onPointerMove={handleZoomPointerMove}
-            onPointerUp={handleZoomPointerUp}
-            onPointerCancel={handleZoomPointerUp}
-            onDoubleClick={(e) => toggleDoubleTapZoom(e.clientX, e.clientY)}
             data-testid="pdp-zoom-stage"
           >
             {activeSlide.kind === "video" ? (
@@ -511,25 +444,33 @@ export function MediaGallery({
                 )}
               </div>
             ) : (
-              <div
-                className="thrisus-pdp-zoom-canvas"
-                style={{
-                  transform: `translate3d(${zoomPan.x}px, ${zoomPan.y}px, 0) scale(${zoomPan.scale})`,
-                  transition: isGestureActive
-                    ? "none"
-                    : "transform 260ms cubic-bezier(0.22, 1, 0.36, 1)",
-                }}
+              <TransformWrapper
+                ref={modalZoomRef}
+                key={activeSlide.id}
+                minScale={1}
+                maxScale={4}
+                initialScale={1}
+                centerOnInit
+                doubleClick={{ mode: "toggle", step: 2.5 }}
+                wheel={{ step: 0.25 }}
+                panning={{ velocityDisabled: false }}
+                onTransform={(_ref, state) => setModalScale(state.scale)}
               >
-                <Image
-                  src={activeModalUrl}
-                  alt={activeSlide.alt}
-                  fill
-                  unoptimized={activeModalUrl.startsWith("/images/thrisus/")}
-                  sizes="100vw"
-                  draggable={false}
-                  className="thrisus-amazon-zoom-modal__img"
-                />
-              </div>
+                <TransformComponent
+                  wrapperClass="thrisus-amazon-zoom-wrapper"
+                  contentClass="thrisus-amazon-zoom-content"
+                >
+                  <Image
+                    src={activeModalUrl}
+                    alt={activeSlide.alt}
+                    fill
+                    unoptimized={activeModalUrl.startsWith("/images/thrisus/")}
+                    sizes="100vw"
+                    draggable={false}
+                    className="thrisus-amazon-zoom-modal__img"
+                  />
+                </TransformComponent>
+              </TransformWrapper>
             )}
           </div>
 
@@ -541,11 +482,17 @@ export function MediaGallery({
                     key={lvl}
                     type="button"
                     className={`thrisus-pdp-zoom-btn${
-                      Math.abs(zoomPan.scale - lvl) < 0.25
+                      Math.abs(modalScale - lvl) < 0.25
                         ? " thrisus-pdp-zoom-btn--active"
                         : ""
                     }`}
-                    onClick={() => setZoomLevel(lvl)}
+                    onClick={() => {
+                      if (lvl <= 1) {
+                        modalZoomRef.current?.resetTransform(220);
+                      } else {
+                        modalZoomRef.current?.centerView(lvl, 220);
+                      }
+                    }}
                     data-testid={`pdp-zoom-level-${String(lvl).replace(".", "_")}x`}
                   >
                     {lvl}×
@@ -554,7 +501,7 @@ export function MediaGallery({
                 <button
                   type="button"
                   className="thrisus-pdp-zoom-btn"
-                  onClick={() => setZoomLevel(1)}
+                  onClick={() => modalZoomRef.current?.resetTransform(220)}
                 >
                   Reset
                 </button>
