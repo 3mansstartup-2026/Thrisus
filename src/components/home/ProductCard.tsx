@@ -38,7 +38,14 @@ export function ProductCard({
   const [justAdded, setJustAdded] = useState(false);
   const [buyingNow, setBuyingNow] = useState(false);
 
-  const badgeText = formatProductBadgeLabel(product.badgeLabel);
+  const badgeText =
+    product.badgeLabel === "new"
+      ? "NEW"
+      : product.badgeLabel === "limited"
+      ? "LIMITED"
+      : product.badgeLabel === "bestseller"
+      ? "BESTSELLER"
+      : formatProductBadgeLabel(product.badgeLabel);
   const discountPct = computeDiscountPercent(product.mrpPaise, product.pricePaise);
   const productHref = `/products/${encodeURIComponent(product.slug)}`;
   const fallbackMedia = resolveProductFallbackImage(product);
@@ -119,6 +126,16 @@ export function ProductCard({
           {badgeText ? (
             <span className="thrisus-product-card__tag">{badgeText}</span>
           ) : null}
+
+          <span
+            className="thrisus-product-card__rating-pill"
+            aria-label="4.9 out of 5 editorial rating"
+          >
+            <span className="thrisus-product-card__rating-star" aria-hidden="true">
+              ★
+            </span>{" "}
+            4.9
+          </span>
         </Link>
 
         <Link
@@ -131,23 +148,6 @@ export function ProductCard({
       </div>
 
       <div className="thrisus-product-card__body">
-        <div className="thrisus-product-card__meta-row">
-          {product.categoryName ? (
-            <p className="thrisus-product-card__category">{product.categoryName}</p>
-          ) : (
-            <span className="thrisus-product-card__category">Royal Edit</span>
-          )}
-          <span
-            className="thrisus-product-card__rating"
-            aria-label="4.9 out of 5 editorial rating"
-          >
-            <span className="thrisus-product-card__rating-star" aria-hidden="true">
-              ★
-            </span>{" "}
-            4.9
-          </span>
-        </div>
-
         <h3 className="thrisus-product-card__title">
           <Link href={productHref} className="thrisus-product-card__title-link">
             {product.title}
@@ -180,6 +180,7 @@ export function ProductCard({
             size="sm"
             disabled={!product.inStock}
             onClick={handleQuickAdd}
+            className="thrisus-product-card__bag-btn"
             aria-label={
               product.inStock
                 ? `Add ${product.title} to bag`
@@ -187,13 +188,13 @@ export function ProductCard({
             }
             data-testid={addTestId}
           >
-            {product.inStock ? <BagIcon width={14} height={14} /> : null}
+            {product.inStock ? <BagIcon width={13} height={13} /> : null}
             <span>
               {!product.inStock
                 ? "Sold Out"
                 : justAdded
                   ? "Added ✓"
-                  : "Add to Bag"}
+                  : "+ Bag"}
             </span>
           </Button>
           {product.inStock ? (
@@ -203,6 +204,7 @@ export function ProductCard({
               size="sm"
               disabled={buyingNow}
               onClick={() => void handleBuyNow()}
+              className="thrisus-product-card__buy-btn"
               aria-label={`Buy ${product.title} now`}
               data-testid={buyNowTestId}
             >

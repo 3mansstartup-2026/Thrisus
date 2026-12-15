@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { CatalogListingView } from "@/components/catalog/CatalogListingView";
 import { loadCatalogListing } from "@/components/catalog/load-listing";
+import { OffersShowcaseStrip } from "@/components/home/OffersShowcaseStrip";
 import { StorefrontShell } from "@/components/layout/StorefrontShell";
+import { listActiveStorefrontOffers } from "@/lib/catalog/service";
 
 export const dynamic = "force-dynamic";
 
@@ -20,10 +22,14 @@ export default async function CollectionsPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const params = await searchParams;
-  const result = await loadCatalogListing(params);
+  const [result, offers] = await Promise.all([
+    loadCatalogListing(params),
+    listActiveStorefrontOffers().catch(() => []),
+  ]);
 
   return (
     <StorefrontShell>
+      <OffersShowcaseStrip offers={offers} compact />
       <CatalogListingView
         basePath="/collections"
         eyebrow="All Collections"

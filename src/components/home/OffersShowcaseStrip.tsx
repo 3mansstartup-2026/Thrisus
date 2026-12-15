@@ -7,9 +7,13 @@ import type { PublicOfferDTO } from "@/lib/catalog/types";
 
 export interface OffersShowcaseStripProps {
   offers: readonly PublicOfferDTO[];
+  compact?: boolean;
 }
 
-export function OffersShowcaseStrip({ offers }: OffersShowcaseStripProps) {
+export function OffersShowcaseStrip({
+  offers,
+  compact = false,
+}: OffersShowcaseStripProps) {
   const [copiedCode, setCopiedCode] = useState<string | null>(null);
 
   if (offers.length === 0) return null;
@@ -28,7 +32,11 @@ export function OffersShowcaseStrip({ offers }: OffersShowcaseStripProps) {
 
   return (
     <section
-      className="thrisus-home-section"
+      className={
+        compact
+          ? "thrisus-home-section thrisus-home-section--compact"
+          : "thrisus-home-section"
+      }
       aria-labelledby="royal-offers-heading"
       data-testid="home-offers-showcase"
     >
