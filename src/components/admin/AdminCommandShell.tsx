@@ -50,7 +50,7 @@ const ADMIN_NAV_MODULES: readonly AdminNavModule[] = [
     href: "/admin/orders",
     label: "Orders & Dispatch",
     permission: "orders_read",
-    hiddenForRoles: ["catalog_manager"],
+    hiddenForRoles: ["catalog_manager", "digital_marketing"],
     badgeKey: "ordersPendingDispatch",
     icon: "bag",
   },
@@ -72,7 +72,7 @@ const ADMIN_NAV_MODULES: readonly AdminNavModule[] = [
     href: "/admin/customers",
     label: "Customer Care",
     permission: "orders_read",
-    hiddenForRoles: ["catalog_manager"],
+    hiddenForRoles: ["catalog_manager", "digital_marketing"],
     icon: "user",
   },
   {

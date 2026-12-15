@@ -10,6 +10,10 @@ import {
   type DragEvent,
   type FormEvent,
 } from "react";
+import type {
+  ActiveReservationEntryDTO,
+  StockMovementEntryDTO,
+} from "@/app/api/admin/catalog/movements/route";
 import { AdminProductDrawer } from "@/components/admin/AdminProductDrawer";
 import { CloseIcon } from "@/components/ui/icons";
 import { formatInrFromPaise } from "@/components/catalog/formatters";
@@ -79,6 +83,11 @@ export function AdminCatalogStudio({
 
   const [drawerProductId, setDrawerProductId] = useState<string | null>(null);
   const [createOpen, setCreateOpen] = useState(false);
+  const [ledgerOpen, setLedgerOpen] = useState(false);
+  const [ledgerLoading, setLedgerLoading] = useState(false);
+  const [ledgerMovements, setLedgerMovements] = useState<StockMovementEntryDTO[]>([]);
+  const [ledgerReservations, setLedgerReservations] = useState<ActiveReservationEntryDTO[]>([]);
+  const [ledgerSkuFilter, setLedgerSkuFilter] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -129,6 +138,33 @@ export function AdminCatalogStudio({
       return true;
     });
   }, [items, lowStockOnly, statusFilter, categoryFilter, searchQ]);
+
+  async function loadStockLedger(skuQuery = "") {
+    setLedgerOpen(true);
+    setLedgerLoading(true);
+    try {
+      const qs = skuQuery.trim()
+        ? `?sku=${encodeURIComponent(skuQuery.trim())}`
+        : "";
+      const res = await fetch(`/api/admin/catalog/movements${qs}`, {
+        cache: "no-store",
+      });
+      const raw: unknown = await res.json();
+      const json = raw as {
+        ok?: boolean;
+        movements?: StockMovementEntryDTO[];
+        activeReservations?: ActiveReservationEntryDTO[];
+      };
+      if (res.ok && json.ok) {
+        setLedgerMovements(json.movements ?? []);
+        setLedgerReservations(json.activeReservations ?? []);
+      }
+    } catch {
+      setError("Network error while loading stock movement ledger.");
+    } finally {
+      setLedgerLoading(false);
+    }
+  }
 
   async function handleInlineStockDelta(
     item: AdminCatalogStudioItemDTO,
@@ -458,16 +494,26 @@ export function AdminCatalogStudio({
             craft disclosures.
           </p>
         </div>
-        {canWrite ? (
+        <div className="thrisus-studio-drawer__head-actions">
           <button
             type="button"
-            className="thrisus-studio-primary-btn"
-            onClick={() => setCreateOpen((prev) => !prev)}
-            data-testid="admin-catalog-new-btn"
+            className="thrisus-studio-outline-btn"
+            onClick={() => void loadStockLedger("")}
+            data-testid="admin-catalog-ledger-btn"
           >
-            {createOpen ? "Close New Draft" : "+ New Jewelry Piece"}
+            Stock Ledger
           </button>
-        ) : null}
+          {canWrite ? (
+            <button
+              type="button"
+              className="thrisus-studio-primary-btn"
+              onClick={() => setCreateOpen((prev) => !prev)}
+              data-testid="admin-catalog-new-btn"
+            >
+              {createOpen ? "Close New Draft" : "+ New Jewelry Piece"}
+            </button>
+          ) : null}
+        </div>
       </div>
 
       {error ? (
@@ -504,6 +550,154 @@ export function AdminCatalogStudio({
           <strong className="thrisus-tabular">{initialStats.draftItems}</strong>
         </article>
       </section>
+
+      {ledgerOpen ? (
+        <div
+          className="thrisus-studio-drawer-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Stock movement ledger"
+          data-testid="admin-stock-ledger-drawer"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setLedgerOpen(false);
+          }}
+        >
+          <aside className="thrisus-studio-drawer thrisus-studio-drawer--wide">
+            <div className="thrisus-studio-drawer__head">
+              <div>
+                <p className="thrisus-studio-eyebrow">Audit &amp; Reservations</p>
+                <h2>Stock Movement Ledger</h2>
+              </div>
+              <button
+                type="button"
+                className="thrisus-studio-drawer__close"
+                onClick={() => setLedgerOpen(false)}
+                aria-label="Close stock ledger drawer"
+              >
+                <CloseIcon width={18} height={18} />
+              </button>
+            </div>
+
+            <div className="thrisus-studio-drawer__body">
+              <div className="thrisus-studio-form-row">
+                <input
+                  type="search"
+                  value={ledgerSkuFilter}
+                  onChange={(e) => setLedgerSkuFilter(e.target.value)}
+                  placeholder="Filter by SKU or piece title..."
+                  aria-label="Filter stock ledger by SKU"
+                />
+                <button
+                  type="button"
+                  className="thrisus-studio-outline-btn"
+                  onClick={() => void loadStockLedger(ledgerSkuFilter)}
+                >
+                  Refresh Ledger
+                </button>
+              </div>
+
+              {ledgerLoading ? (
+                <p className="thrisus-studio-empty">Loading inventory ledger...</p>
+              ) : (
+                <>
+                  <section className="thrisus-studio-media-panel">
+                    <div className="thrisus-studio-media-panel__head">
+                      <h3>Active Checkout Reservations ({ledgerReservations.length})</h3>
+                    </div>
+                    {ledgerReservations.length === 0 ? (
+                      <p className="thrisus-studio-cell-sub">
+                        No active checkout holds right now.
+                      </p>
+                    ) : (
+                      <div className="thrisus-studio-table-wrap">
+                        <table className="thrisus-studio-table">
+                          <thead>
+                            <tr>
+                              <th>SKU</th>
+                              <th>Piece</th>
+                              <th>Qty</th>
+                              <th>Expires</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {ledgerReservations.map((resv) => (
+                              <tr key={resv.id}>
+                                <td><code>{resv.sku}</code></td>
+                                <td>{resv.productTitle}</td>
+                                <td className="thrisus-tabular">{resv.quantity}</td>
+                                <td>{new Date(resv.expiresAt).toLocaleString("en-IN")}</td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    )}
+                  </section>
+
+                  <section className="thrisus-studio-media-panel">
+                    <div className="thrisus-studio-media-panel__head">
+                      <h3>Recent Stock Movements ({ledgerMovements.length})</h3>
+                    </div>
+                    {ledgerMovements.length === 0 ? (
+                      <p className="thrisus-studio-cell-sub">
+                        No inventory movements recorded yet.
+                      </p>
+                    ) : (
+                      <div className="thrisus-studio-table-wrap">
+                        <table className="thrisus-studio-table">
+                          <thead>
+                            <tr>
+                              <th>SKU / Piece</th>
+                              <th>Delta</th>
+                              <th>Balance</th>
+                              <th>Reason / Ref</th>
+                              <th>Timestamp</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {ledgerMovements.map((mov) => (
+                              <tr key={mov.id}>
+                                <td>
+                                  <code>{mov.sku}</code>
+                                  <div className="thrisus-studio-cell-sub">
+                                    {mov.productTitle}
+                                  </div>
+                                </td>
+                                <td className="thrisus-tabular">
+                                  <strong>
+                                    {mov.deltaQuantity > 0
+                                      ? `+${mov.deltaQuantity}`
+                                      : mov.deltaQuantity}
+                                  </strong>
+                                </td>
+                                <td className="thrisus-tabular">{mov.balanceAfter}</td>
+                                <td>
+                                  {mov.reason}
+                                  {mov.orderRef ? (
+                                    <div className="thrisus-studio-cell-sub">
+                                      Ref: {mov.orderRef}
+                                    </div>
+                                  ) : null}
+                                </td>
+                                <td>
+                                  {new Date(mov.createdAt).toLocaleString("en-IN", {
+                                    dateStyle: "short",
+                                    timeStyle: "short",
+                                  })}
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    )}
+                  </section>
+                </>
+              )}
+            </div>
+          </aside>
+        </div>
+      ) : null}
 
       {createOpen && canWrite ? (
         <div

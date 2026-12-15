@@ -294,6 +294,14 @@ describe("@security @rls @admin @payments @webhook @checkout T4.1 pre-launch har
         "reviews_moderate",
         "audit_read_own",
       ]),
+      digital_marketing: new Set([
+        "admin_access",
+        "catalog_read",
+        "catalog_write",
+        "promotions_write",
+        "reviews_moderate",
+        "audit_read_own",
+      ]),
     };
 
     for (const role of STAFF_ROLES) {
@@ -342,10 +350,19 @@ describe("@security @rls @admin @payments @webhook @checkout T4.1 pre-launch har
         escalate_refund_or_cancel: false,
         cancel_order: false,
       },
+      digital_marketing: {
+        advance_processing: false,
+        add_note: false,
+        escalate_refund_or_cancel: false,
+        cancel_order: false,
+      },
     };
 
     for (const role of STAFF_ROLES) {
-      assert.equal(canRoleAccessAdminOrders(role), role !== "catalog_manager");
+      assert.equal(
+        canRoleAccessAdminOrders(role),
+        role !== "catalog_manager" && role !== "digital_marketing"
+      );
       for (const [action, expected] of Object.entries(expectedOrderActions[role])) {
         assert.equal(
           canRolePerformAdminOrderAction(role, action),
