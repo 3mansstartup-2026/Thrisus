@@ -9287,3 +9287,262 @@ textarea {
 nextjs-portal {
   bottom: 84px !important;
 }
+
+/* ==========================================================================
+ * Slide-Out Shopping Bag Drawer, Velvet Box Progress & Checkout UPI Nudge
+ * ========================================================================== */
+
+.thrisus-cart-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 65;
+  background: rgba(30, 8, 54, 0.55);
+  backdrop-filter: blur(4px);
+  display: flex;
+  justify-content: flex-end;
+}
+
+.thrisus-cart-drawer {
+  width: min(410px, 100vw);
+  height: 100dvh;
+  background: #fcfbf9;
+  color: #250045;
+  display: flex;
+  flex-direction: column;
+  box-shadow: -12px 0 34px rgba(30, 8, 54, 0.24);
+}
+
+.thrisus-cart-drawer__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.875rem 1rem;
+  border-bottom: 1px solid rgba(121, 89, 5, 0.16);
+  background: #ffffff;
+}
+
+.thrisus-cart-drawer__title-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.thrisus-cart-drawer__title-wrap h2 {
+  margin: 0;
+  font-family: var(--thrisus-font-display);
+  font-size: 1.125rem;
+}
+
+.thrisus-cart-drawer__close {
+  width: var(--thrisus-touch-min);
+  height: var(--thrisus-touch-min);
+  border-radius: 999px;
+  border: 1px solid rgba(121, 89, 5, 0.25);
+  background: #fdf9f2;
+  color: #250045;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.thrisus-velvet-progress {
+  padding: 0.75rem 1rem;
+  background: linear-gradient(135deg, #2d0e45 0%, #250045 100%);
+  color: #fdf9f2;
+  display: grid;
+  gap: 0.45rem;
+}
+
+.thrisus-velvet-progress__text {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #fdd177;
+}
+
+.thrisus-velvet-progress__track {
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  overflow: hidden;
+}
+
+.thrisus-velvet-progress__fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #c6a365, #fdd177);
+  transition: width 260ms ease;
+}
+
+.thrisus-cart-drawer__body {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 0.875rem 1rem;
+}
+
+.thrisus-cart-drawer__empty {
+  display: grid;
+  gap: 0.875rem;
+  text-align: center;
+  padding: 2rem 0.5rem;
+  color: #4b444f;
+}
+
+.thrisus-cart-drawer__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.thrisus-cart-drawer__item {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: 0.75rem;
+  padding: 0.625rem;
+  border-radius: 0.875rem;
+  background: #ffffff;
+  border: 1px solid rgba(121, 89, 5, 0.16);
+}
+
+.thrisus-cart-drawer__thumb {
+  width: 64px;
+  height: 80px;
+  border-radius: 0.5rem;
+  overflow: hidden;
+  background: #f5f0f9;
+}
+
+.thrisus-cart-drawer__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.thrisus-cart-drawer__item-info {
+  display: grid;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.thrisus-cart-drawer__item-title {
+  font-size: 0.84375rem;
+  font-weight: 600;
+  color: #250045;
+  text-decoration: none;
+}
+
+.thrisus-cart-drawer__item-meta {
+  margin: 0;
+  font-size: 0.72rem;
+  color: #6b5d73;
+}
+
+.thrisus-cart-drawer__item-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+}
+
+.thrisus-cart-drawer__qty {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid rgba(37, 0, 69, 0.2);
+  border-radius: 999px;
+  background: #fdf9f2;
+}
+
+.thrisus-cart-drawer__qty button {
+  min-width: 44px;
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  color: #250045;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.thrisus-cart-drawer__footer {
+  padding: 0.875rem 1rem;
+  background: #ffffff;
+  border-top: 1px solid rgba(121, 89, 5, 0.18);
+  display: grid;
+  gap: 0.625rem;
+}
+
+.thrisus-cart-drawer__promos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #4b444f;
+}
+
+.thrisus-cart-drawer__promo-msg {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #795905;
+}
+
+.thrisus-cart-drawer__subtotal {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.9375rem;
+}
+
+.thrisus-cart-drawer__cta-row {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.5rem;
+}
+
+.thrisus-cart-drawer__bag-link,
+.thrisus-cart-drawer__checkout-btn {
+  min-height: var(--thrisus-touch-min);
+  padding: 0.55rem 1rem;
+  border-radius: 999px;
+  font-size: 0.84375rem;
+  font-weight: 700;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.thrisus-cart-drawer__bag-link {
+  border: 1px solid #2d0e45;
+  background: #ffffff;
+  color: #2d0e45;
+}
+
+.thrisus-cart-drawer__checkout-btn {
+  background: #2d0e45;
+  color: #fdd177;
+  border: 1px solid #2d0e45;
+}
+
+.thrisus-checkout-upi-nudge {
+  margin-top: 0.45rem;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--thrisus-touch-min);
+  padding: 0.35rem 0.75rem;
+  border-radius: 0.625rem;
+  background: #f5f0f9;
+  border: 1px solid rgba(198, 163, 101, 0.55);
+  color: #2d0e45;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}

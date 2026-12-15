@@ -12,6 +12,7 @@ import {
   type ReactNode,
 } from "react";
 import { AnnouncementBar } from "@/components/layout/AnnouncementBar";
+import { CartDrawer } from "@/components/layout/CartDrawer";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { MobileBottomNav } from "@/components/layout/MobileBottomNav";
@@ -86,6 +87,7 @@ function PersistentStorefrontChrome({
   const pathname = usePathname();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [isCartOpen, setIsCartOpen] = useState(false);
   const [navPendingPath, setNavPendingPath] = useState<string | null>(null);
   const [syncedBagCount, setSyncedBagCount] = useState<number | null>(null);
   const [previewBagCount, setPreviewBagCount] = useState(0);
@@ -169,6 +171,7 @@ function PersistentStorefrontChrome({
   const addPreviewItem = useCallback((productTitle: string, productId?: string) => {
     setPreviewBagCount((prev) => prev + 1);
     setLiveNotice(`${productTitle} added to bag.`);
+    setIsCartOpen(true);
     if (productId) {
       fetch("/api/cart/items", {
         method: "POST",
@@ -240,6 +243,14 @@ function PersistentStorefrontChrome({
 
         <MobileNavDrawer open={isMenuOpen} onClose={handleCloseMenu} />
         <SearchDrawer open={isSearchOpen} onClose={handleCloseSearch} />
+        <CartDrawer
+          open={isCartOpen}
+          onClose={() => setIsCartOpen(false)}
+          onBagCountChange={(qty) => {
+            setSyncedBagCount(qty);
+            setPreviewBagCount(0);
+          }}
+        />
       </div>
     </StorefrontPreviewContext.Provider>
   );
