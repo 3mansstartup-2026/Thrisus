@@ -9,6 +9,7 @@ import {
   type ShiprocketServerEnv,
 } from "@/lib/env.server";
 import { logStructuredEvent } from "@/lib/observability/logger";
+import { sendOrderLifecycleAlert } from "@/lib/notifications/order-alerts";
 import {
   assertCallerOwnsDbOrder,
   readPreviewOrdersState,
@@ -366,6 +367,8 @@ export async function dispatchOrderShipment(params: {
   let reconciliationReason: string | null = null;
   let lastErrorCode: string | null = null;
   let lastErrorMessage: string | null = null;
+  let recipientPhone: string | null = null;
+  let recipientName: string | null = null;
 
   try {
     const { data: orderItems } = await admin
@@ -392,6 +395,8 @@ export async function dispatchOrderShipment(params: {
       orderRow.address_snapshot,
       orderRow.postal_code
     );
+    recipientPhone = address.phone;
+    recipientName = address.recipientName;
     const adapter = params.deps?.adapter ?? defaultShiprocketHttpAdapter;
 
     // Step A: Create order/shipment on Shiprocket ONLY if not already created
@@ -591,6 +596,18 @@ export async function dispatchOrderShipment(params: {
         needsReconciliation,
       },
     });
+
+    if (succeeded && awbNumber) {
+      void sendOrderLifecycleAlert({
+        event: "dispatched",
+        orderNumber: orderRow.order_number,
+        phone: recipientPhone,
+        customerName: recipientName,
+        awbNumber,
+        courierName,
+        trackingUrl,
+      }).catch(() => undefined);
+    }
 
     logStructuredEvent({
       level: succeeded ? "info" : needsReconciliation ? "error" : "warn",

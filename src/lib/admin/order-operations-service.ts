@@ -6,6 +6,7 @@ import { redactAuditSummary } from "@/lib/admin/redaction";
 import { hasPublicSupabaseEnv } from "@/lib/env.public";
 import { getShiprocketServerEnv } from "@/lib/env.server";
 import type { OrderState, PaymentState } from "@/lib/orders/state-machine";
+import { sendOrderLifecycleAlert } from "@/lib/notifications/order-alerts";
 import { redactShiprocketDiagnostic } from "@/lib/shipping/shiprocket-schemas";
 import type { ShipmentEventSource } from "@/lib/shipping/types";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
@@ -736,6 +737,16 @@ export async function performAdminOrderAction(params: {
     session: params.session,
     orderId: params.orderId,
   });
+
+  if (input.action === "advance_processing" && result.applied) {
+    void sendOrderLifecycleAlert({
+      event: "confirmed",
+      orderNumber: refreshed.orderNumber,
+      phone: refreshed.deliveryAddress.phone,
+      customerName: refreshed.deliveryAddress.recipientName,
+      trackingUrl: refreshed.shipment?.trackingUrl ?? null,
+    }).catch(() => undefined);
+  }
 
   return {
     applied: Boolean(result.applied),
