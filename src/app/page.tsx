@@ -8,6 +8,7 @@ import { FeaturedProductsSection } from "@/components/home/FeaturedProductsSecti
 import { HomeCatalogSkeleton } from "@/components/home/HomeSkeletons";
 import { HeroBanner } from "@/components/home/HeroBanner";
 import { OccasionBentoGrid } from "@/components/home/OccasionBentoGrid";
+import { OffersShowcaseStrip } from "@/components/home/OffersShowcaseStrip";
 import { SparkleReelSection } from "@/components/home/SparkleReelSection";
 import { TestimonialsSection } from "@/components/home/TestimonialsSection";
 import { ThrisusPromiseSection } from "@/components/home/ThrisusPromiseSection";
@@ -19,6 +20,7 @@ import {
 import {
   CatalogUnavailableError,
   getHomeSparkleReelProducts,
+  listActiveStorefrontOffers,
   listPublishedCatalog,
 } from "@/lib/catalog/service";
 import type {
@@ -67,16 +69,18 @@ async function loadHomeCatalog(): Promise<{
 }
 
 async function HomeCatalogSections() {
-  const [{ categories, products, isPreviewFallback }, reelProducts] =
+  const [{ categories, products, isPreviewFallback }, reelProducts, offers] =
     await Promise.all([
       loadHomeCatalog(),
       getHomeSparkleReelProducts().catch(() => [] as PublicProductCardDTO[]),
+      listActiveStorefrontOffers().catch(() => []),
     ]);
   const newArrivals = [...products].reverse().slice(0, 4);
 
   return (
     <>
       <CategoryScroller categories={categories} />
+      <OffersShowcaseStrip offers={offers} />
       <FeaturedProductsSection
         products={products}
         isPreviewFallback={isPreviewFallback}

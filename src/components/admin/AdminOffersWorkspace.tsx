@@ -282,6 +282,59 @@ export function AdminOffersWorkspace({
         </section>
       ) : null}
 
+      {/* Visual Campaign Cards Mirroring Storefront Showcase */}
+      {coupons.length > 0 ? (
+        <section className="thrisus-offers-panel" aria-label="Campaign cards">
+          <div className="thrisus-cmd-panel__head">
+            <h2>Live Storefront Offer Cards ({coupons.length})</h2>
+            <span className="thrisus-cmd-cell-sub">
+              Active codes appear in Storefront AnnouncementBar &amp; Offers Strip
+            </span>
+          </div>
+          <div className="thrisus-offers-grid">
+            {coupons.slice(0, 6).map((c) => (
+              <article
+                key={c.id}
+                className="thrisus-offer-card"
+                style={{ opacity: c.isActive ? 1 : 0.72 }}
+              >
+                <div className="thrisus-offer-card__top">
+                  <span className="thrisus-offer-card__badge">
+                    {c.discountType === "percent"
+                      ? `${c.discountValue}% OFF`
+                      : `FLAT ${formatInrFromPaise(c.discountValue)} OFF`}
+                  </span>
+                  <span className="thrisus-offer-card__scope">
+                    {c.isActive ? "Live on Storefront" : "Paused"}
+                  </span>
+                </div>
+                <h3 className="thrisus-offer-card__title">{c.title}</h3>
+                <p className="thrisus-offer-card__meta">
+                  {c.minOrderPaise > 0
+                    ? `Min. order ${formatInrFromPaise(c.minOrderPaise)}`
+                    : "No minimum order"}{" "}
+                  • {c.usedCount}
+                  {c.usageLimit > 0 ? `/${c.usageLimit}` : ""} used
+                </p>
+                <div className="thrisus-offer-card__footer">
+                  <code className="thrisus-offer-card__code">{c.code}</code>
+                  {canWrite ? (
+                    <button
+                      type="button"
+                      disabled={busy}
+                      className="thrisus-offer-card__copy"
+                      onClick={() => void handleToggleActive(c)}
+                    >
+                      {c.isActive ? "Pause" : "Activate"}
+                    </button>
+                  ) : null}
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+      ) : null}
+
       {/* Interactive Coupons Table */}
       <section className="thrisus-offers-panel" aria-label="Coupons list">
         <h2>Configured Coupons</h2>

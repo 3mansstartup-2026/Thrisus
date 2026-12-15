@@ -11,7 +11,9 @@ export interface StickyBuyBarProps {
   mrpPaise: number;
   inStock: boolean;
   justAdded: boolean;
+  buyingNow?: boolean;
   onAddToBag: () => void;
+  onBuyNow?: () => void;
 }
 
 /**
@@ -25,7 +27,9 @@ export function StickyBuyBar({
   mrpPaise,
   inStock,
   justAdded,
+  buyingNow = false,
   onAddToBag,
+  onBuyNow,
 }: StickyBuyBarProps) {
   const discountPct = computeDiscountPercent(mrpPaise, pricePaise);
 
@@ -53,20 +57,35 @@ export function StickyBuyBar({
         <span className="thrisus-pdp-buybar__tax">inclusive of all taxes</span>
       </div>
 
-      <button
-        type="button"
-        disabled={!inStock}
-        onClick={onAddToBag}
-        aria-label={
-          inStock
-            ? `Add ${productTitle} to bag`
-            : `${productTitle} is currently out of stock`
-        }
-        className="thrisus-pdp-buybar__cta"
-        data-testid="pdp-add-to-bag"
-      >
-        {!inStock ? "OUT OF STOCK" : justAdded ? "ADDED TO BAG" : "ADD TO BAG"}
-      </button>
+      <div className="thrisus-pdp-buybar__actions">
+        <button
+          type="button"
+          disabled={!inStock}
+          onClick={onAddToBag}
+          aria-label={
+            inStock
+              ? `Add ${productTitle} to bag`
+              : `${productTitle} is currently out of stock`
+          }
+          className="thrisus-pdp-buybar__cta thrisus-pdp-buybar__cta--outline"
+          data-testid="pdp-add-to-bag"
+        >
+          {!inStock ? "OUT OF STOCK" : justAdded ? "ADDED ✓" : "ADD TO BAG"}
+        </button>
+
+        {inStock && onBuyNow ? (
+          <button
+            type="button"
+            disabled={buyingNow}
+            onClick={onBuyNow}
+            aria-label={`Buy ${productTitle} now`}
+            className="thrisus-pdp-buybar__cta"
+            data-testid="pdp-buy-now"
+          >
+            {buyingNow ? "OPENING..." : "BUY NOW"}
+          </button>
+        ) : null}
+      </div>
     </div>
   );
 }

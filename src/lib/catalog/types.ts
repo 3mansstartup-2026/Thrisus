@@ -84,6 +84,17 @@ export interface CatalogAppliedFiltersDTO {
   sort: "featured" | "newest" | "price_asc" | "price_desc";
 }
 
+export interface PublicOfferDTO {
+  code: string;
+  title: string;
+  discountType: "percent" | "flat_paise";
+  discountValue: number;
+  maxDiscountPaise: number;
+  minOrderPaise: number;
+  paymentScope: "ALL" | "PREPAID_ONLY";
+  firstOrderOnly: boolean;
+}
+
 export interface CatalogListResponseDTO {
   items: PublicProductCardDTO[];
   categories: PublicCategoryDTO[];

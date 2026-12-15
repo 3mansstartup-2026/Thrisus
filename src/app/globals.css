@@ -403,16 +403,35 @@ textarea {
 }
 
 .thrisus-announcement__text {
-  flex: 1;
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
   text-align: center;
   margin: 0;
   color: var(--thrisus-ink-on-plum);
+  font-size: 0.6875rem;
   font-weight: 500;
-  letter-spacing: 0.08em;
+  line-height: 1.35;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+}
+
+.thrisus-announcement__code-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.125rem 0.5rem;
+  border-radius: var(--thrisus-radius-pill);
+  background: rgba(253, 209, 119, 0.18);
+  border: 1px solid rgba(253, 209, 119, 0.55);
+  color: #fdd177;
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
 }
 
 .thrisus-announcement__accent {
@@ -2203,6 +2222,10 @@ textarea {
   top: 0.5rem;
   left: 0.5rem;
   z-index: 2;
+  max-width: calc(100% - 54px);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   padding: 0.1875rem 0.5rem;
   border-radius: var(--thrisus-radius-pill);
   background: var(--thrisus-brand-plum);
@@ -6289,8 +6312,20 @@ textarea {
 
 .thrisus-admin-filter-grid {
   display: grid;
-  gap: var(--thrisus-space-3);
-  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+}
+
+.thrisus-admin-filter-grid .auth-field {
+  min-width: 0;
+}
+
+.thrisus-admin-filter-grid input,
+.thrisus-admin-filter-grid select {
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
 }
 
 .thrisus-admin-detail-grid {
@@ -6323,10 +6358,6 @@ textarea {
 }
 
 @media (min-width: 640px) {
-  .thrisus-admin-filter-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
   .thrisus-admin-inline-action {
     flex-direction: row;
     align-items: flex-end;
@@ -6334,10 +6365,6 @@ textarea {
 }
 
 @media (min-width: 900px) {
-  .thrisus-admin-filter-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-
   .thrisus-admin-detail-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -9062,4 +9089,125 @@ textarea {
 
 .thrisus-lang-sheet__apply:active {
   transform: scale(0.98);
+}
+
+/* ==========================================================================
+ * Storefront Offers Showcase, Dual Card Buttons & PDP Buy Now
+ * ========================================================================== */
+
+.thrisus-offers-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+}
+
+@media (min-width: 640px) {
+  .thrisus-offers-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.thrisus-offer-card {
+  background: linear-gradient(145deg, #2d0e45 0%, #250045 100%);
+  color: #fdf9f2;
+  border: 1px solid rgba(253, 209, 119, 0.38);
+  border-radius: 1rem;
+  padding: 0.875rem 1rem;
+  display: grid;
+  gap: 0.45rem;
+  box-shadow: 0 8px 20px rgba(37, 0, 69, 0.14);
+}
+
+.thrisus-offer-card__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem;
+}
+
+.thrisus-offer-card__badge {
+  padding: 0.18rem 0.55rem;
+  border-radius: 999px;
+  background: #fdd177;
+  color: #250045;
+  font-size: 0.6875rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.thrisus-offer-card__scope {
+  font-size: 0.6875rem;
+  color: rgba(253, 249, 242, 0.8);
+}
+
+.thrisus-offer-card__title {
+  margin: 0;
+  font-family: var(--thrisus-font-display);
+  font-size: 1rem;
+  color: #ffffff;
+}
+
+.thrisus-offer-card__meta {
+  margin: 0;
+  font-size: 0.75rem;
+  color: rgba(253, 209, 119, 0.9);
+}
+
+.thrisus-offer-card__footer {
+  margin-top: 0.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.thrisus-offer-card__code {
+  padding: 0.35rem 0.65rem;
+  border-radius: 0.5rem;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px dashed rgba(253, 209, 119, 0.6);
+  color: #fdd177;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.thrisus-offer-card__copy {
+  min-height: var(--thrisus-touch-min);
+  min-width: var(--thrisus-touch-min);
+  padding: 0.5rem 0.9rem;
+  border-radius: 999px;
+  border: 1px solid #fdd177;
+  background: rgba(253, 209, 119, 0.14);
+  color: #fdd177;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.thrisus-product-card__footer--dual {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.375rem;
+}
+
+.thrisus-product-card__footer--dual .thrisus-btn {
+  min-height: var(--thrisus-touch-min);
+  padding-inline: 0.35rem;
+  font-size: 0.72rem;
+  white-space: nowrap;
+}
+
+.thrisus-pdp-buybar__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+.thrisus-pdp-buybar__cta--outline {
+  background: #fdf9f2;
+  color: #250045;
+  border: 1.5px solid #250045;
 }

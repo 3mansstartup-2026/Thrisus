@@ -572,6 +572,87 @@ export async function getHomeSparkleReelProducts(): Promise<
   }
 }
 
+export async function listActiveStorefrontOffers(): Promise<
+  import("./types").PublicOfferDTO[]
+> {
+  const FALLBACK_OFFERS: import("./types").PublicOfferDTO[] = [
+    {
+      code: "UPI5",
+      title: "Prepaid UPI 5% Booster",
+      discountType: "percent",
+      discountValue: 5,
+      maxDiscountPaise: 50000,
+      minOrderPaise: 99900,
+      paymentScope: "PREPAID_ONLY",
+      firstOrderOnly: false,
+    },
+    {
+      code: "ROYAL500",
+      title: "Bridal Flat ₹500 Off",
+      discountType: "flat_paise",
+      discountValue: 50000,
+      maxDiscountPaise: 50000,
+      minOrderPaise: 349900,
+      paymentScope: "ALL",
+      firstOrderOnly: false,
+    },
+    {
+      code: "FIRST10",
+      title: "First Order Royal Welcome",
+      discountType: "percent",
+      discountValue: 10,
+      maxDiscountPaise: 40000,
+      minOrderPaise: 0,
+      paymentScope: "ALL",
+      firstOrderOnly: true,
+    },
+  ];
+
+  if (!hasPublicSupabaseEnv()) {
+    return FALLBACK_OFFERS;
+  }
+
+  try {
+    const supabase = await createSupabaseServerClient();
+    const { data, error } = await supabase
+      .from("coupons")
+      .select(
+        "code, title, discount_type, discount_value, max_discount_paise, min_order_paise, payment_scope, first_order_only, starts_at, ends_at"
+      )
+      .eq("is_active", true)
+      .order("created_at", { ascending: false })
+      .limit(8);
+
+    if (error || !data || data.length === 0) {
+      return FALLBACK_OFFERS;
+    }
+
+    const nowMs = Date.now();
+    const active = data.filter((c) => {
+      if (c.starts_at && Date.parse(c.starts_at) > nowMs) return false;
+      if (c.ends_at && Date.parse(c.ends_at) < nowMs) return false;
+      return true;
+    });
+
+    if (active.length === 0) {
+      return FALLBACK_OFFERS;
+    }
+
+    return active.slice(0, 4).map((c) => ({
+      code: c.code,
+      title: c.title,
+      discountType: c.discount_type === "flat_paise" ? "flat_paise" : "percent",
+      discountValue: c.discount_value,
+      maxDiscountPaise: c.max_discount_paise,
+      minOrderPaise: c.min_order_paise,
+      paymentScope: c.payment_scope === "PREPAID_ONLY" ? "PREPAID_ONLY" : "ALL",
+      firstOrderOnly: Boolean(c.first_order_only),
+    }));
+  } catch {
+    return FALLBACK_OFFERS;
+  }
+}
+
 export async function getActiveAnnouncementPromoMessage(): Promise<
   string | undefined
 > {
