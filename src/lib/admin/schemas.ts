@@ -5,6 +5,7 @@ const STAFF_ROLE_VALUES = [
   "catalog_manager",
   "fulfillment",
   "support",
+  "digital_marketing",
 ] as const;
 
 export const staffProvisionSchema = z

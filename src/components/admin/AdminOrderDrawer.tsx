@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import { formatInrFromPaise } from "@/components/catalog/formatters";
 import { CloseIcon } from "@/components/ui/icons";
 import type { AdminOrderDetailDTO } from "@/lib/admin/order-operations-schemas";
+import { isHighValueCodOrder } from "@/lib/orders/gst-invoice";
 import {
   ORDER_STATUS_META,
   PAYMENT_STATUS_META,
@@ -216,6 +217,15 @@ export function AdminOrderDrawer({
           </div>
           <div className="thrisus-cmd-drawer__head-actions">
             <Link
+              href={`/admin/orders/${encodeURIComponent(orderId)}/invoice`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="thrisus-cmd-outline-btn"
+              data-testid="admin-order-print-invoice-link"
+            >
+              Print GST Invoice ↗
+            </Link>
+            <Link
               href={`/admin/orders/${encodeURIComponent(orderId)}`}
               className="thrisus-cmd-outline-btn"
             >
@@ -361,6 +371,21 @@ export function AdminOrderDrawer({
               {/* Shiprocket Fulfilment Panel */}
               <section className="thrisus-cmd-drawer__card">
                 <h3>Shiprocket Fulfilment</h3>
+                {isHighValueCodOrder({
+                  paymentMethod: detail.paymentMethod,
+                  paymentStatus: detail.paymentStatus,
+                  totalPaise: detail.totalPaise,
+                }) ? (
+                  <p
+                    className="auth-alert auth-alert-error"
+                    role="status"
+                    data-testid="admin-cod-risk-warning"
+                  >
+                    <strong>Verify COD via Call / WhatsApp:</strong> Unpaid COD
+                    order exceeds ₹2,999 ({formatInrFromPaise(detail.totalPaise)}).
+                    Confirm buyer intent before Shiprocket AWB dispatch.
+                  </p>
+                ) : null}
                 {detail.shipment ? (
                   <>
                     <div className="thrisus-cmd-cell-sub">

@@ -43,7 +43,12 @@ export type CodReconciliationStatus =
   | "mismatch"
   | "missing_collection";
 
-export type StaffRole = "owner" | "catalog_manager" | "fulfillment" | "support";
+export type StaffRole =
+  | "owner"
+  | "catalog_manager"
+  | "fulfillment"
+  | "support"
+  | "digital_marketing";
 export type CatalogStatus = "draft" | "active" | "archived";
 export type ImageRole = "hero" | "detail" | "lifestyle";
 export type ProductOccasion = "bridal" | "festive" | "daily";
