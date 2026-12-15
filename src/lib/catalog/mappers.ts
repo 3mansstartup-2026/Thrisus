@@ -61,6 +61,7 @@ export interface RawProductRow {
   primary_color: string | null;
   weight_grams: number | null;
   dimensions_text: string | null;
+  sparkle_video_url?: string | null;
 }
 
 export function mapCategoryRowToDTO(row: RawCategoryRow): PublicCategoryDTO {
@@ -143,6 +144,7 @@ export function mapProductToCardDTO(params: {
     occasion: params.product.occasion,
     primaryColor: params.product.primary_color,
     heroImage: pickHeroImage(mappedImages),
+    sparkleVideoUrl: params.product.sparkle_video_url ?? null,
     inStock: mappedVariants.some((variant) => variant.inStock),
   };
 }

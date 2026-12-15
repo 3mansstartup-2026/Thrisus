@@ -42,6 +42,7 @@ const PUBLIC_PRODUCT_SELECT = [
   "primary_color",
   "weight_grams",
   "dimensions_text",
+  "sparkle_video_url",
 ].join(", ");
 
 const PUBLIC_IMAGE_SELECT =
@@ -483,4 +484,131 @@ export async function getPublishedProductBySlug(
     variants,
     availabilityByVariantId,
   });
+}
+
+export async function getHomeSparkleReelProducts(): Promise<
+  import("./types").PublicProductCardDTO[]
+> {
+  if (!hasPublicSupabaseEnv()) {
+    return [];
+  }
+
+  try {
+    const supabase = await createSupabaseServerClient();
+    const { data: rows, error } = await supabase
+      .from("products")
+      .select(PUBLIC_PRODUCT_SELECT)
+      .eq("status", "active")
+      .not("sparkle_video_url", "is", null)
+      .order("updated_at", { ascending: false })
+      .limit(4);
+
+    if (error || !rows || rows.length === 0) {
+      return [];
+    }
+
+    const products = rows as unknown as RawProductRow[];
+    const productIds = products.map((p) => p.id);
+
+    const [categories, { data: imageRows }, { data: variantRows }] =
+      await Promise.all([
+        listPublishedCategories().catch(() => [] as PublicCategoryDTO[]),
+        supabase
+          .from("product_images")
+          .select(PUBLIC_IMAGE_SELECT)
+          .in("product_id", productIds)
+          .order("sort_order", { ascending: true }),
+        supabase
+          .from("product_variants")
+          .select(PUBLIC_VARIANT_SELECT)
+          .in("product_id", productIds)
+          .eq("active", true),
+      ]);
+
+    const rawCategoriesById = new Map<string, RawCategoryRow>();
+    for (const c of categories) {
+      rawCategoriesById.set(c.id, {
+        id: c.id,
+        slug: c.slug,
+        name: c.name,
+        description: c.description,
+        image_url: c.imageUrl,
+        display_order: c.displayOrder,
+      });
+    }
+
+    const variants = (variantRows ?? []) as unknown as RawProductVariantRow[];
+    const availabilityByVariantId = await fetchAvailabilityMap(
+      variants.map((v) => v.id)
+    ).catch(() => new Map<string, boolean>());
+
+    const imagesByProduct = new Map<string, RawProductImageRow[]>();
+    for (const img of (imageRows ?? []) as unknown as RawProductImageRow[]) {
+      const list = imagesByProduct.get(img.product_id) ?? [];
+      list.push(img);
+      imagesByProduct.set(img.product_id, list);
+    }
+
+    const variantsByProduct = new Map<string, RawProductVariantRow[]>();
+    for (const v of variants) {
+      const list = variantsByProduct.get(v.product_id) ?? [];
+      list.push(v);
+      variantsByProduct.set(v.product_id, list);
+    }
+
+    return products.map((product) =>
+      mapProductToCardDTO({
+        product,
+        category: product.category_id
+          ? rawCategoriesById.get(product.category_id) ?? null
+          : null,
+        images: imagesByProduct.get(product.id) ?? [],
+        variants: variantsByProduct.get(product.id) ?? [],
+        availabilityByVariantId,
+      })
+    );
+  } catch {
+    return [];
+  }
+}
+
+export async function getActiveAnnouncementPromoMessage(): Promise<
+  string | undefined
+> {
+  if (!hasPublicSupabaseEnv()) {
+    return undefined;
+  }
+
+  try {
+    const supabase = await createSupabaseServerClient();
+    const { data, error } = await supabase
+      .from("coupons")
+      .select("code, title, discount_type, discount_value, starts_at, ends_at")
+      .eq("is_active", true)
+      .order("created_at", { ascending: false })
+      .limit(10);
+
+    if (error || !data || data.length === 0) {
+      return undefined;
+    }
+
+    const nowMs = Date.now();
+    const activeCoupon = data.find((c) => {
+      if (c.starts_at && Date.parse(c.starts_at) > nowMs) return false;
+      if (c.ends_at && Date.parse(c.ends_at) < nowMs) return false;
+      return true;
+    });
+
+    if (!activeCoupon) {
+      return undefined;
+    }
+
+    const benefit =
+      activeCoupon.discount_type === "percent"
+        ? `${activeCoupon.discount_value}% OFF`
+        : `₹${Math.round(activeCoupon.discount_value / 100)} OFF`;
+    return `USE CODE ${activeCoupon.code} FOR ${benefit} • ${activeCoupon.title.toUpperCase()}`;
+  } catch {
+    return undefined;
+  }
 }

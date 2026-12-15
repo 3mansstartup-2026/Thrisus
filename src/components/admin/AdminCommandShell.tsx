@@ -69,6 +69,12 @@ const ADMIN_NAV_MODULES: readonly AdminNavModule[] = [
     icon: "sparkle",
   },
   {
+    href: "/admin/reviews",
+    label: "Reviews & UGC",
+    permission: "reviews_moderate",
+    icon: "sparkle",
+  },
+  {
     href: "/admin/customers",
     label: "Customer Care",
     permission: "orders_read",

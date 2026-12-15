@@ -48,6 +48,7 @@ export interface PublicProductCardDTO {
   occasion: ProductOccasion | null;
   primaryColor: string | null;
   heroImage: PublicProductImageDTO | null;
+  sparkleVideoUrl?: string | null;
   inStock: boolean;
 }
 

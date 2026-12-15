@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { LanguageProvider } from "@/components/layout/LanguageContext";
 import { StorefrontRootShell } from "@/components/layout/StorefrontShell";
+import { getActiveAnnouncementPromoMessage } from "@/lib/catalog/service";
 import "./globals.css";
 
 const displayFont = localFont({
@@ -47,16 +48,22 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const announcementMessage = await getActiveAnnouncementPromoMessage().catch(
+    () => undefined
+  );
+
   return (
     <html lang="en" className={`${displayFont.variable} ${sansFont.variable}`}>
       <body>
         <LanguageProvider>
-          <StorefrontRootShell>{children}</StorefrontRootShell>
+          <StorefrontRootShell announcementMessage={announcementMessage}>
+            {children}
+          </StorefrontRootShell>
         </LanguageProvider>
       </body>
     </html>

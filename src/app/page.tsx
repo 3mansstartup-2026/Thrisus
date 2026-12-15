@@ -18,6 +18,7 @@ import {
 } from "@/components/home/formatters";
 import {
   CatalogUnavailableError,
+  getHomeSparkleReelProducts,
   listPublishedCatalog,
 } from "@/lib/catalog/service";
 import type {
@@ -66,7 +67,11 @@ async function loadHomeCatalog(): Promise<{
 }
 
 async function HomeCatalogSections() {
-  const { categories, products, isPreviewFallback } = await loadHomeCatalog();
+  const [{ categories, products, isPreviewFallback }, reelProducts] =
+    await Promise.all([
+      loadHomeCatalog(),
+      getHomeSparkleReelProducts().catch(() => [] as PublicProductCardDTO[]),
+    ]);
   const newArrivals = [...products].reverse().slice(0, 4);
 
   return (
@@ -93,7 +98,9 @@ async function HomeCatalogSections() {
         cardTestIdPrefix="new-arrival-"
       />
       <TestimonialsSection />
-      <SparkleReelSection products={products} />
+      <SparkleReelSection
+        products={reelProducts.length > 0 ? reelProducts : products}
+      />
       <ThrisusPromiseSection />
     </>
   );
