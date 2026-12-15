@@ -1,15 +1,22 @@
 "use client";
 
-import { useEffect, useRef, useState, type ChangeEvent } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type PointerEvent as ReactPointerEvent,
+} from "react";
 import { useDialogFocusTrap } from "@/components/layout/useDialogFocusTrap";
 import { IconButton } from "@/components/ui/IconButton";
 import { CloseIcon } from "@/components/ui/icons";
-import {
-  clampTryOnOverlay,
-  type TryOnOverlayState,
-} from "@/lib/catalog/tryon-overlay";
+import { getTransparentJewelryCutout } from "@/lib/catalog/jewelry-cutout";
+import { clampTryOnOverlay } from "@/lib/catalog/tryon-overlay";
 
 export type TryOnLightingMode = "daylight" | "candlelight" | "mandap";
+export type TryOnBackdropMode = "model" | "camera" | "selfie";
+
+const BRIDAL_MODEL_PORTRAIT = "/images/thrisus/hero-bridal-editorial.jpg";
 
 const LIGHTING_FILTERS: Record<
   TryOnLightingMode,
@@ -47,75 +54,61 @@ export function VirtualTryOnModal({
 }: VirtualTryOnModalProps) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const closeBtnRef = useRef<HTMLButtonElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
+  const dragRef = useRef<{
+    pointerId: number;
+    startX: number;
+    startY: number;
+    originX: number;
+    originY: number;
+  } | null>(null);
 
-  const [cameraState, setCameraState] = useState<
-    "requesting" | "live" | "fallback"
-  >("requesting");
+  const [backdropMode, setBackdropMode] = useState<TryOnBackdropMode>("model");
+  const [cameraNotice, setCameraNotice] = useState<string | null>(null);
   const [selfieUrl, setSelfieUrl] = useState<string | null>(null);
+  const [cutoutUrl, setCutoutUrl] = useState<string>(productImageUrl);
   const [lighting, setLighting] = useState<TryOnLightingMode>("daylight");
-  const [overlay, setOverlay] = useState<TryOnOverlayState>(() =>
-    clampTryOnOverlay({ scalePct: 100, offsetY: 12, tiltDeg: 0 })
-  );
+  const [scalePct, setScalePct] = useState<number>(92);
+  const [offsetX, setOffsetX] = useState<number>(0);
+  const [offsetY, setOffsetY] = useState<number>(8);
   const [capturedUrl, setCapturedUrl] = useState<string | null>(null);
 
   useDialogFocusTrap(open, dialogRef, closeBtnRef, onClose);
 
-  const hasGetUserMedia =
-    typeof navigator !== "undefined" &&
-    Boolean(navigator.mediaDevices?.getUserMedia);
-
+  // Extract transparent cutout when modal opens or productImageUrl changes
   useEffect(() => {
-    if (!open) {
-      if (streamRef.current) {
-        streamRef.current.getTracks().forEach((t) => t.stop());
-        streamRef.current = null;
-      }
-      return;
-    }
-
-    if (!hasGetUserMedia) {
-      return;
-    }
-
+    if (!open) return;
     let cancelled = false;
-    navigator.mediaDevices
-      .getUserMedia({ video: { facingMode: "user" }, audio: false })
-      .then((stream) => {
-        if (cancelled) {
-          stream.getTracks().forEach((t) => t.stop());
-          return;
-        }
-        streamRef.current = stream;
-        if (videoRef.current) {
-          videoRef.current.srcObject = stream;
-          void videoRef.current.play().catch(() => {});
-        }
-        setCameraState("live");
-      })
-      .catch(() => {
-        if (!cancelled) {
-          setCameraState("fallback");
-        }
-      });
-
+    void getTransparentJewelryCutout(productImageUrl).then((resolved) => {
+      if (!cancelled) {
+        setCutoutUrl(resolved);
+      }
+    });
     return () => {
       cancelled = true;
-      if (streamRef.current) {
-        streamRef.current.getTracks().forEach((t) => t.stop());
-        streamRef.current = null;
-      }
     };
-  }, [open, hasGetUserMedia]);
+  }, [open, productImageUrl]);
 
-  const effectiveCameraState = hasGetUserMedia ? cameraState : "fallback";
+  // Stop any live camera tracks when modal closes or switches away from camera
+  useEffect(() => {
+    if (open && backdropMode === "camera") return;
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach((t) => t.stop());
+      streamRef.current = null;
+    }
+  }, [open, backdropMode]);
 
   useEffect(() => {
     return () => {
       if (selfieUrl) {
         URL.revokeObjectURL(selfieUrl);
+      }
+      if (streamRef.current) {
+        streamRef.current.getTracks().forEach((t) => t.stop());
+        streamRef.current = null;
       }
     };
   }, [selfieUrl]);
@@ -123,6 +116,35 @@ export function VirtualTryOnModal({
   if (!open) {
     return null;
   }
+
+  const handleEnableCamera = () => {
+    setCameraNotice(null);
+    if (
+      typeof navigator === "undefined" ||
+      !navigator.mediaDevices?.getUserMedia
+    ) {
+      setCameraNotice("Live camera is unavailable here — showing Bridal Model Preview.");
+      setBackdropMode("model");
+      return;
+    }
+
+    navigator.mediaDevices
+      .getUserMedia({ video: { facingMode: "user" }, audio: false })
+      .then((stream) => {
+        streamRef.current = stream;
+        setBackdropMode("camera");
+        requestAnimationFrame(() => {
+          if (videoRef.current) {
+            videoRef.current.srcObject = stream;
+            void videoRef.current.play().catch(() => {});
+          }
+        });
+      })
+      .catch(() => {
+        setCameraNotice("Camera permission declined — showing Bridal Model Preview.");
+        setBackdropMode("model");
+      });
+  };
 
   const handleSelfieUpload = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -132,7 +154,48 @@ export function VirtualTryOnModal({
     }
     const nextUrl = URL.createObjectURL(file);
     setSelfieUrl(nextUrl);
+    setBackdropMode("selfie");
+    setCameraNotice(null);
     setCapturedUrl(null);
+  };
+
+  const handleOverlayPointerDown = (event: ReactPointerEvent<HTMLImageElement>) => {
+    event.preventDefault();
+    event.currentTarget.setPointerCapture(event.pointerId);
+    dragRef.current = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      originX: offsetX,
+      originY: offsetY,
+    };
+  };
+
+  const handleOverlayPointerMove = (event: ReactPointerEvent<HTMLImageElement>) => {
+    const drag = dragRef.current;
+    const stage = stageRef.current;
+    if (!drag || drag.pointerId !== event.pointerId || !stage) return;
+    const rect = stage.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
+
+    const dxPct = ((event.clientX - drag.startX) / rect.width) * 100;
+    const dyPct = ((event.clientY - drag.startY) / rect.height) * 100;
+    setOffsetX(Math.max(-35, Math.min(35, Math.round(drag.originX + dxPct))));
+    const clamped = clampTryOnOverlay({
+      scalePct,
+      offsetY: drag.originY + dyPct,
+      tiltDeg: 0,
+    });
+    setOffsetY(clamped.offsetY);
+  };
+
+  const handleOverlayPointerUp = (event: ReactPointerEvent<HTMLImageElement>) => {
+    if (dragRef.current?.pointerId === event.pointerId) {
+      dragRef.current = null;
+    }
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    }
   };
 
   const handleCaptureLook = async () => {
@@ -148,45 +211,45 @@ export function VirtualTryOnModal({
     ctx.fillRect(0, 0, width, height);
 
     ctx.filter = LIGHTING_FILTERS[lighting].cssFilter;
-    if (effectiveCameraState === "live" && videoRef.current && videoRef.current.readyState >= 2) {
+    if (backdropMode === "camera" && videoRef.current && videoRef.current.readyState >= 2) {
       ctx.drawImage(videoRef.current, 0, 0, width, height);
-    } else if (selfieUrl) {
-      const selfieImg = await new Promise<HTMLImageElement | null>((resolve) => {
+    } else {
+      const bgSrc =
+        backdropMode === "selfie" && selfieUrl ? selfieUrl : BRIDAL_MODEL_PORTRAIT;
+      const bgImg = await new Promise<HTMLImageElement | null>((resolve) => {
         const img = new Image();
         img.onload = () => resolve(img);
         img.onerror = () => resolve(null);
-        img.src = selfieUrl;
+        img.src = bgSrc;
       });
-      if (selfieImg) {
-        ctx.drawImage(selfieImg, 0, 0, width, height);
+      if (bgImg) {
+        ctx.drawImage(bgImg, 0, 0, width, height);
       }
     }
 
     ctx.filter = "none";
     const jewelryImg = await new Promise<HTMLImageElement | null>((resolve) => {
       const img = new Image();
-      img.crossOrigin = "anonymous";
+      if (!cutoutUrl.startsWith("/") && !cutoutUrl.startsWith("data:")) {
+        img.crossOrigin = "anonymous";
+      }
       img.onload = () => resolve(img);
       img.onerror = () => resolve(null);
-      img.src = productImageUrl;
+      img.src = cutoutUrl;
     });
 
     if (jewelryImg) {
-      const drawW = width * 0.44 * (overlay.scalePct / 100);
+      const drawW = width * 0.44 * (scalePct / 100);
       const drawH = drawW * (jewelryImg.height / Math.max(1, jewelryImg.width));
-      const cx = width / 2;
-      const cy = height * (0.55 + overlay.offsetY / 100);
-      ctx.save();
-      ctx.translate(cx, cy);
-      ctx.rotate((overlay.tiltDeg * Math.PI) / 180);
-      ctx.drawImage(jewelryImg, -drawW / 2, -drawH / 2, drawW, drawH);
-      ctx.restore();
+      const cx = width * (0.5 + offsetX / 100);
+      const cy = height * (0.5 + offsetY / 100);
+      ctx.drawImage(jewelryImg, cx - drawW / 2, cy - drawH / 2, drawW, drawH);
     }
 
     try {
       setCapturedUrl(canvas.toDataURL("image/png"));
     } catch {
-      setCapturedUrl(productImageUrl);
+      setCapturedUrl(cutoutUrl);
     }
   };
 
@@ -216,7 +279,9 @@ export function VirtualTryOnModal({
             <h2 id="thrisus-tryon-title" className="thrisus-pdp-modal__title">
               ✨ Virtual Try-On Mirror
             </h2>
-            <p className="thrisus-tryon-subtitle">{productTitle}</p>
+            <p className="thrisus-tryon-subtitle">
+              Drag jewellery directly to position • {productTitle}
+            </p>
           </div>
           <IconButton
             ref={closeBtnRef}
@@ -228,8 +293,50 @@ export function VirtualTryOnModal({
           </IconButton>
         </div>
 
-        <div className="thrisus-tryon-stage">
-          {effectiveCameraState === "live" && !selfieUrl ? (
+        <div className="thrisus-tryon-mode-bar" role="group" aria-label="Try-on mode">
+          <button
+            type="button"
+            className={`thrisus-tryon-lighting__btn${
+              backdropMode === "model" ? " thrisus-tryon-lighting__btn--active" : ""
+            }`}
+            onClick={() => {
+              setCameraNotice(null);
+              setBackdropMode("model");
+            }}
+            data-testid="virtual-tryon-mode-model"
+          >
+            Model Preview
+          </button>
+          <button
+            type="button"
+            className={`thrisus-tryon-lighting__btn${
+              backdropMode === "camera" ? " thrisus-tryon-lighting__btn--active" : ""
+            }`}
+            onClick={handleEnableCamera}
+            data-testid="virtual-tryon-mode-camera"
+          >
+            Live Camera
+          </button>
+          <button
+            type="button"
+            className={`thrisus-tryon-lighting__btn${
+              backdropMode === "selfie" ? " thrisus-tryon-lighting__btn--active" : ""
+            }`}
+            onClick={() => fileInputRef.current?.click()}
+            data-testid="virtual-tryon-upload-btn"
+          >
+            Upload Selfie
+          </button>
+        </div>
+
+        {cameraNotice ? (
+          <p className="thrisus-tryon-notice" role="status">
+            {cameraNotice}
+          </p>
+        ) : null}
+
+        <div ref={stageRef} className="thrisus-tryon-stage">
+          {backdropMode === "camera" ? (
             <video
               ref={videoRef}
               autoPlay
@@ -238,30 +345,19 @@ export function VirtualTryOnModal({
               className="thrisus-tryon-stage__media"
               style={{ filter: activeLighting.cssFilter }}
             />
-          ) : selfieUrl ? (
+          ) : (
             // eslint-disable-next-line @next/next/no-img-element
             <img
-              src={selfieUrl}
-              alt="Uploaded selfie preview"
-              className="thrisus-tryon-stage__media"
+              src={backdropMode === "selfie" && selfieUrl ? selfieUrl : BRIDAL_MODEL_PORTRAIT}
+              alt={
+                backdropMode === "selfie" && selfieUrl
+                  ? "Uploaded selfie preview"
+                  : "Bridal model try-on preview"
+              }
+              className="thrisus-tryon-stage__media thrisus-tryon-stage__media--portrait"
               style={{ filter: activeLighting.cssFilter }}
+              draggable={false}
             />
-          ) : (
-            <div className="thrisus-tryon-stage__fallback" data-testid="virtual-tryon-fallback">
-              <p className="thrisus-tryon-stage__fallback-title">
-                {effectiveCameraState === "requesting"
-                  ? "Connecting front camera..."
-                  : "Camera unavailable — upload a selfie to try on"}
-              </p>
-              <button
-                type="button"
-                className="thrisus-tryon-upload-btn"
-                onClick={() => fileInputRef.current?.click()}
-                data-testid="virtual-tryon-upload-btn"
-              >
-                Upload Selfie Photo
-              </button>
-            </div>
           )}
 
           <div
@@ -272,14 +368,20 @@ export function VirtualTryOnModal({
 
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src={productImageUrl}
-            alt={`${productTitle} virtual overlay`}
-            className="thrisus-tryon-overlay-piece"
+            src={cutoutUrl}
+            alt={`${productTitle} transparent cutout`}
+            className="thrisus-tryon-overlay-piece thrisus-tryon-overlay-piece--draggable"
             style={{
-              transform: `translate(-50%, calc(-50% + ${overlay.offsetY}%)) scale(${
-                overlay.scalePct / 100
-              }) rotate(${overlay.tiltDeg}deg)`,
+              left: `${50 + offsetX}%`,
+              top: `${50 + offsetY}%`,
+              transform: `translate(-50%, -50%) scale(${scalePct / 100})`,
             }}
+            draggable={false}
+            onPointerDown={handleOverlayPointerDown}
+            onPointerMove={handleOverlayPointerMove}
+            onPointerUp={handleOverlayPointerUp}
+            onPointerCancel={handleOverlayPointerUp}
+            data-testid="virtual-tryon-cutout"
           />
         </div>
 
@@ -309,32 +411,20 @@ export function VirtualTryOnModal({
           </div>
 
           <label className="thrisus-tryon-slider">
-            <span>Size ({overlay.scalePct}%)</span>
+            <span>Size ({scalePct}%)</span>
             <input
               type="range"
               min={60}
               max={150}
-              value={overlay.scalePct}
-              onChange={(e) =>
-                setOverlay((prev) =>
-                  clampTryOnOverlay({ ...prev, scalePct: Number(e.target.value) })
-                )
-              }
-            />
-          </label>
-
-          <label className="thrisus-tryon-slider">
-            <span>Drape Position</span>
-            <input
-              type="range"
-              min={-30}
-              max={40}
-              value={overlay.offsetY}
-              onChange={(e) =>
-                setOverlay((prev) =>
-                  clampTryOnOverlay({ ...prev, offsetY: Number(e.target.value) })
-                )
-              }
+              value={scalePct}
+              onChange={(e) => {
+                const clamped = clampTryOnOverlay({
+                  scalePct: Number(e.target.value),
+                  offsetY,
+                  tiltDeg: 0,
+                });
+                setScalePct(clamped.scalePct);
+              }}
             />
           </label>
 
@@ -342,9 +432,13 @@ export function VirtualTryOnModal({
             <button
               type="button"
               className="thrisus-tryon-upload-btn"
-              onClick={() => fileInputRef.current?.click()}
+              onClick={() => {
+                setOffsetX(0);
+                setOffsetY(8);
+                setScalePct(92);
+              }}
             >
-              {selfieUrl ? "Change Selfie" : "Upload Selfie"}
+              Reset Position
             </button>
             <button
               type="button"
