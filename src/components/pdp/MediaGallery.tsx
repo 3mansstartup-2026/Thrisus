@@ -1,8 +1,9 @@
 "use client";
 
 import Image from "next/image";
-import { useRef, useState } from "react";
+import { useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { useDialogFocusTrap } from "@/components/layout/useDialogFocusTrap";
+import { VirtualTryOnModal } from "@/components/pdp/VirtualTryOnModal";
 import { IconButton } from "@/components/ui/IconButton";
 import { CloseIcon } from "@/components/ui/icons";
 import { resolvePdpFallbackSlides } from "@/lib/catalog/fallback-media";
@@ -45,6 +46,22 @@ export function MediaGallery({
   const [activeIndex, setActiveIndex] = useState(0);
   const [failedIds, setFailedIds] = useState<Record<string, boolean>>({});
   const [modalMode, setModalMode] = useState<"zoom" | "video" | null>(null);
+  const [tryOnOpen, setTryOnOpen] = useState(false);
+  const [loupeActive, setLoupeActive] = useState(false);
+  const [loupeCoords, setLoupeCoords] = useState<{
+    xPct: number;
+    yPct: number;
+    visible: boolean;
+  }>({ xPct: 50, yPct: 50, visible: true });
+
+  const updateLoupeFromPointer = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (!loupeActive) return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
+    const xPct = Math.max(0, Math.min(100, ((event.clientX - rect.left) / rect.width) * 100));
+    const yPct = Math.max(0, Math.min(100, ((event.clientY - rect.top) / rect.height) * 100));
+    setLoupeCoords({ xPct, yPct, visible: true });
+  };
 
   const fallbackSlides = resolvePdpFallbackSlides({
     slug,
@@ -117,7 +134,12 @@ export function MediaGallery({
       aria-label="Product media gallery"
       data-testid="pdp-media-gallery"
     >
-      <div className="thrisus-pdp-gallery__viewport">
+      <div
+        className="thrisus-pdp-gallery__viewport"
+        onPointerEnter={updateLoupeFromPointer}
+        onPointerMove={updateLoupeFromPointer}
+        onPointerDown={updateLoupeFromPointer}
+      >
         <div
           ref={trackRef}
           className="thrisus-pdp-gallery__track"
@@ -153,7 +175,49 @@ export function MediaGallery({
           <span className="thrisus-product-card__tag">{badgeText}</span>
         ) : null}
 
+        {loupeActive && loupeCoords.visible ? (
+          <div
+            className="thrisus-pdp-loupe-lens"
+            aria-hidden="true"
+            data-testid="pdp-macro-loupe"
+            style={{
+              left: `${loupeCoords.xPct}%`,
+              top: `${loupeCoords.yPct}%`,
+              backgroundImage: `url("${activeModalUrl}")`,
+              backgroundPosition: `${loupeCoords.xPct}% ${loupeCoords.yPct}%`,
+            }}
+          >
+            <span className="thrisus-pdp-loupe-lens__badge">2.5×</span>
+          </div>
+        ) : null}
+
         <div className="thrisus-pdp-gallery__overlays">
+          <button
+            type="button"
+            className="thrisus-pdp-gallery__pill-btn thrisus-pdp-gallery__pill-btn--tryon"
+            onClick={() => {
+              if (document.activeElement instanceof HTMLElement) {
+                returnTriggerRef.current = document.activeElement;
+              }
+              setTryOnOpen(true);
+            }}
+            data-testid="pdp-virtual-tryon-trigger"
+          >
+            ✨ Try On Live
+          </button>
+
+          <button
+            type="button"
+            className={`thrisus-pdp-gallery__pill-btn${
+              loupeActive ? " thrisus-pdp-gallery__pill-btn--active" : ""
+            }`}
+            aria-pressed={loupeActive}
+            onClick={() => setLoupeActive((prev) => !prev)}
+            data-testid="pdp-loupe-toggle"
+          >
+            🔍 2.5× Loupe
+          </button>
+
           <button
             type="button"
             className="thrisus-pdp-gallery__pill-btn"
@@ -251,6 +315,20 @@ export function MediaGallery({
           </div>
         </>
       ) : null}
+
+      <VirtualTryOnModal
+        open={tryOnOpen}
+        onClose={() => {
+          setTryOnOpen(false);
+          const trigger = returnTriggerRef.current;
+          returnTriggerRef.current = null;
+          if (trigger && trigger.isConnected) {
+            requestAnimationFrame(() => trigger.focus());
+          }
+        }}
+        productTitle={title}
+        productImageUrl={activeModalUrl}
+      />
     </section>
   );
 }

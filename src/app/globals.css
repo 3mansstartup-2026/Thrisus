@@ -9825,3 +9825,242 @@ nextjs-portal {
   font-weight: 600;
 }
 
+/* Futuristic Storefront Suite: Virtual Try-On Mirror, 2.5x Macro Loupe, Fabric Extractor, Voice Search */
+.thrisus-pdp-gallery__pill-btn--tryon {
+  background: rgba(45, 14, 69, 0.92);
+  color: #fdd177;
+  border-color: rgba(253, 209, 119, 0.65);
+}
+
+.thrisus-pdp-gallery__pill-btn--active {
+  background: #2d0e45;
+  color: #fdd177;
+  border-color: #c6a365;
+}
+
+.thrisus-pdp-loupe-lens {
+  position: absolute;
+  width: 132px;
+  height: 132px;
+  border-radius: 999px;
+  transform: translate(-50%, -50%);
+  border: 3px solid #c6a365;
+  box-shadow: 0 14px 32px rgba(45, 14, 69, 0.34), inset 0 0 0 2px rgba(253, 209, 119, 0.45);
+  background-repeat: no-repeat;
+  background-size: 250% 250%;
+  background-color: #fcfbf9;
+  pointer-events: none;
+  z-index: 8;
+}
+
+.thrisus-pdp-loupe-lens__badge {
+  position: absolute;
+  bottom: 6px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(45, 14, 69, 0.9);
+  color: #fdd177;
+  font-size: 0.65rem;
+  font-weight: 700;
+}
+
+.thrisus-tryon-modal {
+  max-width: 440px;
+}
+
+.thrisus-tryon-subtitle {
+  margin: 0.15rem 0 0;
+  font-size: 0.78125rem;
+  color: #5c4b6e;
+}
+
+.thrisus-tryon-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  max-height: 360px;
+  border-radius: 0.9375rem;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 25%, #3f1860, #2d0e45);
+  border: 1.5px solid rgba(198, 163, 101, 0.45);
+  display: grid;
+  place-items: center;
+}
+
+.thrisus-tryon-stage__media {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.thrisus-tryon-stage__tint {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.thrisus-tryon-stage__fallback {
+  padding: 1.25rem;
+  text-align: center;
+  color: #fcfbf9;
+  display: grid;
+  gap: 0.75rem;
+  justify-items: center;
+  z-index: 2;
+}
+
+.thrisus-tryon-stage__fallback-title {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.thrisus-tryon-overlay-piece {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 46%;
+  max-width: 190px;
+  aspect-ratio: 4 / 5;
+  object-fit: contain;
+  pointer-events: none;
+  filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.35));
+  z-index: 3;
+}
+
+.thrisus-tryon-controls {
+  margin-top: 0.75rem;
+  display: grid;
+  gap: 0.65rem;
+}
+
+.thrisus-tryon-lighting {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.4rem;
+}
+
+.thrisus-tryon-lighting__btn {
+  min-height: var(--thrisus-touch-min);
+  padding: 0.35rem 0.5rem;
+  border-radius: 0.6875rem;
+  border: 1px solid rgba(198, 163, 101, 0.4);
+  background: #fcfbf9;
+  color: #2d0e45;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.thrisus-tryon-lighting__btn--active {
+  background: #2d0e45;
+  color: #fdd177;
+  border-color: #2d0e45;
+}
+
+.thrisus-tryon-slider {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  align-items: center;
+  gap: 0.65rem;
+  font-size: 0.78125rem;
+  font-weight: 600;
+  color: #2d0e45;
+}
+
+.thrisus-tryon-slider input[type="range"] {
+  width: 100%;
+  accent-color: #2d0e45;
+}
+
+.thrisus-tryon-actions,
+.thrisus-tryon-share-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.55rem;
+}
+
+.thrisus-tryon-upload-btn,
+.thrisus-tryon-capture-btn {
+  min-height: var(--thrisus-touch-min);
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.75rem;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  cursor: pointer;
+}
+
+.thrisus-tryon-upload-btn {
+  background: #fcfbf9;
+  color: #2d0e45;
+  border: 1px solid #c6a365;
+}
+
+.thrisus-tryon-capture-btn {
+  background: #2d0e45;
+  color: #fdd177;
+  border: 1px solid #2d0e45;
+}
+
+.thrisus-pdp-matcher__tip {
+  margin: 0.25rem 0 0;
+  font-size: 0.75rem;
+  opacity: 0.92;
+}
+
+.thrisus-pdp-matcher__upload-row {
+  margin-top: 0.75rem;
+  display: grid;
+  gap: 0.45rem;
+}
+
+.thrisus-pdp-matcher__upload-btn {
+  width: 100%;
+  min-height: var(--thrisus-touch-min);
+  padding: 0.5rem 0.9rem;
+  border-radius: 0.75rem;
+  border: 1px dashed #c6a365;
+  background: #fcfbf9;
+  color: #2d0e45;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.thrisus-search-drawer__voice {
+  min-width: var(--thrisus-touch-min);
+  min-height: var(--thrisus-touch-min);
+  border-radius: 0.625rem;
+  border: 1px solid rgba(198, 163, 101, 0.4);
+  background: #fcfbf9;
+  color: #2d0e45;
+  font-size: 1rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.thrisus-search-drawer__voice--active {
+  background: #2d0e45;
+  color: #fdd177;
+  border-color: #fdd177;
+}
+
+.thrisus-search-drawer__voice-hint {
+  margin: 0.35rem 0 0;
+  font-size: 0.78125rem;
+  font-weight: 600;
+  color: #2d0e45;
+}
+
+
