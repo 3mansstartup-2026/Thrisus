@@ -1,6 +1,7 @@
 import { AdminDeniedView } from "@/components/admin/AdminDeniedView";
 import { AdminLogisticsWorkspace } from "@/components/admin/AdminLogisticsWorkspace";
 import { requireAdminPageAccess } from "@/lib/admin/guards";
+import { canRoleAccessAdminOrders } from "@/lib/admin/order-operations-schemas";
 import { hasAdminPermission } from "@/lib/admin/permissions";
 import { listAdminShippingOverview } from "@/lib/shipping/service";
 
@@ -17,7 +18,7 @@ export default async function AdminShippingPage() {
     );
   }
 
-  if (access.staffRole === "catalog_manager") {
+  if (!canRoleAccessAdminOrders(access.staffRole)) {
     return (
       <AdminDeniedView
         staffRole={access.staffRole}

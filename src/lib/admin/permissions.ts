@@ -5,6 +5,7 @@ export const STAFF_ROLES = [
   "catalog_manager",
   "fulfillment",
   "support",
+  "digital_marketing",
 ] as const;
 
 export type AdminPermission =
@@ -68,6 +69,14 @@ export const ROLE_PERMISSION_MATRIX: Record<
     "reviews_moderate",
     "audit_read_own",
   ],
+  digital_marketing: [
+    "admin_access",
+    "catalog_read",
+    "catalog_write",
+    "promotions_write",
+    "reviews_moderate",
+    "audit_read_own",
+  ],
 };
 
 export const ROLE_LABELS: Record<StaffRole, string> = {
@@ -75,6 +84,7 @@ export const ROLE_LABELS: Record<StaffRole, string> = {
   catalog_manager: "Catalog Manager",
   fulfillment: "Fulfillment",
   support: "Support",
+  digital_marketing: "Digital Marketing",
 };
 
 export function hasAdminPermission(

@@ -18,6 +18,7 @@ import {
 } from "@/lib/orders/state-machine";
 import { getShipmentStatusMeta } from "@/lib/shipping/state-machine";
 import type { StaffRole } from "@/types/database.types";
+import { isHighValueCodOrder } from "@/lib/orders/gst-invoice";
 
 export interface AdminOrdersWorkspaceProps {
   initialResult: AdminOrderListResultDTO;
@@ -562,6 +563,18 @@ export function AdminOrdersWorkspace({
                       >
                         {ord.paymentMethod.toUpperCase()}: {pMeta.label}
                       </span>
+                      {isHighValueCodOrder({
+                        paymentMethod: ord.paymentMethod,
+                        paymentStatus: ord.paymentStatus,
+                        totalPaise: ord.totalPaise,
+                      }) ? (
+                        <span
+                          className="thrisus-status-badge thrisus-status-badge--warning"
+                          data-testid={`admin-cod-risk-badge-${ord.orderNumber}`}
+                        >
+                          Verify COD via Call / WhatsApp
+                        </span>
+                      ) : null}
                       <span
                         className={`thrisus-status-badge thrisus-status-badge--${
                           sMeta?.tone ?? "neutral"
@@ -682,6 +695,19 @@ export function AdminOrdersWorkspace({
                               style={{ marginTop: "0.25rem" }}
                             >
                               Needs Review
+                            </span>
+                          ) : null}
+                          {isHighValueCodOrder({
+                            paymentMethod: ord.paymentMethod,
+                            paymentStatus: ord.paymentStatus,
+                            totalPaise: ord.totalPaise,
+                          }) ? (
+                            <span
+                              className="thrisus-status-badge thrisus-status-badge--warning"
+                              style={{ marginTop: "0.25rem" }}
+                              data-testid={`admin-cod-risk-badge-${ord.orderNumber}`}
+                            >
+                              Verify COD via Call / WhatsApp
                             </span>
                           ) : null}
                         </td>

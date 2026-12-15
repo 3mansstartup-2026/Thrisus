@@ -876,3 +876,434 @@
     padding: 1rem;
   }
 }
+
+/* ==========================================================================
+ * Redefined 2-Column 780px Jewelry & Media Studio Drawer
+ * ========================================================================== */
+
+.thrisus-studio-drawer--wide {
+  width: min(780px, 100vw);
+  max-width: 780px;
+}
+
+.thrisus-studio-drawer *,
+.thrisus-studio-drawer *::before,
+.thrisus-studio-drawer *::after {
+  box-sizing: border-box;
+}
+
+.thrisus-studio-drawer .thrisus-studio-col,
+.thrisus-studio-drawer .thrisus-studio-form-row,
+.thrisus-studio-drawer .thrisus-studio-field,
+.thrisus-studio-drawer .thrisus-studio-media-panel {
+  min-width: 0;
+}
+
+.thrisus-studio-drawer input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+.thrisus-studio-drawer select,
+.thrisus-studio-drawer textarea {
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.thrisus-studio-drawer__footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.625rem;
+  padding: 0.875rem 1.25rem;
+  background: #fcfbf9;
+  border-top: 1px solid rgba(121, 89, 5, 0.16);
+}
+
+.thrisus-studio-2col {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.thrisus-studio-col {
+  display: grid;
+  gap: 0.875rem;
+  min-width: 0;
+}
+
+.thrisus-studio-media-panel {
+  background: #fdf9f2;
+  border: 1px solid rgba(121, 89, 5, 0.22);
+  border-radius: 1rem;
+  padding: 0.875rem;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.thrisus-studio-media-panel__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.thrisus-studio-media-panel__head h3,
+.thrisus-studio-media-panel__head h4 {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: #250045;
+}
+
+.thrisus-studio-status-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.thrisus-studio-status-pill {
+  flex: 1 1 0;
+  min-height: 40px;
+  padding: 0.45rem 0.75rem;
+  border-radius: 999px;
+  border: 1px solid rgba(37, 0, 69, 0.2);
+  background: #ffffff;
+  color: #3b1a5a;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 180ms ease;
+}
+
+.thrisus-studio-status-pill--active {
+  background: #250045;
+  border-color: #250045;
+  color: #fdd177;
+  box-shadow: 0 4px 12px rgba(37, 0, 69, 0.2);
+}
+
+.thrisus-studio-dropzone {
+  position: relative;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  gap: 0.35rem;
+  padding: 1rem 0.875rem;
+  border-radius: 0.875rem;
+  border: 1.5px dashed rgba(121, 89, 5, 0.42);
+  background: #ffffff;
+  color: #3b1a5a;
+  cursor: pointer;
+  transition: border-color 180ms ease, background-color 180ms ease;
+}
+
+.thrisus-studio-dropzone--active,
+.thrisus-studio-dropzone:hover {
+  border-color: #250045;
+  background: rgba(253, 209, 119, 0.14);
+}
+
+.thrisus-studio-dropzone input[type="file"] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.thrisus-studio-dropzone strong {
+  font-size: 0.8125rem;
+  color: #250045;
+}
+
+.thrisus-studio-dropzone span {
+  font-size: 0.75rem;
+  color: #6b5d73;
+}
+
+.thrisus-studio-photo-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.625rem;
+}
+
+.thrisus-studio-photo-card {
+  background: #ffffff;
+  border: 1px solid rgba(121, 89, 5, 0.22);
+  border-radius: 0.75rem;
+  overflow: hidden;
+  display: grid;
+  gap: 0.4rem;
+  padding: 0.45rem;
+}
+
+.thrisus-studio-photo-card__frame {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  border-radius: 0.5rem;
+  overflow: hidden;
+  background: #f5f0f9;
+}
+
+.thrisus-studio-photo-card__frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.thrisus-studio-hero-badge {
+  position: absolute;
+  top: 0.35rem;
+  left: 0.35rem;
+  padding: 0.18rem 0.5rem;
+  border-radius: 999px;
+  background: #250045;
+  color: #fdd177;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  border: 1px solid rgba(253, 209, 119, 0.45);
+}
+
+.thrisus-studio-photo-card__actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem;
+}
+
+.thrisus-studio-mini-btn {
+  padding: 0.25rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid rgba(37, 0, 69, 0.2);
+  background: #fdf9f2;
+  color: #250045;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.thrisus-studio-mini-btn--danger {
+  border-color: rgba(180, 35, 24, 0.25);
+  color: #b42318;
+  background: #fff5f5;
+}
+
+.thrisus-studio-photo-card input[type="text"] {
+  width: 100%;
+  padding: 0.3rem 0.45rem;
+  border-radius: 0.45rem;
+  border: 1px solid rgba(37, 0, 69, 0.16);
+  font-size: 0.72rem;
+  background: #fcfbf9;
+}
+
+.thrisus-studio-reel-frame {
+  width: 100%;
+  max-width: 190px;
+  margin: 0 auto;
+  aspect-ratio: 9 / 16;
+  border-radius: 0.875rem;
+  overflow: hidden;
+  border: 1.5px solid rgba(121, 89, 5, 0.35);
+  background: #1e0836;
+  position: relative;
+}
+
+.thrisus-studio-reel-frame video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.thrisus-studio-reel-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #fdd177, #f4c158);
+  color: #250045;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.thrisus-studio-progress {
+  height: 6px;
+  width: 100%;
+  border-radius: 999px;
+  background: rgba(37, 0, 69, 0.12);
+  overflow: hidden;
+}
+
+.thrisus-studio-progress__bar {
+  height: 100%;
+  background: linear-gradient(90deg, #250045, #795905, #fdd177);
+  transition: width 220ms ease;
+}
+
+@media (max-width: 820px) {
+  .thrisus-studio-2col {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ==========================================================================
+ * Printable HSN 7117 GST Tax Invoice (@media print ready)
+ * ========================================================================== */
+
+.thrisus-invoice-page {
+  max-width: 900px;
+  margin: 0 auto;
+  display: grid;
+  gap: 1rem;
+}
+
+.thrisus-invoice-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.thrisus-invoice-sheet {
+  background: #ffffff;
+  border: 1px solid rgba(121, 89, 5, 0.24);
+  border-radius: 1rem;
+  padding: 2rem;
+  display: grid;
+  gap: 1.5rem;
+  color: #250045;
+}
+
+.thrisus-invoice-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 1.25rem;
+  border-bottom: 2px solid #250045;
+  padding-bottom: 1rem;
+}
+
+.thrisus-invoice-header h1 {
+  margin: 0.25rem 0;
+  font-family: var(--font-display, Georgia, serif);
+  font-size: 1.5rem;
+  letter-spacing: 0.04em;
+}
+
+.thrisus-invoice-header p {
+  margin: 0.2rem 0;
+  font-size: 0.875rem;
+}
+
+.thrisus-invoice-meta {
+  display: grid;
+  gap: 0.4rem;
+  text-align: right;
+  font-size: 0.85rem;
+}
+
+.thrisus-invoice-meta span {
+  display: block;
+  color: #6b5d73;
+  font-size: 0.75rem;
+}
+
+.thrisus-invoice-parties {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+  padding: 1rem;
+  background: #fdf9f2;
+  border-radius: 0.75rem;
+  border: 1px solid rgba(121, 89, 5, 0.16);
+}
+
+.thrisus-invoice-parties h2 {
+  margin: 0 0 0.45rem;
+  font-size: 0.8125rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #795905;
+}
+
+.thrisus-invoice-parties p {
+  margin: 0.2rem 0;
+  font-size: 0.875rem;
+}
+
+.thrisus-invoice-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.thrisus-invoice-table th,
+.thrisus-invoice-table td {
+  padding: 0.65rem 0.75rem;
+  border-bottom: 1px solid rgba(37, 0, 69, 0.12);
+  text-align: left;
+}
+
+.thrisus-invoice-table th {
+  background: #f5f0f9;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #3b1a5a;
+}
+
+.thrisus-invoice-summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(240px, 320px);
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.thrisus-invoice-totals {
+  margin: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.thrisus-invoice-totals > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 0.9rem;
+}
+
+.thrisus-invoice-totals__grand {
+  padding-top: 0.6rem;
+  border-top: 2px solid #250045;
+  font-weight: 700;
+  font-size: 1.05rem !important;
+}
+
+@media print {
+  .thrisus-no-print,
+  .thrisus-cmd-rail,
+  .thrisus-cmd-topbar,
+  .thrisus-cmd-backdrop {
+    display: none !important;
+  }
+
+  .thrisus-cmd-shell {
+    display: block !important;
+    background: #ffffff !important;
+  }
+
+  .thrisus-cmd-main {
+    padding: 0 !important;
+  }
+
+  .thrisus-invoice-sheet {
+    border: none !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+  }
+}

@@ -43,7 +43,12 @@ export type CodReconciliationStatus =
   | "mismatch"
   | "missing_collection";
 
-export type StaffRole = "owner" | "catalog_manager" | "fulfillment" | "support";
+export type StaffRole =
+  | "owner"
+  | "catalog_manager"
+  | "fulfillment"
+  | "support"
+  | "digital_marketing";
 export type CatalogStatus = "draft" | "active" | "archived";
 export type ImageRole = "hero" | "detail" | "lifestyle";
 export type ProductOccasion = "bridal" | "festive" | "daily";
@@ -1182,6 +1187,7 @@ export type Database = {
           body: string;
           created_at: string;
           id: string;
+          is_featured: boolean;
           moderated_at: string | null;
           moderated_by: string | null;
           moderation_notes: string | null;
@@ -1199,6 +1205,7 @@ export type Database = {
           body: string;
           created_at?: string;
           id?: string;
+          is_featured?: boolean;
           moderated_at?: string | null;
           moderated_by?: string | null;
           moderation_notes?: string | null;
@@ -1216,6 +1223,7 @@ export type Database = {
           body?: string;
           created_at?: string;
           id?: string;
+          is_featured?: boolean;
           moderated_at?: string | null;
           moderated_by?: string | null;
           moderation_notes?: string | null;
