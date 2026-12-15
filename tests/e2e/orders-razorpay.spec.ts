@@ -22,6 +22,7 @@ async function addBangleToBagAndGoToCheckout(page: import("@playwright/test").Pa
   });
   expect(addRes.status()).toBe(200);
   await page.goto("/checkout");
+  await page.getByTestId("checkout-step1-next").click();
   await expect(page.getByTestId("checkout-address-form")).toBeVisible();
 }
 
@@ -44,10 +45,10 @@ for (const vp of [
     await page.setViewportSize({ width: vp.width, height: vp.height });
     await addBangleToBagAndGoToCheckout(page);
     await fillValidCheckoutAddress(page, "600001");
-    await page.getByTestId("checkout-method-cod").check();
     await page.getByTestId("checkout-calculate-quote").click();
 
     await expect(page.getByTestId("checkout-quote-summary")).toBeVisible();
+    await page.getByTestId("checkout-method-cod").check();
     await expect(page.getByTestId("quote-cod-fee")).toContainText("₹49");
     await expect(page.getByTestId("quote-total")).toContainText("₹1,548");
 
@@ -87,10 +88,10 @@ test("Razorpay test-mode payment handles failure, cancel, retry, signature valid
   await page.setViewportSize({ width: 390, height: 844 });
   await addBangleToBagAndGoToCheckout(page);
   await fillValidCheckoutAddress(page, "600001");
-  await page.getByTestId("checkout-method-prepaid").check();
   await page.getByTestId("checkout-calculate-quote").click();
 
   await expect(page.getByTestId("checkout-quote-summary")).toBeVisible();
+  await page.getByTestId("checkout-method-prepaid").check();
   await expect(page.getByTestId("quote-total")).toContainText("₹1,499");
 
   await page.getByTestId("checkout-pay-razorpay-btn").click();
