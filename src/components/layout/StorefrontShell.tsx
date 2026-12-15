@@ -58,6 +58,7 @@ export interface StorefrontShellProps {
   bagCount?: number;
   wishlistCount?: number;
   fullBleed?: boolean;
+  announcementMessage?: string;
 }
 
 function buildQuickAddKey(): string {
@@ -80,6 +81,7 @@ function PersistentStorefrontChrome({
   bagCount = 0,
   wishlistCount = 0,
   fullBleed = false,
+  announcementMessage,
 }: StorefrontShellProps) {
   const pathname = usePathname();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -206,7 +208,7 @@ function PersistentStorefrontChrome({
           Skip to main content
         </a>
 
-        <AnnouncementBar />
+        <AnnouncementBar message={announcementMessage} />
 
         <Header
           isMenuOpen={isMenuOpen}
@@ -247,7 +249,13 @@ function PersistentStorefrontChrome({
  * Root-mounted persistent storefront shell so Header and MobileBottomNav stay
  * mounted across client route transitions, bypassing `/admin` and `/products/*`.
  */
-export function StorefrontRootShell({ children }: { children: ReactNode }) {
+export function StorefrontRootShell({
+  children,
+  announcementMessage,
+}: {
+  children: ReactNode;
+  announcementMessage?: string;
+}) {
   const pathname = usePathname();
   const [config, setConfig] = useState<StorefrontShellConfig>({});
 
@@ -288,6 +296,7 @@ export function StorefrontRootShell({ children }: { children: ReactNode }) {
         fullBleed={resolvedFullBleed}
         bagCount={config.bagCount ?? 0}
         wishlistCount={config.wishlistCount ?? 0}
+        announcementMessage={announcementMessage}
       >
         {children}
       </PersistentStorefrontChrome>
