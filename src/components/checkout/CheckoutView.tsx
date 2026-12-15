@@ -921,7 +921,7 @@ export function CheckoutView({
             data-testid="checkout-promo-input"
           />
           <div className="thrisus-cart-promo__pills" style={{ marginTop: "0.4rem" }}>
-            {(["FESTIVE10", "PREPAID5"] as const).map((code) => (
+            {(["UPI5", "ROYAL500", "FIRST10"] as const).map((code) => (
               <button
                 key={code}
                 type="button"
@@ -968,6 +968,19 @@ export function CheckoutView({
                 <span className="thrisus-address-card__lines">
                   Eligible across all serviceable PIN codes • ₹0 COD handling fee
                 </span>
+                <button
+                  type="button"
+                  className="thrisus-checkout-upi-nudge"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    setPaymentMethod("prepaid");
+                    setPromoCode("UPI5");
+                    resetQuoteAndOrderState();
+                  }}
+                  data-testid="checkout-upi-nudge"
+                >
+                  Save extra 5% on Prepaid UPI with code UPI5 — instant confirmation
+                </button>
               </span>
             </label>
 
