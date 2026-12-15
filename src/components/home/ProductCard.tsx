@@ -174,10 +174,26 @@ export function ProductCard({
         </div>
 
         <div className="thrisus-product-card__footer thrisus-product-card__footer--dual">
+          {product.inStock ? (
+            <Button
+              type="button"
+              variant="primary"
+              size="sm"
+              fullWidth
+              disabled={buyingNow}
+              onClick={() => void handleBuyNow()}
+              className="thrisus-product-card__buy-btn"
+              aria-label={`Buy ${product.title} now`}
+              data-testid={buyNowTestId}
+            >
+              <span>{buyingNow ? "Opening..." : "Buy Now"}</span>
+            </Button>
+          ) : null}
           <Button
             type="button"
             variant={product.inStock ? "secondary" : "ghost"}
             size="sm"
+            fullWidth
             disabled={!product.inStock}
             onClick={handleQuickAdd}
             className="thrisus-product-card__bag-btn"
@@ -188,29 +204,15 @@ export function ProductCard({
             }
             data-testid={addTestId}
           >
-            {product.inStock ? <BagIcon width={13} height={13} /> : null}
+            {product.inStock ? <BagIcon width={14} height={14} /> : null}
             <span>
               {!product.inStock
-                ? "Sold Out"
+                ? "Out of Stock"
                 : justAdded
                   ? "Added ✓"
-                  : "+ Bag"}
+                  : "Add to Bag"}
             </span>
           </Button>
-          {product.inStock ? (
-            <Button
-              type="button"
-              variant="primary"
-              size="sm"
-              disabled={buyingNow}
-              onClick={() => void handleBuyNow()}
-              className="thrisus-product-card__buy-btn"
-              aria-label={`Buy ${product.title} now`}
-              data-testid={buyNowTestId}
-            >
-              <span>{buyingNow ? "Opening..." : "Buy Now"}</span>
-            </Button>
-          ) : null}
         </div>
       </div>
     </article>

@@ -458,7 +458,7 @@ textarea {
   position: sticky;
   top: 0;
   z-index: var(--thrisus-z-header);
-  background: rgba(253, 249, 242, 0.95);
+  background: rgba(252, 251, 249, 0.96);
   backdrop-filter: blur(24px);
   -webkit-backdrop-filter: blur(24px);
   border-bottom: 1px solid rgba(230, 226, 219, 0.65);
@@ -2330,15 +2330,17 @@ textarea {
 }
 
 .thrisus-product-card__price {
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 700;
   color: #2d0e45;
+  flex-shrink: 0;
 }
 
 .thrisus-product-card__mrp {
-  font-size: 11px;
+  font-size: 10.5px;
   color: var(--thrisus-ink-muted);
   text-decoration: line-through;
+  flex-shrink: 0;
 }
 
 .thrisus-product-card__discount {
@@ -2346,9 +2348,11 @@ textarea {
   border-radius: 4px;
   background: rgba(198, 163, 101, 0.16);
   color: #795905;
-  font-size: 10px;
+  font-size: 9.5px;
   font-weight: 700;
   line-height: 1.1;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .thrisus-product-card__footer {
@@ -9231,43 +9235,55 @@ textarea {
 
 .thrisus-product-card__footer--dual {
   display: flex;
-  align-items: center;
+  flex-direction: column;
   gap: 6px;
-}
-
-.thrisus-product-card__bag-btn {
-  flex: 0 0 auto;
-  min-height: var(--thrisus-touch-min);
-  padding-inline: 10px !important;
-  font-size: 11.5px !important;
-  white-space: nowrap;
-  border-color: rgba(45, 14, 69, 0.28) !important;
+  width: 100%;
 }
 
 .thrisus-product-card__buy-btn {
-  flex: 1 1 0;
-  min-width: 0;
+  width: 100%;
   min-height: var(--thrisus-touch-min);
-  padding-inline: 8px !important;
-  font-size: 12px !important;
+  padding-inline: 10px !important;
+  font-size: 12.5px !important;
   font-weight: 600 !important;
   white-space: nowrap;
   background: #2d0e45 !important;
+  color: #ffffff !important;
 }
 
-nextjs-portal {
-  bottom: 84px !important;
+.thrisus-product-card__bag-btn {
+  width: 100%;
+  min-height: var(--thrisus-touch-min);
+  padding-inline: 10px !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  white-space: nowrap;
+  background: #ffffff !important;
+  color: #2d0e45 !important;
+  border: 1px solid #2d0e45 !important;
 }
 
 .thrisus-pdp-buybar__actions {
   display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  flex-shrink: 0;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1 1 auto;
+  min-width: 148px;
+}
+
+.thrisus-pdp-buybar__actions .thrisus-pdp-buybar__cta {
+  width: 100%;
+  min-height: var(--thrisus-touch-min);
+  font-size: 12.5px;
+  font-weight: 600;
 }
 
 .thrisus-pdp-buybar__cta--outline {
-  background: #fdf9f2;
-  color: #250045;
-  border: 1.5px solid #250045;
+  background: #ffffff;
+  color: #2d0e45;
+  border: 1.5px solid #2d0e45;
+}
+
+nextjs-portal {
+  bottom: 84px !important;
 }

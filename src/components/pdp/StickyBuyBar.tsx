@@ -58,6 +58,19 @@ export function StickyBuyBar({
       </div>
 
       <div className="thrisus-pdp-buybar__actions">
+        {inStock && onBuyNow ? (
+          <button
+            type="button"
+            disabled={buyingNow}
+            onClick={onBuyNow}
+            aria-label={`Buy ${productTitle} now`}
+            className="thrisus-pdp-buybar__cta"
+            data-testid="pdp-buy-now"
+          >
+            {buyingNow ? "OPENING..." : "BUY NOW"}
+          </button>
+        ) : null}
+
         <button
           type="button"
           disabled={!inStock}
@@ -72,19 +85,6 @@ export function StickyBuyBar({
         >
           {!inStock ? "OUT OF STOCK" : justAdded ? "ADDED ✓" : "ADD TO BAG"}
         </button>
-
-        {inStock && onBuyNow ? (
-          <button
-            type="button"
-            disabled={buyingNow}
-            onClick={onBuyNow}
-            aria-label={`Buy ${productTitle} now`}
-            className="thrisus-pdp-buybar__cta"
-            data-testid="pdp-buy-now"
-          >
-            {buyingNow ? "OPENING..." : "BUY NOW"}
-          </button>
-        ) : null}
       </div>
     </div>
   );
