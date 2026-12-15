@@ -1,11 +1,18 @@
 import { describe, expect, it } from "vitest";
 import {
+  buildGallerySlides,
+  clampPinchScale,
   clampZoomPan,
+  computeFocalZoomPan,
   extractTransparentJewelryCutoutFromPixels,
 } from "../../src/lib/catalog/jewelry-cutout";
 
-describe("PDP draggable zoom & jewelry cutout", () => {
-  it("clamps zoomed pan offsets to image bounds and resets at 1x", () => {
+describe("PDP draggable zoom, pinch, swipeable video & jewelry cutout", () => {
+  it("clamps zoomed pan offsets to image bounds and pinch scale between 1x and 4x", () => {
+    expect(clampPinchScale(0.5)).toBe(1);
+    expect(clampPinchScale(2.47)).toBe(2.47);
+    expect(clampPinchScale(7.2)).toBe(4);
+
     expect(clampZoomPan({ x: 120, y: -90, scale: 1 }, { width: 300, height: 375 })).toEqual({
       x: 0,
       y: 0,
@@ -19,8 +26,29 @@ describe("PDP draggable zoom & jewelry cutout", () => {
       scale: 2,
     });
 
-    // Scale clamps at 3.5x
-    expect(clampZoomPan({ x: 0, y: 0, scale: 6 }, { width: 300, height: 375 }).scale).toBe(3.5);
+    // Focal double-tap zoom at 2.5x centers around tap point within clamped bounds
+    const focal = computeFocalZoomPan({
+      targetScale: 2.5,
+      tapX: 280,
+      tapY: 100,
+      rect: { left: 0, top: 0, width: 360, height: 450 },
+    });
+    expect(focal.scale).toBe(2.5);
+    expect(focal.x).toBeLessThan(0);
+    expect(focal.y).toBeGreaterThan(0);
+  });
+
+  it("places Sparkle Video as Slide 1 right after Primary Studio Photo in unified gallery slides", () => {
+    const slides = buildGallerySlides({
+      title: "Royal Bridal Choker",
+      sparkleVideoUrl: "https://cdn.example.com/reel.mp4",
+      photoSlides: [
+        { id: "p1", url: "/p1.jpg", alt: "Front", caption: "Front" },
+        { id: "p2", url: "/p2.jpg", alt: "Detail", caption: "Detail" },
+      ],
+    });
+    expect(slides.map((s) => s.kind)).toEqual(["image", "video", "image"]);
+    expect(slides[1]?.videoUrl).toBe("https://cdn.example.com/reel.mp4");
   });
 
   it("keys edge-connected studio backdrop pixels to transparent while preserving interior gold jewelry", () => {
@@ -28,7 +56,6 @@ describe("PDP draggable zoom & jewelry cutout", () => {
     const height = 5;
     const rgba = new Uint8ClampedArray(width * height * 4);
 
-    // Fill 5x5 with warm ivory studio backdrop (#F2EADF)
     for (let i = 0; i < width * height; i++) {
       rgba[i * 4] = 242;
       rgba[i * 4 + 1] = 234;
@@ -36,7 +63,6 @@ describe("PDP draggable zoom & jewelry cutout", () => {
       rgba[i * 4 + 3] = 255;
     }
 
-    // Center pixel (2, 2) is rich antique gold (#B8860B)
     const centerIdx = (2 * width + 2) * 4;
     rgba[centerIdx] = 184;
     rgba[centerIdx + 1] = 134;
@@ -44,9 +70,7 @@ describe("PDP draggable zoom & jewelry cutout", () => {
     rgba[centerIdx + 3] = 255;
 
     const keyed = extractTransparentJewelryCutoutFromPixels(rgba, width, height);
-    // Corner border pixel should be transparent
     expect(keyed[3]).toBe(0);
-    // Center gold pixel should remain opaque
     expect(keyed[centerIdx + 3]).toBe(255);
   });
 });

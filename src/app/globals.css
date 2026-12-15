@@ -10155,4 +10155,229 @@ nextjs-portal {
   color: #2d0e45;
 }
 
+/* Swipeable Sparkle Video Slide & Amazon-Style Full-Screen Zoom */
+.thrisus-pdp-gallery__video-slide {
+  background: #1e0836;
+}
+
+.thrisus-pdp-gallery__video-el {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.thrisus-pdp-reel-player {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.thrisus-pdp-reel-player__img {
+  transition: transform 6s ease-in-out;
+}
+
+@keyframes thrisusReelShimmer {
+  0% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: scale(1.08) translate3d(-1.5%, -1.5%, 0);
+  }
+  100% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+}
+
+.thrisus-pdp-reel-player__img--playing {
+  animation: thrisusReelShimmer 7s ease-in-out infinite;
+}
+
+.thrisus-pdp-reel-player__scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(30, 8, 54, 0.38) 0%, transparent 45%, rgba(30, 8, 54, 0.48) 100%);
+  pointer-events: none;
+}
+
+.thrisus-pdp-reel-player__badge {
+  position: absolute;
+  top: 0.75rem;
+  left: 0.75rem;
+  right: 0.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  background: rgba(45, 14, 69, 0.85);
+  border: 1px solid rgba(253, 209, 119, 0.5);
+  color: #fdd177;
+  font-size: 0.75rem;
+  font-weight: 700;
+  z-index: 3;
+}
+
+.thrisus-pdp-reel-player__toggle {
+  min-height: 32px;
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  border: 1px solid #fdd177;
+  background: #fdd177;
+  color: #2d0e45;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.thrisus-pdp-gallery__video-dot {
+  width: 1.375rem;
+  height: 1.375rem;
+  border-radius: 999px;
+  background: #f5f0f9;
+  color: #2d0e45;
+  border: 1px solid rgba(198, 163, 101, 0.55);
+  font-size: 0.62rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.thrisus-pdp-gallery__dot-btn--active .thrisus-pdp-gallery__video-dot {
+  background: #2d0e45;
+  color: #fdd177;
+  border-color: #2d0e45;
+}
+
+.thrisus-amazon-zoom-modal {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  z-index: var(--thrisus-z-drawer);
+  background: #fcfbf9;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.thrisus-amazon-zoom-modal__topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.65rem 1rem;
+  background: #ffffff;
+  border-bottom: 1px solid rgba(198, 163, 101, 0.28);
+  flex-shrink: 0;
+}
+
+.thrisus-amazon-zoom-modal__meta {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-width: 0;
+}
+
+.thrisus-amazon-zoom-modal__count {
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  background: #2d0e45;
+  color: #fdd177;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.thrisus-amazon-zoom-modal__hint {
+  font-size: 0.78125rem;
+  color: #5c4b6e;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.thrisus-amazon-zoom-modal__stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: #ffffff;
+  touch-action: none;
+  user-select: none;
+  cursor: zoom-in;
+}
+
+.thrisus-amazon-zoom-modal__stage--pannable {
+  cursor: grab;
+}
+
+.thrisus-amazon-zoom-modal__stage--pannable:active {
+  cursor: grabbing;
+}
+
+.thrisus-amazon-zoom-modal__img {
+  object-fit: contain;
+  display: block;
+}
+
+.thrisus-amazon-zoom-modal__footer {
+  flex-shrink: 0;
+  padding: 0.65rem 1rem calc(0.75rem + env(safe-area-inset-bottom, 0px));
+  background: #ffffff;
+  border-top: 1px solid rgba(198, 163, 101, 0.28);
+  display: grid;
+  gap: 0.6rem;
+}
+
+.thrisus-amazon-zoom-modal__thumbs {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  overflow-x: auto;
+  padding-bottom: 0.15rem;
+}
+
+.thrisus-amazon-zoom-thumb {
+  position: relative;
+  width: 52px;
+  height: 64px;
+  padding: 0;
+  border-radius: 0.5rem;
+  overflow: hidden;
+  border: 2px solid rgba(198, 163, 101, 0.35);
+  background: #fcfbf9;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.thrisus-amazon-zoom-thumb--active {
+  border-color: #2d0e45;
+  box-shadow: 0 0 0 2px #fdd177;
+}
+
+.thrisus-amazon-zoom-thumb__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.thrisus-amazon-zoom-thumb__play {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(45, 14, 69, 0.48);
+  color: #fdd177;
+  font-size: 0.9rem;
+}
+
+
 

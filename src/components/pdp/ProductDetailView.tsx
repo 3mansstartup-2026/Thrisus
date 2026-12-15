@@ -150,6 +150,7 @@ export function ProductDetailView({
                 categoryName={product.categoryName}
                 images={product.images}
                 badgeText={badgeText}
+                sparkleVideoUrl={product.sparkleVideoUrl ?? null}
               />
             </div>
 
