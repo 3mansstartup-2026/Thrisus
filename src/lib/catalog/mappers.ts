@@ -9,7 +9,7 @@ import type {
   PublicProductDetailDTO,
   PublicProductImageDTO,
   PublicProductVariantDTO,
-} from "./types";
+} from "./types.ts";
 import { partitionProductImages } from "./cutout-contract.ts";
 
 export interface RawCategoryRow {
