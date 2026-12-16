@@ -151,6 +151,7 @@ export function ProductDetailView({
                 images={product.images}
                 badgeText={badgeText}
                 sparkleVideoUrl={product.sparkleVideoUrl ?? null}
+                cutoutImageUrl={product.cutoutImageUrl ?? null}
               />
             </div>
 

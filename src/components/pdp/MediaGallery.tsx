@@ -27,6 +27,7 @@ export interface MediaGalleryProps {
   images: readonly PublicProductImageDTO[];
   badgeText: string | null;
   sparkleVideoUrl?: string | null;
+  cutoutImageUrl?: string | null;
 }
 
 /**
@@ -44,6 +45,7 @@ export function MediaGallery({
   images,
   badgeText,
   sparkleVideoUrl = null,
+  cutoutImageUrl = null,
 }: MediaGalleryProps) {
   const trackRef = useRef<HTMLDivElement>(null);
   const zoomDialogRef = useRef<HTMLDivElement>(null);
@@ -558,6 +560,7 @@ export function MediaGallery({
         }}
         productTitle={title}
         productImageUrl={primaryPhotoUrl}
+        cutoutImageUrl={cutoutImageUrl}
       />
     </section>
   );

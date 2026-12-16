@@ -10,6 +10,7 @@ import {
 import { useDialogFocusTrap } from "@/components/layout/useDialogFocusTrap";
 import { IconButton } from "@/components/ui/IconButton";
 import { CloseIcon } from "@/components/ui/icons";
+import { resolveTryOnCutoutSource } from "@/lib/catalog/cutout-contract";
 import { getTransparentJewelryCutout } from "@/lib/catalog/jewelry-cutout";
 import { clampTryOnOverlay } from "@/lib/catalog/tryon-overlay";
 
@@ -44,6 +45,7 @@ export interface VirtualTryOnModalProps {
   onClose: () => void;
   productTitle: string;
   productImageUrl: string;
+  cutoutImageUrl?: string | null;
 }
 
 export function VirtualTryOnModal({
@@ -51,6 +53,7 @@ export function VirtualTryOnModal({
   onClose,
   productTitle,
   productImageUrl,
+  cutoutImageUrl = null,
 }: VirtualTryOnModalProps) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const closeBtnRef = useRef<HTMLButtonElement>(null);
@@ -69,7 +72,11 @@ export function VirtualTryOnModal({
   const [backdropMode, setBackdropMode] = useState<TryOnBackdropMode>("model");
   const [cameraNotice, setCameraNotice] = useState<string | null>(null);
   const [selfieUrl, setSelfieUrl] = useState<string | null>(null);
-  const [cutoutUrl, setCutoutUrl] = useState<string>(productImageUrl);
+  const resolvedCutoutSource = resolveTryOnCutoutSource({
+    cutoutImageUrl,
+    productImageUrl,
+  });
+  const [cutoutUrl, setCutoutUrl] = useState<string>(resolvedCutoutSource.sourceUrl);
   const [lighting, setLighting] = useState<TryOnLightingMode>("daylight");
   const [scalePct, setScalePct] = useState<number>(92);
   const [offsetX, setOffsetX] = useState<number>(0);
@@ -78,9 +85,12 @@ export function VirtualTryOnModal({
 
   useDialogFocusTrap(open, dialogRef, closeBtnRef, onClose);
 
-  // Extract transparent cutout when modal opens or productImageUrl changes
+  // Use pre-extracted admin cutout when available; otherwise fall back to client keying
   useEffect(() => {
     if (!open) return;
+    if (resolvedCutoutSource.isPreExtracted) {
+      return;
+    }
     let cancelled = false;
     void getTransparentJewelryCutout(productImageUrl).then((resolved) => {
       if (!cancelled) {
@@ -90,7 +100,11 @@ export function VirtualTryOnModal({
     return () => {
       cancelled = true;
     };
-  }, [open, productImageUrl]);
+  }, [open, productImageUrl, resolvedCutoutSource.isPreExtracted]);
+
+  const activeCutoutUrl = resolvedCutoutSource.isPreExtracted
+    ? resolvedCutoutSource.sourceUrl
+    : cutoutUrl;
 
   // Stop any live camera tracks when modal closes or switches away from camera
   useEffect(() => {
@@ -230,12 +244,12 @@ export function VirtualTryOnModal({
     ctx.filter = "none";
     const jewelryImg = await new Promise<HTMLImageElement | null>((resolve) => {
       const img = new Image();
-      if (!cutoutUrl.startsWith("/") && !cutoutUrl.startsWith("data:")) {
+      if (!activeCutoutUrl.startsWith("/") && !activeCutoutUrl.startsWith("data:")) {
         img.crossOrigin = "anonymous";
       }
       img.onload = () => resolve(img);
       img.onerror = () => resolve(null);
-      img.src = cutoutUrl;
+      img.src = activeCutoutUrl;
     });
 
     if (jewelryImg) {
@@ -249,7 +263,7 @@ export function VirtualTryOnModal({
     try {
       setCapturedUrl(canvas.toDataURL("image/png"));
     } catch {
-      setCapturedUrl(cutoutUrl);
+      setCapturedUrl(activeCutoutUrl);
     }
   };
 
@@ -368,7 +382,7 @@ export function VirtualTryOnModal({
 
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src={cutoutUrl}
+            src={activeCutoutUrl}
             alt={`${productTitle} transparent cutout`}
             className="thrisus-tryon-overlay-piece thrisus-tryon-overlay-piece--draggable"
             style={{

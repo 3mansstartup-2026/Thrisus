@@ -50,7 +50,7 @@ export type StaffRole =
   | "support"
   | "digital_marketing";
 export type CatalogStatus = "draft" | "active" | "archived";
-export type ImageRole = "hero" | "detail" | "lifestyle";
+export type ImageRole = "hero" | "detail" | "lifestyle" | "cutout";
 export type ProductOccasion = "bridal" | "festive" | "daily";
 export type ProductBadge = "new" | "bestseller" | "limited";
 
