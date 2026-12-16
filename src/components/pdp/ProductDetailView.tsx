@@ -14,6 +14,7 @@ import { StickyBuyBar } from "@/components/pdp/StickyBuyBar";
 import { VariantSwatches } from "@/components/pdp/VariantSwatches";
 import { WishlistToggleButton } from "@/components/pdp/WishlistToggleButton";
 import { Badge } from "@/components/ui/Badge";
+import { resolveProductCutoutImageUrl } from "@/lib/catalog/fallback-media";
 import type { PublicProductDetailDTO } from "@/lib/catalog/types";
 
 export interface ProductDetailViewProps {
@@ -151,7 +152,13 @@ export function ProductDetailView({
                 images={product.images}
                 badgeText={badgeText}
                 sparkleVideoUrl={product.sparkleVideoUrl ?? null}
-                cutoutImageUrl={product.cutoutImageUrl ?? null}
+                cutoutImageUrl={
+                  product.cutoutImageUrl ||
+                  resolveProductCutoutImageUrl({
+                    slug: product.slug,
+                    categorySlug: product.categorySlug,
+                  })
+                }
                 pricePaise={effectivePricePaise}
                 inStock={effectiveInStock}
                 onAddToBag={handleAddToBag}

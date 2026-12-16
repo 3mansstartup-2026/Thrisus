@@ -27,6 +27,14 @@ async function getMediaPipeBundle(): Promise<LandmarkerBundle | null> {
 
   bundlePromise = (async () => {
     try {
+      const probe = await fetch(`${WASM_ROOT}/vision_wasm_internal.js`, {
+        method: "HEAD",
+        signal: AbortSignal.timeout(2500),
+      });
+      if (!probe.ok) {
+        return null;
+      }
+
       const vision = await import("@mediapipe/tasks-vision");
       const fileset = await vision.FilesetResolver.forVisionTasks(WASM_ROOT);
 

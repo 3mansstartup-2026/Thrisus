@@ -28,7 +28,7 @@ import {
 export type TryOnLightingMode = "daylight" | "candlelight" | "mandap";
 export type TryOnBackdropMode = "model" | "camera" | "selfie";
 
-const BRIDAL_MODEL_PORTRAIT = "/images/thrisus/hero-bridal-editorial.jpg";
+const BRIDAL_MODEL_PORTRAIT = "/images/thrisus/tryon-model-portrait.jpg";
 
 const LIGHTING_FILTERS: Record<
   TryOnLightingMode,
@@ -110,6 +110,7 @@ export function VirtualTryOnModal({
   const [scalePct, setScalePct] = useState<number>(100);
   const [manualOffsetX, setManualOffsetX] = useState<number>(0);
   const [manualOffsetY, setManualOffsetY] = useState<number>(0);
+  const [isDraggingOverlay, setIsDraggingOverlay] = useState(false);
   const [addedFeedback, setAddedFeedback] = useState(false);
   const [capturedUrl, setCapturedUrl] = useState<string | null>(null);
 
@@ -139,7 +140,7 @@ export function VirtualTryOnModal({
     const tick = (now: number) => {
       if (cancelled) return;
       const video = videoRef.current;
-      if (video && video.readyState >= 2 && now - lastDetectTs >= 60) {
+      if (video && video.readyState >= 2 && now - lastDetectTs >= 85) {
         lastDetectTs = now;
         void detectVideoAnatomicalLandmarks(video, now).then((landmarks) => {
           if (cancelled) return;
@@ -272,6 +273,7 @@ export function VirtualTryOnModal({
   const handleOverlayPointerDown = (event: ReactPointerEvent<HTMLImageElement>) => {
     event.preventDefault();
     event.currentTarget.setPointerCapture(event.pointerId);
+    setIsDraggingOverlay(true);
     dragRef.current = {
       pointerId: event.pointerId,
       startX: event.clientX,
@@ -302,6 +304,7 @@ export function VirtualTryOnModal({
   const handleOverlayPointerUp = (event: ReactPointerEvent<HTMLImageElement>) => {
     if (dragRef.current?.pointerId === event.pointerId) {
       dragRef.current = null;
+      setIsDraggingOverlay(false);
     }
     if (event.currentTarget.hasPointerCapture(event.pointerId)) {
       event.currentTarget.releasePointerCapture(event.pointerId);
@@ -545,6 +548,9 @@ export function VirtualTryOnModal({
                   top: `${anchorTransform.leftEar.yPercent + manualOffsetY}%`,
                   opacity: anchorTransform.leftEar.opacity,
                   transform: `translate(-50%, -50%) scale(${effectiveScale}) rotate(${anchorTransform.rotationDeg}deg)`,
+                  transition: isDraggingOverlay
+                    ? "none"
+                    : "transform 90ms linear, left 90ms linear, top 90ms linear",
                 }}
                 draggable={false}
                 onPointerDown={handleOverlayPointerDown}
@@ -563,6 +569,9 @@ export function VirtualTryOnModal({
                   top: `${anchorTransform.rightEar.yPercent + manualOffsetY}%`,
                   opacity: anchorTransform.rightEar.opacity,
                   transform: `translate(-50%, -50%) scale(${effectiveScale}) scaleX(-1) rotate(${-anchorTransform.rotationDeg}deg)`,
+                  transition: isDraggingOverlay
+                    ? "none"
+                    : "transform 90ms linear, left 90ms linear, top 90ms linear",
                 }}
                 draggable={false}
                 onPointerDown={handleOverlayPointerDown}
@@ -582,6 +591,9 @@ export function VirtualTryOnModal({
                 left: `${anchorTransform.xPercent + manualOffsetX}%`,
                 top: `${anchorTransform.yPercent + manualOffsetY}%`,
                 transform: `translate(-50%, -50%) scale(${effectiveScale}) rotate(${anchorTransform.rotationDeg}deg)`,
+                transition: isDraggingOverlay
+                  ? "none"
+                  : "transform 90ms linear, left 90ms linear, top 90ms linear",
               }}
               draggable={false}
               onPointerDown={handleOverlayPointerDown}

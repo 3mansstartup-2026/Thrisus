@@ -112,10 +112,42 @@ function colorDistanceSq(
   return dr * dr + dg * dg + db * db;
 }
 
+function rgbToHslSatLum(r: number, g: number, b: number): { sat: number; lum: number } {
+  const rn = r / 255;
+  const gn = g / 255;
+  const bn = b / 255;
+  const max = Math.max(rn, gn, bn);
+  const min = Math.min(rn, gn, bn);
+  const lum = (max + min) / 2;
+  if (max === min) {
+    return { sat: 0, lum };
+  }
+  const d = max - min;
+  const sat = lum > 0.5 ? d / (2 - max - min) : d / (max + min);
+  return { sat, lum };
+}
+
+function isStudioBackdropOrPlaster(
+  r: number,
+  g: number,
+  b: number,
+  bgR: number,
+  bgG: number,
+  bgB: number,
+  hardThresholdSq: number
+): boolean {
+  if (colorDistanceSq(r, g, b, bgR, bgG, bgB) <= hardThresholdSq) {
+    return true;
+  }
+  const { sat, lum } = rgbToHslSatLum(r, g, b);
+  // Strip low-saturation white/ivory plaster busts and beige studio silk
+  return sat < 0.2 && lum > 0.52;
+}
+
 /**
  * Pure BFS edge-connected background keying for studio jewelry photos.
- * Samples the outer border average color, flood-fills connected backdrop pixels
- * to alpha = 0, and applies a 1-step soft feather on adjacent boundary pixels.
+ * Samples the outer border average color, flood-fills connected backdrop and
+ * low-saturation plaster/silk pixels to alpha = 0, and applies a 1-step soft feather.
  */
 export function extractTransparentJewelryCutoutFromPixels(
   rgbaPixels: Uint8ClampedArray,
@@ -166,15 +198,17 @@ export function extractTransparentJewelryCutoutFromPixels(
     const pos = y * width + x;
     if (visited[pos]) return;
     const idx = pos * 4;
-    const distSq = colorDistanceSq(
-      out[idx] ?? 0,
-      out[idx + 1] ?? 0,
-      out[idx + 2] ?? 0,
-      bgR,
-      bgG,
-      bgB
-    );
-    if (distSq <= hardThresholdSq) {
+    if (
+      isStudioBackdropOrPlaster(
+        out[idx] ?? 0,
+        out[idx + 1] ?? 0,
+        out[idx + 2] ?? 0,
+        bgR,
+        bgG,
+        bgB,
+        hardThresholdSq
+      )
+    ) {
       visited[pos] = 1;
       queue[tail++] = pos;
     }

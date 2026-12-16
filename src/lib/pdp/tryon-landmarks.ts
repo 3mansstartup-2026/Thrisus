@@ -71,8 +71,8 @@ export function getDefaultAnchorForCategory(
   if (slug === "bridal" || slug === "necklaces") {
     return {
       xPercent: 50,
-      yPercent: 58,
-      scaleMultiplier: 0.92,
+      yPercent: 78,
+      scaleMultiplier: 0.86,
       rotationDeg: 0,
       leftEar: null,
       rightEar: null,

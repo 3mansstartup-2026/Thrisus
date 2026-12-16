@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   computeCategoryAnchorTransform,
+  getDefaultAnchorForCategory,
   smoothPoseTransform,
   type NormalizedLandmarkPoint,
 } from "../../src/lib/pdp/tryon-landmarks";
@@ -93,5 +94,9 @@ describe("Stage B MediaPipe anatomical landmark math & smoothing", () => {
     );
     expect(smoothed.xPercent).toBeCloseTo(42.5, 1);
     expect(smoothed.yPercent).toBeCloseTo(21.06, 1);
+
+    // Calibrated collarbone default anchor for bridal and necklaces
+    expect(getDefaultAnchorForCategory("bridal").yPercent).toBe(78);
+    expect(getDefaultAnchorForCategory("necklaces").yPercent).toBe(78);
   });
 });
