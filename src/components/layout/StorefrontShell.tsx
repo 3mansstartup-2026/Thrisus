@@ -195,11 +195,13 @@ function PersistentStorefrontChrome({
 
   const displayedBagCount = (syncedBagCount ?? bagCount) + previewBagCount;
 
+  const isCheckoutRoute = pathname === "/checkout" || pathname.startsWith("/checkout/");
+
   return (
     <StorefrontPreviewContext.Provider
       value={{ addPreviewItem, startRouteNavigation }}
     >
-      <div className="thrisus-shell">
+      <div className={isCheckoutRoute ? "thrisus-shell thrisus-shell--checkout" : "thrisus-shell"}>
         <div
           className={`thrisus-route-progress${
             isRoutePending ? " thrisus-route-progress--active" : ""
@@ -236,10 +238,12 @@ function PersistentStorefrontChrome({
 
         <Footer />
 
-        <MobileBottomNav
-          isSearchOpen={isSearchOpen}
-          onOpenSearch={handleOpenSearch}
-        />
+        {!isCheckoutRoute ? (
+          <MobileBottomNav
+            isSearchOpen={isSearchOpen}
+            onOpenSearch={handleOpenSearch}
+          />
+        ) : null}
 
         <MobileNavDrawer open={isMenuOpen} onClose={handleCloseMenu} />
         <SearchDrawer open={isSearchOpen} onClose={handleCloseSearch} />

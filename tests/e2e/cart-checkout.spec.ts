@@ -40,7 +40,14 @@ for (const vp of MOBILE_VIEWPORTS) {
     );
     expect(checkoutOverflow).toBe(false);
 
-    // Verify autofill attributes on delivery fields
+    // Step 1 -> Step 2 (Delivery) & verify autofill attributes on delivery fields
+    await page.getByTestId("checkout-step1-next").click();
+    await expect(page.getByTestId("checkout-address-form")).toBeVisible();
+    const step2Overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > window.innerWidth
+    );
+    expect(step2Overflow).toBe(false);
+
     await expect(page.locator("#chk-recipient")).toHaveAttribute("autocomplete", "name");
     await expect(page.locator("#chk-phone")).toHaveAttribute("autocomplete", "tel");
     await expect(page.locator("#chk-line1")).toHaveAttribute("autocomplete", "address-line1");
@@ -115,6 +122,9 @@ test("cart persistence across reload, quantity updates, duplicate submit idempot
 
   // 4. Checkout UI inline field errors, invalid PIN, COD-ineligible PIN, and valid capped quote + atomic reservation
   await page.goto("/checkout");
+  await page.getByTestId("checkout-promo-input").fill("FESTIVE10");
+  await page.getByTestId("checkout-step1-next").click();
+
   await page.getByTestId("checkout-calculate-quote").click();
   await expect(page.getByTestId("checkout-error-recipientName")).toBeVisible();
   await expect(page.getByTestId("checkout-error-postalCode")).toBeVisible();
@@ -130,18 +140,20 @@ test("cart persistence across reload, quantity updates, duplicate submit idempot
   await page.getByTestId("checkout-calculate-quote").click();
   await expect(page.getByTestId("checkout-error-postalCode")).toContainText("unavailable");
 
-  // Island COD-ineligible PIN 744101 rejects COD payment
+  // Island COD-ineligible PIN 744101 advances to Step 3 with prepaid, then rejects COD switch
   await page.getByTestId("checkout-pin-input").fill("744101");
-  await page.getByTestId("checkout-method-cod").check();
   await page.getByTestId("checkout-calculate-quote").click();
+  await expect(page.getByTestId("checkout-quote-summary")).toBeVisible();
+  await page.getByTestId("checkout-method-cod").check();
   await expect(page.getByTestId("checkout-error-paymentMethod")).toContainText("Cash on Delivery is unavailable");
 
-  // Switch to valid metro PIN 600001 + FESTIVE10 promo + COD -> verifies discount & ₹49 COD fee
+  // Edit address back to valid metro PIN 600001 + FESTIVE10 promo + COD -> verifies discount & ₹49 COD fee
+  await page.getByTestId("checkout-edit-address").click();
   await page.getByTestId("checkout-pin-input").fill("600001");
-  await page.getByTestId("checkout-promo-input").fill("FESTIVE10");
   await page.getByTestId("checkout-calculate-quote").click();
-
   await expect(page.getByTestId("checkout-quote-summary")).toBeVisible();
+  await page.getByTestId("checkout-method-cod").check();
+
   // Subtotal ₹2,998 (299,800 paise) - 10% (₹299.80 = 29,980 paise) + Free ship (₹0) + COD ₹49 (4,900 paise) = ₹2,747.20
   await expect(page.getByTestId("quote-subtotal")).toContainText("₹2,998");
   await expect(page.getByTestId("quote-discount")).toContainText("₹299.80");

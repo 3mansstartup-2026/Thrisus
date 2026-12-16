@@ -25,6 +25,7 @@ async function createCodOrderAndGetUrl(
   expect(addRes.status()).toBe(200);
 
   await page.goto("/checkout");
+  await page.getByTestId("checkout-step1-next").click();
   await expect(page.getByTestId("checkout-address-form")).toBeVisible();
 
   await page.locator("#chk-recipient").fill("Ananya Iyer");
@@ -33,9 +34,10 @@ async function createCodOrderAndGetUrl(
   await page.locator("#chk-city").fill("Chennai");
   await page.locator("#chk-state").fill("Tamil Nadu");
   await page.getByTestId("checkout-pin-input").fill("600001");
-  await page.getByTestId("checkout-method-cod").check();
   await page.getByTestId("checkout-calculate-quote").click();
 
+  await expect(page.getByTestId("checkout-quote-summary")).toBeVisible();
+  await page.getByTestId("checkout-method-cod").check();
   await expect(page.getByTestId("checkout-confirm-cod-btn")).toBeVisible();
   await page.getByTestId("checkout-confirm-cod-btn").click();
   await expect(page).toHaveURL(/\/orders\/.+/);
