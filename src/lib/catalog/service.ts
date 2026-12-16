@@ -9,17 +9,17 @@ import {
   type RawProductImageRow,
   type RawProductRow,
   type RawProductVariantRow,
-} from "./mappers";
+} from "./mappers.ts";
 import {
   catalogQuerySchema,
   productSlugSchema,
   type CatalogQueryInput,
-} from "./schemas";
+} from "./schemas.ts";
 import type {
   CatalogListResponseDTO,
   PublicCategoryDTO,
   PublicProductDetailDTO,
-} from "./types";
+} from "./types.ts";
 
 const PUBLIC_CATEGORY_SELECT =
   "id, slug, name, description, image_url, display_order";
