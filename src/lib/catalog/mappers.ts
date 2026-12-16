@@ -10,6 +10,7 @@ import type {
   PublicProductImageDTO,
   PublicProductVariantDTO,
 } from "./types";
+import { partitionProductImages } from "./cutout-contract.ts";
 
 export interface RawCategoryRow {
   id: string;
@@ -123,7 +124,9 @@ export function mapProductToCardDTO(params: {
   variants: readonly RawProductVariantRow[];
   availabilityByVariantId: ReadonlyMap<string, boolean>;
 }): PublicProductCardDTO {
-  const mappedImages = params.images.map(mapImageRowToDTO);
+  const { galleryImages } = partitionProductImages(
+    params.images.map(mapImageRowToDTO)
+  );
   const mappedVariants = mapVariantRowsToDTO(
     params.variants,
     params.product.price_paise,
@@ -143,7 +146,7 @@ export function mapProductToCardDTO(params: {
     badgeLabel: params.product.badge_label,
     occasion: params.product.occasion,
     primaryColor: params.product.primary_color,
-    heroImage: pickHeroImage(mappedImages),
+    heroImage: pickHeroImage(galleryImages),
     sparkleVideoUrl: params.product.sparkle_video_url ?? null,
     inStock: mappedVariants.some((variant) => variant.inStock),
   };
@@ -156,9 +159,10 @@ export function mapProductToDetailDTO(params: {
   variants: readonly RawProductVariantRow[];
   availabilityByVariantId: ReadonlyMap<string, boolean>;
 }): PublicProductDetailDTO {
-  const mappedImages = [...params.images]
+  const sortedImages = [...params.images]
     .map(mapImageRowToDTO)
     .sort((a, b) => a.sortOrder - b.sortOrder);
+  const { galleryImages, cutoutImage } = partitionProductImages(sortedImages);
   const mappedVariants = mapVariantRowsToDTO(
     params.variants,
     params.product.price_paise,
@@ -173,7 +177,8 @@ export function mapProductToDetailDTO(params: {
     careInstructions: params.product.care_instructions,
     weightGrams: params.product.weight_grams,
     dimensionsText: params.product.dimensions_text,
-    images: mappedImages,
+    cutoutImageUrl: cutoutImage?.url ?? null,
+    images: galleryImages,
     variants: mappedVariants,
   };
 }

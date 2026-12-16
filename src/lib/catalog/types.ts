@@ -59,6 +59,7 @@ export interface PublicProductDetailDTO extends PublicProductCardDTO {
   careInstructions: string | null;
   weightGrams: number | null;
   dimensionsText: string | null;
+  cutoutImageUrl?: string | null;
   images: PublicProductImageDTO[];
   variants: PublicProductVariantDTO[];
 }

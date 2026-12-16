@@ -1,6 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState, type ChangeEvent } from "react";
+import {
+  extractFabricToneFromFile,
+  type ExtractedFabricTone,
+} from "@/lib/catalog/fabric-color-extractor";
 
 export interface FabricTone {
   id: string;
@@ -23,13 +27,38 @@ export interface OutfitMatcherProps {
 }
 
 /**
- * Interactive 6-tone fabric color matcher allowing shoppers to preview how
- * the jewelry silhouette contrasts against traditional bridal/festive palettes.
+ * Interactive 6-tone + custom saree/lehenga photo fabric color matcher
+ * allowing shoppers to preview how the jewelry silhouette contrasts against
+ * traditional bridal/festive palettes or their own uploaded outfit photo.
  */
 export function OutfitMatcher({ productTitle }: OutfitMatcherProps) {
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const [selectedId, setSelectedId] = useState<string>(FABRIC_TONES[0]!.id);
-  const activeTone =
-    FABRIC_TONES.find((tone) => tone.id === selectedId) ?? FABRIC_TONES[0]!;
+  const [customTone, setCustomTone] = useState<ExtractedFabricTone | null>(null);
+  const [extractError, setExtractError] = useState<string | null>(null);
+
+  const activeTone: FabricTone =
+    selectedId === "custom" && customTone
+      ? {
+          id: "custom",
+          label: `Your Outfit (${customTone.hex})`,
+          hex: customTone.hex,
+          inkColor: customTone.inkColor,
+        }
+      : FABRIC_TONES.find((tone) => tone.id === selectedId) ?? FABRIC_TONES[0]!;
+
+  const handleOutfitPhotoUpload = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    setExtractError(null);
+    try {
+      const extracted = await extractFabricToneFromFile(file);
+      setCustomTone(extracted);
+      setSelectedId("custom");
+    } catch {
+      setExtractError("Unable to sample fabric color from this image.");
+    }
+  };
 
   return (
     <section
@@ -77,6 +106,11 @@ export function OutfitMatcher({ productTitle }: OutfitMatcherProps) {
           Previewing {productTitle} over{" "}
           <strong>{activeTone.label}</strong> silk drape
         </p>
+        {selectedId === "custom" && customTone ? (
+          <p className="thrisus-pdp-matcher__tip" data-testid="outfit-custom-tip">
+            {customTone.label}: {customTone.tip}
+          </p>
+        ) : null}
       </div>
 
       <div className="thrisus-pdp-matcher__swatches" role="group" aria-label="Select outfit fabric tone">
@@ -102,6 +136,49 @@ export function OutfitMatcher({ productTitle }: OutfitMatcherProps) {
             </button>
           );
         })}
+
+        {customTone ? (
+          <button
+            type="button"
+            aria-label={`Match with uploaded outfit ${customTone.hex}`}
+            aria-pressed={selectedId === "custom"}
+            onClick={() => setSelectedId("custom")}
+            className={`thrisus-pdp-tone-btn${
+              selectedId === "custom" ? " thrisus-pdp-tone-btn--selected" : ""
+            }`}
+            data-testid="outfit-tone-custom"
+          >
+            <span
+              className="thrisus-pdp-tone-btn__circle"
+              style={{ backgroundColor: customTone.hex }}
+              aria-hidden="true"
+            />
+          </button>
+        ) : null}
+      </div>
+
+      <div className="thrisus-pdp-matcher__upload-row">
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept="image/*"
+          className="thrisus-sr-only"
+          onChange={handleOutfitPhotoUpload}
+          data-testid="outfit-upload-input"
+        />
+        <button
+          type="button"
+          className="thrisus-pdp-matcher__upload-btn"
+          onClick={() => fileInputRef.current?.click()}
+          data-testid="outfit-upload-trigger"
+        >
+          Upload Saree / Lehenga Photo
+        </button>
+        {extractError ? (
+          <p className="thrisus-field-error" style={{ margin: 0 }}>
+            {extractError}
+          </p>
+        ) : null}
       </div>
     </section>
   );

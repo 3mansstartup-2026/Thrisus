@@ -754,6 +754,16 @@ export async function attachAdminProductImage(
   }
 
   const supabase = await createSupabaseServerClient();
+
+  if (input.role === "cutout") {
+    // Keep at most one active try-on cutout row per product
+    await supabase
+      .from("product_images")
+      .delete()
+      .eq("product_id", productId)
+      .eq("role", "cutout");
+  }
+
   const { data: existingImages } = await supabase
     .from("product_images")
     .select("sort_order")
@@ -815,7 +825,8 @@ export async function reorderAdminProductImages(
         role: index === 0 ? "hero" : "detail",
       })
       .eq("id", imageId)
-      .eq("product_id", productId);
+      .eq("product_id", productId)
+      .neq("role", "cutout");
 
     if (error) {
       throw new AdminCatalogError("UNAVAILABLE", "Unable to reorder images.");

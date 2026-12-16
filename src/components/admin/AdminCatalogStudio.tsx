@@ -22,6 +22,7 @@ import type {
   AdminCatalogStudioItemDTO,
   AdminCatalogStudioStatsDTO,
 } from "@/lib/admin/catalog-studio-service";
+import { extractAdminJewelryCutoutFile } from "@/lib/media/admin-cutout-extractor";
 import { uploadFileToCloudinary } from "@/lib/media/client-upload";
 import type { CatalogStatus, ProductOccasion } from "@/types/database.types";
 
@@ -113,6 +114,13 @@ export function AdminCatalogStudio({
   const [newClaimsApproved, setNewClaimsApproved] = useState(false);
 
   // Create drawer Visual Media Studio state
+  const [queuedCutoutFile, setQueuedCutoutFile] = useState<File | null>(null);
+  const [queuedCutoutPreview, setQueuedCutoutPreview] = useState<string | null>(null);
+  const [createCutoutBusy, setCreateCutoutBusy] = useState(false);
+  const [createCutoutProgress, setCreateCutoutProgress] = useState<{
+    percent: number;
+    stage: string;
+  } | null>(null);
   const [queuedPhotos, setQueuedPhotos] = useState<QueuedStudioPhoto[]>([]);
   const [photoDragOver, setPhotoDragOver] = useState(false);
   const [createUploadProgress, setCreateUploadProgress] = useState<number | null>(null);
@@ -424,6 +432,36 @@ export function AdminCatalogStudio({
         } catch (err) {
           mediaWarning =
             err instanceof Error ? err.message : "Photo upload failed.";
+        }
+      }
+
+      if (queuedCutoutFile) {
+        try {
+          const uploadedCutout = await uploadFileToCloudinary({
+            file: queuedCutoutFile,
+            resourceType: "image",
+            productId: createdProductId,
+          });
+          await fetch(
+            `/api/admin/catalog/products/${encodeURIComponent(createdProductId)}/images`,
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                cloudinaryPublicId: uploadedCutout.publicId,
+                secureUrl: uploadedCutout.secureUrl,
+                altText: `${newTitle.trim()} transparent try-on cutout`,
+                role: "cutout",
+                width: uploadedCutout.width,
+                height: uploadedCutout.height,
+                bytes: uploadedCutout.bytes,
+              }),
+            }
+          );
+        } catch (err) {
+          mediaWarning =
+            mediaWarning ??
+            (err instanceof Error ? err.message : "Cutout upload failed.");
         }
       }
 
@@ -1105,6 +1143,110 @@ export function AdminCatalogStudio({
                         Clear Sparkle Video
                       </button>
                     ) : null}
+                  </section>
+
+                  <section className="thrisus-studio-media-panel">
+                    <div className="thrisus-studio-media-panel__head">
+                      <h3>Virtual Try-On Cutout Studio</h3>
+                      <span className="thrisus-studio-cell-sub">Optional PNG</span>
+                    </div>
+                    <div className="thrisus-studio-cutout-checkerboard">
+                      {queuedCutoutPreview ? (
+                        <Image
+                          src={queuedCutoutPreview}
+                          alt="Queued transparent try-on cutout preview"
+                          width={160}
+                          height={200}
+                          unoptimized
+                          className="thrisus-studio-cutout-img"
+                        />
+                      ) : (
+                        <span className="thrisus-studio-cell-sub">
+                          No Try-On Cutout Queued
+                        </span>
+                      )}
+                    </div>
+                    {createCutoutProgress ? (
+                      <div className="thrisus-studio-cutout-progress">
+                        <div className="thrisus-studio-progress">
+                          <div
+                            className="thrisus-studio-progress__bar"
+                            style={{ width: `${createCutoutProgress.percent}%` }}
+                          />
+                        </div>
+                        <span className="thrisus-studio-cell-sub">
+                          {createCutoutProgress.stage} ({createCutoutProgress.percent}%)
+                        </span>
+                      </div>
+                    ) : null}
+                    <div className="thrisus-studio-cutout-actions">
+                      <button
+                        type="button"
+                        disabled={createCutoutBusy || busy || queuedPhotos.length === 0}
+                        className="thrisus-studio-btn-primary"
+                        onClick={() => {
+                          const hero =
+                            queuedPhotos.find((p) => p.isHero) ?? queuedPhotos[0];
+                          if (!hero) return;
+                          setCreateCutoutBusy(true);
+                          setError(null);
+                          void extractAdminJewelryCutoutFile({
+                            imageUrl: hero.previewUrl,
+                            filenameBase: newSlug || newTitle || "jewelry",
+                            onProgress: (p) => setCreateCutoutProgress(p),
+                          })
+                            .then((file) => {
+                              if (queuedCutoutPreview) URL.revokeObjectURL(queuedCutoutPreview);
+                              setQueuedCutoutFile(file);
+                              setQueuedCutoutPreview(URL.createObjectURL(file));
+                            })
+                            .catch((err) => {
+                              setError(
+                                err instanceof Error
+                                  ? err.message
+                                  : "Unable to extract cutout."
+                              );
+                            })
+                            .finally(() => {
+                              setCreateCutoutBusy(false);
+                              setCreateCutoutProgress(null);
+                            });
+                        }}
+                      >
+                        {createCutoutBusy
+                          ? "Extracting..."
+                          : "✨ Auto-Extract from Hero"}
+                      </button>
+                      <label className="thrisus-studio-mini-btn thrisus-studio-cutout-upload-label">
+                        Upload Transparent PNG
+                        <input
+                          type="file"
+                          accept="image/png"
+                          className="thrisus-sr-only"
+                          onChange={(e) => {
+                            const file = e.target.files?.[0];
+                            e.target.value = "";
+                            if (!file) return;
+                            if (queuedCutoutPreview) URL.revokeObjectURL(queuedCutoutPreview);
+                            setQueuedCutoutFile(file);
+                            setQueuedCutoutPreview(URL.createObjectURL(file));
+                          }}
+                        />
+                      </label>
+                      {queuedCutoutFile ? (
+                        <button
+                          type="button"
+                          className="thrisus-studio-mini-btn thrisus-studio-mini-btn--danger"
+                          onClick={() => {
+                            if (queuedCutoutPreview) URL.revokeObjectURL(queuedCutoutPreview);
+                            setQueuedCutoutFile(null);
+                            setQueuedCutoutPreview(null);
+                          }}
+                        >
+                          Clear Cutout
+                        </button>
+                      ) : null}
+                    </div>
                   </section>
 
                 </div>
