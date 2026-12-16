@@ -10460,6 +10460,60 @@ nextjs-portal {
   }
 }
 
+/* Stage B: MediaPipe Anatomical Tracking & Mirror Compositing */
+.thrisus-tryon-status-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.45rem;
+}
+
+.thrisus-tryon-ai-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  background: #f5f0f9;
+  border: 1px solid rgba(198, 163, 101, 0.5);
+  color: #2d0e45;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.thrisus-tryon-reset-link {
+  min-height: 36px;
+  padding: 0.2rem 0.55rem;
+  border: 0;
+  background: transparent;
+  color: #2d0e45;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.thrisus-tryon-stage__media--mirrored {
+  transform: scaleX(-1);
+}
+
+.thrisus-tryon-overlay-piece--skin-shadow {
+  filter: drop-shadow(0 10px 14px rgba(28, 12, 8, 0.34));
+}
+
+.thrisus-tryon-overlay-piece--ear {
+  width: 18%;
+  max-width: 78px;
+}
+
+.thrisus-tryon-bottom-bar {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.55rem;
+}
+
+
 
 
 

@@ -7,12 +7,23 @@ import {
   type ChangeEvent,
   type PointerEvent as ReactPointerEvent,
 } from "react";
+import { formatInrFromPaise } from "@/components/catalog/formatters";
 import { useDialogFocusTrap } from "@/components/layout/useDialogFocusTrap";
 import { IconButton } from "@/components/ui/IconButton";
 import { CloseIcon } from "@/components/ui/icons";
 import { resolveTryOnCutoutSource } from "@/lib/catalog/cutout-contract";
 import { getTransparentJewelryCutout } from "@/lib/catalog/jewelry-cutout";
 import { clampTryOnOverlay } from "@/lib/catalog/tryon-overlay";
+import {
+  detectImageAnatomicalLandmarks,
+  detectVideoAnatomicalLandmarks,
+} from "@/lib/pdp/mediapipe-tracker";
+import {
+  computeCategoryAnchorTransform,
+  getDefaultAnchorForCategory,
+  smoothPoseTransform,
+  type CategoryAnchorTransform,
+} from "@/lib/pdp/tryon-landmarks";
 
 export type TryOnLightingMode = "daylight" | "candlelight" | "mandap";
 export type TryOnBackdropMode = "model" | "camera" | "selfie";
@@ -46,6 +57,10 @@ export interface VirtualTryOnModalProps {
   productTitle: string;
   productImageUrl: string;
   cutoutImageUrl?: string | null;
+  categorySlug?: string | null;
+  pricePaise?: number | null;
+  inStock?: boolean;
+  onAddToBag?: () => void;
 }
 
 export function VirtualTryOnModal({
@@ -54,13 +69,21 @@ export function VirtualTryOnModal({
   productTitle,
   productImageUrl,
   cutoutImageUrl = null,
+  categorySlug = null,
+  pricePaise = null,
+  inStock = true,
+  onAddToBag,
 }: VirtualTryOnModalProps) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const closeBtnRef = useRef<HTMLButtonElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const portraitImgRef = useRef<HTMLImageElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
+  const anchorRef = useRef<CategoryAnchorTransform>(
+    getDefaultAnchorForCategory(categorySlug)
+  );
   const dragRef = useRef<{
     pointerId: number;
     startX: number;
@@ -78,19 +101,23 @@ export function VirtualTryOnModal({
   });
   const [cutoutUrl, setCutoutUrl] = useState<string>(resolvedCutoutSource.sourceUrl);
   const [lighting, setLighting] = useState<TryOnLightingMode>("daylight");
-  const [scalePct, setScalePct] = useState<number>(92);
-  const [offsetX, setOffsetX] = useState<number>(0);
-  const [offsetY, setOffsetY] = useState<number>(8);
+  const [anchorTransform, setAnchorTransform] = useState<CategoryAnchorTransform>(() =>
+    getDefaultAnchorForCategory(categorySlug)
+  );
+  const [aiTrackingState, setAiTrackingState] = useState<
+    "ready" | "tracking" | "fallback"
+  >("ready");
+  const [scalePct, setScalePct] = useState<number>(100);
+  const [manualOffsetX, setManualOffsetX] = useState<number>(0);
+  const [manualOffsetY, setManualOffsetY] = useState<number>(0);
+  const [addedFeedback, setAddedFeedback] = useState(false);
   const [capturedUrl, setCapturedUrl] = useState<string | null>(null);
 
   useDialogFocusTrap(open, dialogRef, closeBtnRef, onClose);
 
   // Use pre-extracted admin cutout when available; otherwise fall back to client keying
   useEffect(() => {
-    if (!open) return;
-    if (resolvedCutoutSource.isPreExtracted) {
-      return;
-    }
+    if (!open || resolvedCutoutSource.isPreExtracted) return;
     let cancelled = false;
     void getTransparentJewelryCutout(productImageUrl).then((resolved) => {
       if (!cancelled) {
@@ -102,9 +129,43 @@ export function VirtualTryOnModal({
     };
   }, [open, productImageUrl, resolvedCutoutSource.isPreExtracted]);
 
-  const activeCutoutUrl = resolvedCutoutSource.isPreExtracted
-    ? resolvedCutoutSource.sourceUrl
-    : cutoutUrl;
+  // Real-time MediaPipe tracking in Live Camera mode
+  useEffect(() => {
+    if (!open || backdropMode !== "camera") return;
+    let cancelled = false;
+    let rafId = 0;
+    let lastDetectTs = 0;
+
+    const tick = (now: number) => {
+      if (cancelled) return;
+      const video = videoRef.current;
+      if (video && video.readyState >= 2 && now - lastDetectTs >= 60) {
+        lastDetectTs = now;
+        void detectVideoAnatomicalLandmarks(video, now).then((landmarks) => {
+          if (cancelled) return;
+          if (landmarks) {
+            const rawTransform = computeCategoryAnchorTransform({
+              categorySlug,
+              faceLandmarks: landmarks.faceLandmarks,
+              poseLandmarks: landmarks.poseLandmarks,
+              isMirrored: true,
+            });
+            const smoothed = smoothPoseTransform(anchorRef.current, rawTransform, 0.28);
+            anchorRef.current = smoothed;
+            setAnchorTransform(smoothed);
+            setAiTrackingState("tracking");
+          }
+        });
+      }
+      rafId = requestAnimationFrame(tick);
+    };
+
+    rafId = requestAnimationFrame(tick);
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(rafId);
+    };
+  }, [open, backdropMode, categorySlug]);
 
   // Stop any live camera tracks when modal closes or switches away from camera
   useEffect(() => {
@@ -130,6 +191,28 @@ export function VirtualTryOnModal({
   if (!open) {
     return null;
   }
+
+  const activeCutoutUrl = resolvedCutoutSource.isPreExtracted
+    ? resolvedCutoutSource.sourceUrl
+    : cutoutUrl;
+
+  const runSingleImageTracking = (imgEl: HTMLImageElement) => {
+    void detectImageAnatomicalLandmarks(imgEl).then((landmarks) => {
+      if (landmarks) {
+        const nextTransform = computeCategoryAnchorTransform({
+          categorySlug,
+          faceLandmarks: landmarks.faceLandmarks,
+          poseLandmarks: landmarks.poseLandmarks,
+          isMirrored: false,
+        });
+        anchorRef.current = nextTransform;
+        setAnchorTransform(nextTransform);
+        setAiTrackingState("tracking");
+      } else {
+        setAiTrackingState("fallback");
+      }
+    });
+  };
 
   const handleEnableCamera = () => {
     setCameraNotice(null);
@@ -173,6 +256,19 @@ export function VirtualTryOnModal({
     setCapturedUrl(null);
   };
 
+  const handleResetFit = () => {
+    setManualOffsetX(0);
+    setManualOffsetY(0);
+    setScalePct(100);
+    if (backdropMode !== "camera" && portraitImgRef.current?.complete) {
+      runSingleImageTracking(portraitImgRef.current);
+    } else {
+      const def = getDefaultAnchorForCategory(categorySlug);
+      anchorRef.current = def;
+      setAnchorTransform(def);
+    }
+  };
+
   const handleOverlayPointerDown = (event: ReactPointerEvent<HTMLImageElement>) => {
     event.preventDefault();
     event.currentTarget.setPointerCapture(event.pointerId);
@@ -180,8 +276,8 @@ export function VirtualTryOnModal({
       pointerId: event.pointerId,
       startX: event.clientX,
       startY: event.clientY,
-      originX: offsetX,
-      originY: offsetY,
+      originX: manualOffsetX,
+      originY: manualOffsetY,
     };
   };
 
@@ -194,13 +290,13 @@ export function VirtualTryOnModal({
 
     const dxPct = ((event.clientX - drag.startX) / rect.width) * 100;
     const dyPct = ((event.clientY - drag.startY) / rect.height) * 100;
-    setOffsetX(Math.max(-35, Math.min(35, Math.round(drag.originX + dxPct))));
+    setManualOffsetX(Math.max(-35, Math.min(35, Math.round(drag.originX + dxPct))));
     const clamped = clampTryOnOverlay({
       scalePct,
       offsetY: drag.originY + dyPct,
       tiltDeg: 0,
     });
-    setOffsetY(clamped.offsetY);
+    setManualOffsetY(clamped.offsetY);
   };
 
   const handleOverlayPointerUp = (event: ReactPointerEvent<HTMLImageElement>) => {
@@ -211,6 +307,12 @@ export function VirtualTryOnModal({
       event.currentTarget.releasePointerCapture(event.pointerId);
     }
   };
+
+  const effectiveScale = (anchorTransform.scaleMultiplier * scalePct) / 100;
+  const isEarringsMode =
+    (categorySlug ?? "").toLowerCase() === "earrings" &&
+    anchorTransform.leftEar !== null &&
+    anchorTransform.rightEar !== null;
 
   const handleCaptureLook = async () => {
     const canvas = document.createElement("canvas");
@@ -226,7 +328,11 @@ export function VirtualTryOnModal({
 
     ctx.filter = LIGHTING_FILTERS[lighting].cssFilter;
     if (backdropMode === "camera" && videoRef.current && videoRef.current.readyState >= 2) {
+      ctx.save();
+      ctx.translate(width, 0);
+      ctx.scale(-1, 1);
       ctx.drawImage(videoRef.current, 0, 0, width, height);
+      ctx.restore();
     } else {
       const bgSrc =
         backdropMode === "selfie" && selfieUrl ? selfieUrl : BRIDAL_MODEL_PORTRAIT;
@@ -253,11 +359,40 @@ export function VirtualTryOnModal({
     });
 
     if (jewelryImg) {
-      const drawW = width * 0.44 * (scalePct / 100);
-      const drawH = drawW * (jewelryImg.height / Math.max(1, jewelryImg.width));
-      const cx = width * (0.5 + offsetX / 100);
-      const cy = height * (0.5 + offsetY / 100);
-      ctx.drawImage(jewelryImg, cx - drawW / 2, cy - drawH / 2, drawW, drawH);
+      ctx.shadowColor = "rgba(28, 12, 8, 0.34)";
+      ctx.shadowBlur = 14;
+      ctx.shadowOffsetY = 10;
+
+      if (isEarringsMode && anchorTransform.leftEar && anchorTransform.rightEar) {
+        const drawEar = (
+          ear: { xPercent: number; yPercent: number; opacity: number },
+          flipX: boolean
+        ) => {
+          const drawW = width * 0.16 * effectiveScale;
+          const drawH = drawW * (jewelryImg.height / Math.max(1, jewelryImg.width));
+          const cx = width * ((ear.xPercent + manualOffsetX) / 100);
+          const cy = height * ((ear.yPercent + manualOffsetY) / 100);
+          ctx.save();
+          ctx.globalAlpha = ear.opacity;
+          ctx.translate(cx, cy);
+          ctx.rotate((anchorTransform.rotationDeg * Math.PI) / 180);
+          if (flipX) ctx.scale(-1, 1);
+          ctx.drawImage(jewelryImg, -drawW / 2, -drawH / 2, drawW, drawH);
+          ctx.restore();
+        };
+        drawEar(anchorTransform.leftEar, false);
+        drawEar(anchorTransform.rightEar, true);
+      } else {
+        const drawW = width * 0.44 * effectiveScale;
+        const drawH = drawW * (jewelryImg.height / Math.max(1, jewelryImg.width));
+        const cx = width * ((anchorTransform.xPercent + manualOffsetX) / 100);
+        const cy = height * ((anchorTransform.yPercent + manualOffsetY) / 100);
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate((anchorTransform.rotationDeg * Math.PI) / 180);
+        ctx.drawImage(jewelryImg, -drawW / 2, -drawH / 2, drawW, drawH);
+        ctx.restore();
+      }
     }
 
     try {
@@ -294,7 +429,7 @@ export function VirtualTryOnModal({
               ✨ Virtual Try-On Mirror
             </h2>
             <p className="thrisus-tryon-subtitle">
-              Drag jewellery directly to position • {productTitle}
+              Drag jewellery directly to fine-tune • {productTitle}
             </p>
           </div>
           <IconButton
@@ -343,6 +478,22 @@ export function VirtualTryOnModal({
           </button>
         </div>
 
+        <div className="thrisus-tryon-status-row">
+          <span className="thrisus-tryon-ai-pill" data-testid="virtual-tryon-ai-status">
+            {aiTrackingState === "tracking"
+              ? "✨ AI Auto-Fit Active"
+              : "✨ Studio Smart Anchor"}
+          </span>
+          <button
+            type="button"
+            className="thrisus-tryon-reset-link"
+            onClick={handleResetFit}
+            data-testid="virtual-tryon-reset-fit"
+          >
+            Reset Fit
+          </button>
+        </div>
+
         {cameraNotice ? (
           <p className="thrisus-tryon-notice" role="status">
             {cameraNotice}
@@ -356,12 +507,13 @@ export function VirtualTryOnModal({
               autoPlay
               playsInline
               muted
-              className="thrisus-tryon-stage__media"
+              className="thrisus-tryon-stage__media thrisus-tryon-stage__media--mirrored"
               style={{ filter: activeLighting.cssFilter }}
             />
           ) : (
             // eslint-disable-next-line @next/next/no-img-element
             <img
+              ref={portraitImgRef}
               src={backdropMode === "selfie" && selfieUrl ? selfieUrl : BRIDAL_MODEL_PORTRAIT}
               alt={
                 backdropMode === "selfie" && selfieUrl
@@ -371,6 +523,7 @@ export function VirtualTryOnModal({
               className="thrisus-tryon-stage__media thrisus-tryon-stage__media--portrait"
               style={{ filter: activeLighting.cssFilter }}
               draggable={false}
+              onLoad={(e) => runSingleImageTracking(e.currentTarget)}
             />
           )}
 
@@ -380,23 +533,64 @@ export function VirtualTryOnModal({
             aria-hidden="true"
           />
 
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={activeCutoutUrl}
-            alt={`${productTitle} transparent cutout`}
-            className="thrisus-tryon-overlay-piece thrisus-tryon-overlay-piece--draggable"
-            style={{
-              left: `${50 + offsetX}%`,
-              top: `${50 + offsetY}%`,
-              transform: `translate(-50%, -50%) scale(${scalePct / 100})`,
-            }}
-            draggable={false}
-            onPointerDown={handleOverlayPointerDown}
-            onPointerMove={handleOverlayPointerMove}
-            onPointerUp={handleOverlayPointerUp}
-            onPointerCancel={handleOverlayPointerUp}
-            data-testid="virtual-tryon-cutout"
-          />
+          {isEarringsMode && anchorTransform.leftEar && anchorTransform.rightEar ? (
+            <>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={activeCutoutUrl}
+                alt={`${productTitle} left earring cutout`}
+                className="thrisus-tryon-overlay-piece thrisus-tryon-overlay-piece--ear thrisus-tryon-overlay-piece--skin-shadow thrisus-tryon-overlay-piece--draggable"
+                style={{
+                  left: `${anchorTransform.leftEar.xPercent + manualOffsetX}%`,
+                  top: `${anchorTransform.leftEar.yPercent + manualOffsetY}%`,
+                  opacity: anchorTransform.leftEar.opacity,
+                  transform: `translate(-50%, -50%) scale(${effectiveScale}) rotate(${anchorTransform.rotationDeg}deg)`,
+                }}
+                draggable={false}
+                onPointerDown={handleOverlayPointerDown}
+                onPointerMove={handleOverlayPointerMove}
+                onPointerUp={handleOverlayPointerUp}
+                onPointerCancel={handleOverlayPointerUp}
+                data-testid="virtual-tryon-cutout-left"
+              />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={activeCutoutUrl}
+                alt={`${productTitle} right earring cutout`}
+                className="thrisus-tryon-overlay-piece thrisus-tryon-overlay-piece--ear thrisus-tryon-overlay-piece--skin-shadow thrisus-tryon-overlay-piece--draggable"
+                style={{
+                  left: `${anchorTransform.rightEar.xPercent + manualOffsetX}%`,
+                  top: `${anchorTransform.rightEar.yPercent + manualOffsetY}%`,
+                  opacity: anchorTransform.rightEar.opacity,
+                  transform: `translate(-50%, -50%) scale(${effectiveScale}) scaleX(-1) rotate(${-anchorTransform.rotationDeg}deg)`,
+                }}
+                draggable={false}
+                onPointerDown={handleOverlayPointerDown}
+                onPointerMove={handleOverlayPointerMove}
+                onPointerUp={handleOverlayPointerUp}
+                onPointerCancel={handleOverlayPointerUp}
+                data-testid="virtual-tryon-cutout-right"
+              />
+            </>
+          ) : (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={activeCutoutUrl}
+              alt={`${productTitle} transparent cutout`}
+              className="thrisus-tryon-overlay-piece thrisus-tryon-overlay-piece--skin-shadow thrisus-tryon-overlay-piece--draggable"
+              style={{
+                left: `${anchorTransform.xPercent + manualOffsetX}%`,
+                top: `${anchorTransform.yPercent + manualOffsetY}%`,
+                transform: `translate(-50%, -50%) scale(${effectiveScale}) rotate(${anchorTransform.rotationDeg}deg)`,
+              }}
+              draggable={false}
+              onPointerDown={handleOverlayPointerDown}
+              onPointerMove={handleOverlayPointerMove}
+              onPointerUp={handleOverlayPointerUp}
+              onPointerCancel={handleOverlayPointerUp}
+              data-testid="virtual-tryon-cutout"
+            />
+          )}
         </div>
 
         <input
@@ -434,7 +628,7 @@ export function VirtualTryOnModal({
               onChange={(e) => {
                 const clamped = clampTryOnOverlay({
                   scalePct: Number(e.target.value),
-                  offsetY,
+                  offsetY: manualOffsetY,
                   tiltDeg: 0,
                 });
                 setScalePct(clamped.scalePct);
@@ -442,26 +636,36 @@ export function VirtualTryOnModal({
             />
           </label>
 
-          <div className="thrisus-tryon-actions">
+          <div className="thrisus-tryon-bottom-bar">
             <button
               type="button"
               className="thrisus-tryon-upload-btn"
-              onClick={() => {
-                setOffsetX(0);
-                setOffsetY(8);
-                setScalePct(92);
-              }}
-            >
-              Reset Position
-            </button>
-            <button
-              type="button"
-              className="thrisus-tryon-capture-btn"
               onClick={handleCaptureLook}
               data-testid="virtual-tryon-capture"
             >
               Capture &amp; Share Look
             </button>
+            {onAddToBag ? (
+              <button
+                type="button"
+                disabled={!inStock}
+                className="thrisus-tryon-capture-btn"
+                onClick={() => {
+                  onAddToBag();
+                  setAddedFeedback(true);
+                  window.setTimeout(() => setAddedFeedback(false), 1800);
+                }}
+                data-testid="virtual-tryon-add-to-bag"
+              >
+                {!inStock
+                  ? "Out of Stock"
+                  : addedFeedback
+                  ? "Added to Bag ✓"
+                  : pricePaise != null
+                  ? `Add to Bag • ${formatInrFromPaise(pricePaise)}`
+                  : "Add to Bag"}
+              </button>
+            ) : null}
           </div>
 
           {capturedUrl ? (

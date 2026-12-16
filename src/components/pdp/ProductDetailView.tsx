@@ -152,6 +152,9 @@ export function ProductDetailView({
                 badgeText={badgeText}
                 sparkleVideoUrl={product.sparkleVideoUrl ?? null}
                 cutoutImageUrl={product.cutoutImageUrl ?? null}
+                pricePaise={effectivePricePaise}
+                inStock={effectiveInStock}
+                onAddToBag={handleAddToBag}
               />
             </div>
 

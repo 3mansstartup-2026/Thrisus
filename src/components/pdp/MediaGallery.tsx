@@ -28,6 +28,9 @@ export interface MediaGalleryProps {
   badgeText: string | null;
   sparkleVideoUrl?: string | null;
   cutoutImageUrl?: string | null;
+  pricePaise?: number | null;
+  inStock?: boolean;
+  onAddToBag?: () => void;
 }
 
 /**
@@ -46,6 +49,9 @@ export function MediaGallery({
   badgeText,
   sparkleVideoUrl = null,
   cutoutImageUrl = null,
+  pricePaise = null,
+  inStock = true,
+  onAddToBag,
 }: MediaGalleryProps) {
   const trackRef = useRef<HTMLDivElement>(null);
   const zoomDialogRef = useRef<HTMLDivElement>(null);
@@ -561,6 +567,10 @@ export function MediaGallery({
         productTitle={title}
         productImageUrl={primaryPhotoUrl}
         cutoutImageUrl={cutoutImageUrl}
+        categorySlug={categorySlug}
+        pricePaise={pricePaise}
+        inStock={inStock}
+        onAddToBag={onAddToBag}
       />
     </section>
   );
