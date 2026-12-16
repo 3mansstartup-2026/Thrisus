@@ -124,9 +124,41 @@ export function computeCategoryAnchorTransform(params: {
   };
 
   if (slug === "bridal" || slug === "necklaces") {
+    const chin = face?.[152];
+    const forehead = face?.[10];
+    const leftCheek = face?.[234];
+    const rightCheek = face?.[454];
+    const leftEye = face?.[33];
+    const rightEye = face?.[263];
     const leftShoulder = pose?.[11];
     const rightShoulder = pose?.[12];
-    const chin = face?.[152];
+
+    if (chin) {
+      const faceHeight = forehead ? Math.max(0.14, chin.y - forehead.y) : 0.28;
+      const jawSpan =
+        leftCheek && rightCheek
+          ? Math.hypot(rightCheek.x - leftCheek.x, rightCheek.y - leftCheek.y)
+          : leftShoulder && rightShoulder
+          ? Math.hypot(leftShoulder.x - rightShoulder.x, leftShoulder.y - rightShoulder.y) * 0.6
+          : 0.24;
+      const rawTilt =
+        leftEye && rightEye
+          ? normalizeSlopeDeg(rightEye.x - leftEye.x, rightEye.y - leftEye.y)
+          : leftShoulder && rightShoulder
+          ? normalizeSlopeDeg(leftShoulder.x - rightShoulder.x, leftShoulder.y - rightShoulder.y)
+          : 0;
+      const dampedTilt = clamp(Number((rawTilt * 0.35).toFixed(2)), -8, 8);
+
+      return applyMirror({
+        xPercent: clamp(chin.x * 100, 15, 85),
+        yPercent: clamp((chin.y + faceHeight * 0.48) * 100, 70, 84),
+        scaleMultiplier: clamp(jawSpan / 0.24, 0.78, 1.35),
+        rotationDeg: dampedTilt,
+        leftEar: null,
+        rightEar: null,
+        farEarOpacity: 1,
+      });
+    }
 
     if (leftShoulder && rightShoulder) {
       const midX = (leftShoulder.x + rightShoulder.x) / 2;
@@ -135,33 +167,11 @@ export function computeCategoryAnchorTransform(params: {
       const dy = leftShoulder.y - rightShoulder.y;
       const shoulderSpan = Math.hypot(dx, dy);
 
-      const anchorY = chin
-        ? clamp(Math.max(chin.y + 0.06, lerp(chin.y, shoulderY, 0.52)), 0.2, 0.88)
-        : clamp(shoulderY - 0.03, 0.2, 0.88);
-
       return applyMirror({
-        xPercent: clamp(midX * 100, 12, 88),
-        yPercent: anchorY * 100,
-        scaleMultiplier: clamp(shoulderSpan / 0.34, 0.65, 1.55),
-        rotationDeg: normalizeSlopeDeg(dx, dy),
-        leftEar: null,
-        rightEar: null,
-        farEarOpacity: 1,
-      });
-    }
-
-    if (chin && face?.[234] && face?.[454]) {
-      const leftCheek = face[234]!;
-      const rightCheek = face[454]!;
-      const faceWidth = Math.hypot(rightCheek.x - leftCheek.x, rightCheek.y - leftCheek.y);
-      return applyMirror({
-        xPercent: clamp(chin.x * 100, 15, 85),
-        yPercent: clamp((chin.y + faceWidth * 0.42) * 100, 25, 88),
-        scaleMultiplier: clamp(faceWidth / 0.22, 0.65, 1.45),
-        rotationDeg: normalizeSlopeDeg(
-          rightCheek.x - leftCheek.x,
-          rightCheek.y - leftCheek.y
-        ),
+        xPercent: clamp(midX * 100, 15, 85),
+        yPercent: clamp(shoulderY * 100, 70, 84),
+        scaleMultiplier: clamp(shoulderSpan / 0.36, 0.78, 1.35),
+        rotationDeg: clamp(Number((normalizeSlopeDeg(dx, dy) * 0.35).toFixed(2)), -8, 8),
         leftEar: null,
         rightEar: null,
         farEarOpacity: 1,

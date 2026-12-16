@@ -12,26 +12,33 @@ interface LandmarkerBundle {
   poseVideo: { detectForVideo: (video: HTMLVideoElement, ts: number) => { landmarks?: NormalizedLandmarkPoint[][] } };
 }
 
-const WASM_ROOT =
-  "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.22-rc.20250304/wasm";
-const FACE_MODEL_URL =
-  "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task";
-const POSE_MODEL_URL =
-  "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
+const WASM_ROOT = "/mediapipe/wasm";
+const FACE_MODEL_URL = process.env.NEXT_PUBLIC_MEDIAPIPE_FACE_MODEL_URL ?? "";
+const POSE_MODEL_URL = process.env.NEXT_PUBLIC_MEDIAPIPE_POSE_MODEL_URL ?? "";
 
 let bundlePromise: Promise<LandmarkerBundle | null> | null = null;
 
 async function getMediaPipeBundle(): Promise<LandmarkerBundle | null> {
   if (typeof window === "undefined") return null;
+  if (!FACE_MODEL_URL || !POSE_MODEL_URL) {
+    // No local/configured .task models present; fall back silently with 0 failed fetches.
+    return null;
+  }
   if (bundlePromise) return bundlePromise;
 
   bundlePromise = (async () => {
     try {
-      const probe = await fetch(`${WASM_ROOT}/vision_wasm_internal.js`, {
-        method: "HEAD",
-        signal: AbortSignal.timeout(2500),
-      });
-      if (!probe.ok) {
+      const [wasmProbe, modelProbe] = await Promise.all([
+        fetch(`${WASM_ROOT}/vision_wasm_internal.js`, {
+          method: "HEAD",
+          signal: AbortSignal.timeout(2000),
+        }),
+        fetch(FACE_MODEL_URL, {
+          method: "HEAD",
+          signal: AbortSignal.timeout(2000),
+        }),
+      ]);
+      if (!wasmProbe.ok || !modelProbe.ok) {
         return null;
       }
 

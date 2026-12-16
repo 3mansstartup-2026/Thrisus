@@ -21,10 +21,18 @@ function makeLandmarkArray(
 }
 
 describe("Stage B MediaPipe anatomical landmark math & smoothing", () => {
-  it("anchors bridal/necklaces to collarbone midpoint below chin and mirrors cleanly", () => {
-    const face = makeLandmarkArray({ 152: { x: 0.44, y: 0.42 } });
+  it("anchors bridal/necklaces to chin-tip X and collarbone Y (70%-84%) with damped tilt and mirroring", () => {
+    const face = makeLandmarkArray({
+      10: { x: 0.46, y: 0.24 },
+      152: { x: 0.46, y: 0.56 },
+      234: { x: 0.34, y: 0.42 },
+      454: { x: 0.58, y: 0.44 },
+      33: { x: 0.39, y: 0.36 },
+      263: { x: 0.53, y: 0.38 },
+    });
+    // Asymmetric shoulders (e.g., holding phone up) must not pull necklace X away from chin.x
     const pose = makeLandmarkArray({
-      11: { x: 0.6, y: 0.64 },
+      11: { x: 0.72, y: 0.66 },
       12: { x: 0.28, y: 0.6 },
     });
 
@@ -34,9 +42,10 @@ describe("Stage B MediaPipe anatomical landmark math & smoothing", () => {
       poseLandmarks: pose,
       isMirrored: false,
     });
-    expect(unmirrored.xPercent).toBeCloseTo(44, 1);
-    expect(unmirrored.yPercent).toBeGreaterThan(48);
-    expect(unmirrored.rotationDeg).toBeGreaterThan(0);
+    expect(unmirrored.xPercent).toBeCloseTo(46, 1);
+    expect(unmirrored.yPercent).toBeGreaterThanOrEqual(70);
+    expect(unmirrored.yPercent).toBeLessThanOrEqual(84);
+    expect(Math.abs(unmirrored.rotationDeg)).toBeLessThanOrEqual(8);
 
     const mirrored = computeCategoryAnchorTransform({
       categorySlug: "bridal",
@@ -44,7 +53,7 @@ describe("Stage B MediaPipe anatomical landmark math & smoothing", () => {
       poseLandmarks: pose,
       isMirrored: true,
     });
-    expect(mirrored.xPercent).toBeCloseTo(56, 1);
+    expect(mirrored.xPercent).toBeCloseTo(54, 1);
     expect(mirrored.rotationDeg).toBeCloseTo(-unmirrored.rotationDeg, 2);
   });
 
