@@ -1506,7 +1506,7 @@ textarea {
   }
 
   .thrisus-header__row {
-    max-width: 72rem;
+    max-width: var(--thrisus-container-max);
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
     gap: var(--thrisus-space-3);
   }
@@ -10517,3 +10517,88 @@ nextjs-portal {
 
 
 
+
+
+/* ==========================================================================
+ * Responsive Media Queries: Tablet (768px), Windows Laptop (1024px–1366px),
+ * and Wide Desktop (1440px–1920px+)
+ * ========================================================================== */
+
+@media (min-width: 48rem) {
+  /* Tablet Footer 3-column layout & Vault side-by-side */
+  .thrisus-footer__vault-card {
+    grid-template-columns: 1.2fr 1fr;
+    align-items: center;
+    padding: var(--thrisus-space-6) var(--thrisus-space-6);
+  }
+
+  .thrisus-footer__grid {
+    grid-template-columns: 1.35fr 1fr 1fr;
+    gap: var(--thrisus-space-6);
+  }
+
+  /* Center the language selector dialog cleanly on tablet & desktop */
+  .thrisus-lang-backdrop {
+    align-items: center;
+    padding: 1.5rem;
+  }
+
+  .thrisus-lang-sheet {
+    border-radius: 1.5rem;
+    padding: 1.5rem;
+  }
+
+  .thrisus-lang-sheet__handle {
+    display: none;
+  }
+}
+
+@media (min-width: 64rem) and (max-width: 75rem) {
+  /* Compact horizontal spacing for 1024px–1200px Windows laptops */
+  .thrisus-desktop-nav__list {
+    gap: 0.125rem;
+  }
+
+  .thrisus-desktop-nav__link {
+    padding: 0.375rem 0.4375rem;
+    font-size: 0.75rem;
+  }
+}
+
+@media (min-width: 80rem) {
+  /* Standard 1280px–1366px Windows/Desktop hero & section breathing room */
+  .thrisus-hero--bleed {
+    min-height: 34rem;
+    padding-block: 5.5rem 4rem;
+  }
+
+  .thrisus-hero__content {
+    max-width: 38rem;
+  }
+
+  .thrisus-home-section {
+    margin-top: var(--thrisus-space-10);
+  }
+}
+
+@media (min-width: 90rem) {
+  /* Large 1440px+ Desktop / Windows monitors */
+  :root {
+    --thrisus-container-max: 80rem; /* 1280px */
+  }
+
+  .thrisus-product-grid {
+    gap: var(--thrisus-space-5);
+  }
+}
+
+@media (min-width: 112.5rem) {
+  /* Ultra-wide 1800px–1920px+ Desktop displays */
+  :root {
+    --thrisus-container-max: 85rem; /* 1360px */
+  }
+
+  .thrisus-hero--bleed {
+    min-height: 36rem;
+  }
+}
