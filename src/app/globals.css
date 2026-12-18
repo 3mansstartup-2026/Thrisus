@@ -10719,3 +10719,16 @@ nextjs-portal {
     min-height: 36rem;
   }
 }
+
+.thrisus-auth-card,
+.thrisus-auth-switcher,
+.thrisus-auth-card [role="alert"],
+.thrisus-auth-card input {
+  scroll-margin-top: 5.5rem;
+}
+
+@media (min-width: 64rem) {
+  .thrisus-auth-hero {
+    padding: 0.875rem 1.25rem 1.625rem;
+  }
+}
