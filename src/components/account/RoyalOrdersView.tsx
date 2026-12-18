@@ -349,7 +349,7 @@ export function RoyalOrdersView({
           </div>
           <h2 id="empty-orders-heading">No orders yet</h2>
           <p className="thrisus-orders-muted">
-            You have not placed any orders with THRISUS yet. Explore our
+            You have not placed any orders with THRISHU’S ORNAMENTS yet. Explore our
             handcrafted bridal and festive collections to begin.
           </p>
           <Link href="/collections" className="thrisus-orders-primary-btn">

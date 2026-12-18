@@ -19,13 +19,13 @@ export async function generateMetadata({
 
   if (!policy) {
     return {
-      title: "Policy Not Found | THRISUS Royal Adornments",
+      title: "Policy Not Found | THRISHU’S ORNAMENTS",
       robots: { index: false, follow: false },
     };
   }
 
   return {
-    title: `${policy.title} | THRISUS Royal Adornments`,
+    title: `${policy.title} | THRISHU’S ORNAMENTS`,
     description: policy.summary,
     robots: { index: false, follow: false },
   };

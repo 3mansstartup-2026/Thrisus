@@ -48,6 +48,7 @@ describe("order SMS & WhatsApp alert formatters + TextBee fallback", () => {
     });
 
     expect(msg).toContain("Namaste Ananya");
+    expect(msg).toContain("THRISHU’S ORNAMENTS");
     expect(msg).toContain("#TH-2026-8841");
     expect(msg).toContain("AWB: SR99887766");
     expect(msg).toContain("Delhivery");

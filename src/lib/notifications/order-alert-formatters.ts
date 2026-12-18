@@ -29,19 +29,19 @@ export function buildOrderAlertMessage(input: {
 
   switch (input.event) {
     case "confirmed":
-      return `${greeting}your THRISUS Royal Adornments order #${input.orderNumber} is confirmed and being handcrafted for dispatch.`;
+      return `${greeting}your THRISHU’S ORNAMENTS order #${input.orderNumber} is confirmed and being handcrafted for dispatch.`;
     case "dispatched": {
       const awbPart = input.awbNumber ? ` AWB: ${input.awbNumber}` : "";
       const courierPart = input.courierName ? ` via ${input.courierName}` : "";
       const trackPart = input.trackingUrl ? ` Track: ${input.trackingUrl}` : "";
-      return `${greeting}your THRISUS order #${input.orderNumber} has shipped${courierPart}.${awbPart}.${trackPart}`.replace(
+      return `${greeting}your THRISHU’S ORNAMENTS order #${input.orderNumber} has shipped${courierPart}.${awbPart}.${trackPart}`.replace(
         "..",
         "."
       );
     }
     case "out_for_delivery": {
       const awbPart = input.awbNumber ? ` (AWB: ${input.awbNumber})` : "";
-      return `${greeting}your THRISUS Royal Adornments order #${input.orderNumber}${awbPart} is out for delivery today!`;
+      return `${greeting}your THRISHU’S ORNAMENTS order #${input.orderNumber}${awbPart} is out for delivery today!`;
     }
   }
 }

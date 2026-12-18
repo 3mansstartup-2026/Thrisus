@@ -19,8 +19,8 @@ export async function generateMetadata({
     .join(" ");
 
   return {
-    title: `${label} — THRISUS Royal Adornments`,
-    description: `Explore THRISUS ${label} jewelry with transparent INR pricing and mobile-first filtering.`,
+    title: `${label} — THRISHU’S ORNAMENTS`,
+    description: `Explore THRISHU’S ${label} jewelry with transparent INR pricing and mobile-first filtering.`,
   };
 }
 

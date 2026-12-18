@@ -8,9 +8,9 @@ import { listActiveStorefrontOffers } from "@/lib/catalog/service";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Collections — THRISUS Royal Adornments",
+  title: "Collections — THRISHU’S ORNAMENTS",
   description:
-    "Browse handcrafted bridal chokers, temple harams, pearl jhumkas, and festive bangles with occasion, finish, and price filters.",
+    "Browse handcrafted bridal chokers, temple harams, pearl jhumkas, and festive bangles from THRISHU’S ORNAMENTS with occasion, finish, and price filters.",
 };
 
 /**
@@ -33,7 +33,7 @@ export default async function CollectionsPage({
       <CatalogListingView
         basePath="/collections"
         eyebrow="All Collections"
-        title="Curated Royal Adornments"
+        title="Curated THRISHU’S Ornaments"
         description="Filter by category, occasion, finish tone, or price in INR to discover your signature piece."
         data={result.data}
         filterState={result.filterState}

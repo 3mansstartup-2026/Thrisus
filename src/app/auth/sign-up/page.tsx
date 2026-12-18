@@ -24,9 +24,9 @@ export default async function SignUpPage({
   return (
     <StorefrontShell>
       <RoyalAuthShell
-        eyebrow="ROYAL MEMBER ACCESS"
+        eyebrow="MEMBER ACCESS"
         headingId="signup-heading"
-        heading="Join the House of Thrisus"
+        heading="Join THRISHU’S ORNAMENTS"
         badge="Create Account"
         lead="Save delivery addresses and keep your wishlist synced across devices."
       >

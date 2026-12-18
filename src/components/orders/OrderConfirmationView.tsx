@@ -121,7 +121,7 @@ export function OrderConfirmationView({
         new CustomEvent("thrisus:cart-updated", { detail: { totalQuantity: 0 } })
       );
     } catch {
-      setErrorMsg("Network error while verifying payment with THRISUS server.");
+      setErrorMsg("Network error while verifying payment with THRISHU’S server.");
     } finally {
       setVerifying(false);
     }
@@ -198,7 +198,7 @@ export function OrderConfirmationView({
         key: rzpOrder.keyId,
         amount: rzpOrder.amountPaise,
         currency: rzpOrder.currency,
-        name: "THRISUS Royal Adornments",
+        name: "THRISHU’S ORNAMENTS",
         description: `Order ${rzpOrder.orderNumber}`,
         order_id: rzpOrder.razorpayOrderId,
         prefill: {
@@ -314,7 +314,7 @@ export function OrderConfirmationView({
           aria-live="polite"
           data-testid="order-payment-verifying"
         >
-          <strong>Verifying payment with THRISUS server...</strong>
+          <strong>Verifying payment with THRISHU’S server...</strong>
           <p style={{ margin: "0.375rem 0 0" }}>
             Please wait while we verify your Razorpay signature and payment capture status. Do not refresh or close this window.
           </p>

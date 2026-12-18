@@ -461,7 +461,7 @@ export function calculateServerQuote(params: {
       return {
         ok: false,
         code: "PROMO_FIRST_ORDER_ONLY",
-        message: `Promo "${promo.code}" is valid for your first THRISUS order only.`,
+        message: `Promo "${promo.code}" is valid for your first THRISHU’S ORNAMENTS order only.`,
       };
     }
     if ((promo.userRedemptionsCount ?? 0) >= promo.perUserLimit) {

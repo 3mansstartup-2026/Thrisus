@@ -398,6 +398,34 @@ export function VirtualTryOnModal({
       }
     }
 
+    // Subtle official THRISHU’S ORNAMENTS medallion crest watermark
+    const crestImg = await new Promise<HTMLImageElement | null>((resolve) => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = () => resolve(null);
+      img.src = "/images/brand/thrishus-monogram-mark.png";
+    });
+    if (crestImg) {
+      ctx.save();
+      ctx.shadowColor = "transparent";
+      ctx.shadowBlur = 0;
+      ctx.shadowOffsetY = 0;
+      const badgeRadius = 24;
+      const cx = width - badgeRadius - 18;
+      const cy = height - badgeRadius - 18;
+      ctx.globalAlpha = 0.9;
+      ctx.fillStyle = "#250045";
+      ctx.beginPath();
+      ctx.arc(cx, cy, badgeRadius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "rgba(253, 209, 119, 0.72)";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      const iconSize = badgeRadius * 1.48;
+      ctx.drawImage(crestImg, cx - iconSize / 2, cy - iconSize / 2, iconSize, iconSize);
+      ctx.restore();
+    }
+
     try {
       setCapturedUrl(canvas.toDataURL("image/png"));
     } catch {
@@ -407,7 +435,7 @@ export function VirtualTryOnModal({
 
   const activeLighting = LIGHTING_FILTERS[lighting];
   const whatsappText = encodeURIComponent(
-    `Look how ${productTitle} looks on me from THRISUS Royal Adornments!`
+    `Look how ${productTitle} looks on me from THRISHU’S ORNAMENTS!`
   );
 
   return (

@@ -6,7 +6,7 @@ import { getCartSnapshotForPage } from "@/lib/checkout/service";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Shopping Bag | THRISUS Royal Adornments",
+  title: "Shopping Bag | THRISHU’S ORNAMENTS",
   robots: { index: false, follow: false },
 };
 

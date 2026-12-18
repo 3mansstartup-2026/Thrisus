@@ -197,10 +197,10 @@ export function RoyalProfileView({
           <span>{initials}</span>
         </div>
         <h2 className="thrisus-profile-hero-card__name">
-          {displayName.trim() || "Thrisus Member"}
+          {displayName.trim() || "THRISHU’S Member"}
         </h2>
         <p className="thrisus-profile-hero-card__sub">
-          {subtitleParts.join(" · ") || "Royal Adornments Member"}
+          {subtitleParts.join(" · ") || "THRISHU’S ORNAMENTS Member"}
         </p>
         {city.trim() ? (
           <p className="thrisus-profile-hero-card__city">{city.trim()}</p>

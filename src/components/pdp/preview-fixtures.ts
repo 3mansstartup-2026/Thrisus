@@ -207,10 +207,14 @@ export function buildProductJsonLd(
     "@context": "https://schema.org",
     "@type": "Product",
     name: product.title,
+    brand: {
+      "@type": "Brand",
+      name: "THRISHU’S ORNAMENTS",
+    },
     sku: selectedVariant?.sku ?? product.sku,
     description:
       product.description ??
-      `${product.title} from THRISUS Royal Adornments.`,
+      `${product.title} from THRISHU’S ORNAMENTS.`,
     category: product.categoryName ?? undefined,
     offers: {
       "@type": "Offer",

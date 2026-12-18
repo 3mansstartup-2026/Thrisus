@@ -75,7 +75,7 @@ export interface StorefrontTranslation {
 const TRANSLATIONS: Record<SupportedLanguage, StorefrontTranslation> = {
   en: {
     announcement: {
-      text: "FREE SHIPPING ACROSS INDIA • HANDCRAFTED ROYAL ADORNMENTS",
+      text: "FREE SHIPPING ACROSS INDIA • HANDCRAFTED THRISHU’S ORNAMENTS",
       changeLanguageLabel: "Change language",
     },
     modal: {
@@ -127,7 +127,7 @@ const TRANSLATIONS: Record<SupportedLanguage, StorefrontTranslation> = {
   },
   ta: {
     announcement: {
-      text: "இந்தியா முழுவதும் இலவச டெலிவரி • கைவினை அரச ஆபரணங்கள்",
+      text: "இந்தியா முழுவதும் இலவச டெலிவரி • திரிஷுஸ் ஆர்னமெண்ட்ஸ் கைவினை ஆபரணங்கள்",
       changeLanguageLabel: "மொழியை மாற்றவும்",
     },
     modal: {
@@ -179,7 +179,7 @@ const TRANSLATIONS: Record<SupportedLanguage, StorefrontTranslation> = {
   },
   hi: {
     announcement: {
-      text: "पूरे भारत में निःशुल्क शिपिंग • हस्तनिर्मित शाही आभूषण",
+      text: "पूरे भारत में निःशुल्क शिपिंग • त्रिशुज़ ऑर्नामेंट्स हस्तनिर्मित आभूषण",
       changeLanguageLabel: "भाषा बदलें",
     },
     modal: {
@@ -231,7 +231,7 @@ const TRANSLATIONS: Record<SupportedLanguage, StorefrontTranslation> = {
   },
   te: {
     announcement: {
-      text: "భారతదేశం అంతటా ఉచిత షిప్పింగ్ • హస్తకళా రాజ ఆభరణాలు",
+      text: "భారతదేశం అంతటా ఉచిత షిప్పింగ్ • త్రిషుస్ ఆర్నమెంట్స్ హస్తకళా ఆభరణాలు",
       changeLanguageLabel: "భాషను మార్చండి",
     },
     modal: {
@@ -283,7 +283,7 @@ const TRANSLATIONS: Record<SupportedLanguage, StorefrontTranslation> = {
   },
   ml: {
     announcement: {
-      text: "ഇന്ത്യയിലുടനീളം സൗജന്യ ഷിപ്പിംഗ് • കരകൗശല രാജകീയ ആഭരണങ്ങൾ",
+      text: "ഇന്ത്യയിലുടനീളം സൗജന്യ ഷിപ്പിംഗ് • ത്രിഷൂസ് ഓർണമെന്റ്സ് കരകൗശല ആഭരണങ്ങൾ",
       changeLanguageLabel: "ഭാഷ മാറ്റുക",
     },
     modal: {

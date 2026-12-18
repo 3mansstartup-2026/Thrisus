@@ -31,9 +31,9 @@ import type {
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "THRISUS Royal Adornments — Bridal & Festive Imitation Jewelry",
+  title: "THRISHU’S ORNAMENTS — Bridal & Festive Imitation Jewelry",
   description:
-    "Explore handcrafted royal imitation jewelry—bridal kundan chokers, temple harams, pearl jhumkas, and festive bangles crafted for modern celebrations.",
+    "Explore handcrafted imitation jewelry by THRISHU’S ORNAMENTS — bridal kundan chokers, temple harams, pearl jhumkas, and festive bangles crafted for modern celebrations.",
 };
 
 async function loadHomeCatalog(): Promise<{
@@ -85,7 +85,7 @@ async function HomeCatalogSections() {
         products={products}
         isPreviewFallback={isPreviewFallback}
         title="Bestsellers"
-        subtitle="Curated royal adornments with transparent INR pricing"
+        subtitle="Curated THRISHU’S ornaments with transparent INR pricing"
       />
       <BridalStylistBanner />
       <OccasionBentoGrid />

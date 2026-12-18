@@ -170,7 +170,7 @@ export function ProductDetailView({
                 className="thrisus-pdp-header"
                 aria-labelledby="pdp-product-title"
               >
-                <p className="thrisus-pdp-header__kicker">THRISUS HERITAGE</p>
+                <p className="thrisus-pdp-header__kicker">THRISHU’S HERITAGE</p>
                 <h1 id="pdp-product-title" className="thrisus-pdp-header__title">
                   {product.title}
                 </h1>

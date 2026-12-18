@@ -29,7 +29,7 @@ export function FeaturedProductsSection({
   headingId = "featured-adornments-heading",
   testId = "home-featured-products",
   title = "Bestsellers",
-  subtitle = "Curated royal adornments with transparent INR pricing",
+  subtitle = "Curated THRISHU’S ornaments with transparent INR pricing",
   viewAllHref = "/collections",
   showNotice = true,
   cardTestIdPrefix = "",

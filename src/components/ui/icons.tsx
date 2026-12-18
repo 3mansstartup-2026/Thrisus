@@ -1,9 +1,10 @@
 import type { SVGProps } from "react";
+import { BrandLogo } from "@/components/ui/BrandLogo";
 
 type IconProps = SVGProps<SVGSVGElement>;
 
 /**
- * Shared accessible SVG icons for THRISUS storefront navigation and actions.
+ * Shared accessible SVG icons for THRISHU’S ORNAMENTS storefront navigation and actions.
  * Always decorative (`aria-hidden="true"`); interactive labels live on parent controls.
  */
 export function MenuIcon(props: IconProps) {
@@ -329,40 +330,17 @@ export function CrownCrestIcon(props: IconProps) {
 }
 
 /**
- * Champagne Gold THRISUS Royal Crest & Monogram SVG emblem.
+ * Official THRISHU’S ORNAMENTS emblem wrapper preserving legacy export compatibility.
  */
 export function ThrisusCrestSvg(props: IconProps) {
   return (
-    <svg
-      width="22"
-      height="22"
-      viewBox="0 0 32 32"
-      fill="none"
+    <span
+      className={props.className}
       aria-hidden="true"
-      {...props}
+      style={{ display: "inline-flex", alignItems: "center", justifyContent: "center" }}
     >
-      <circle
-        cx="16"
-        cy="16"
-        r="14"
-        stroke="#ffdf9f"
-        strokeWidth="1.25"
-        strokeOpacity="0.85"
-      />
-      <path
-        d="M8.5 13.5 11 9.5l5 3 5-3 2.5 4-2 8.5h-11l-2-8.5Z"
-        stroke="#fdd177"
-        strokeWidth="1.4"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M12.5 16h7M16 16v5.5"
-        stroke="#ffdf9f"
-        strokeWidth="1.4"
-        strokeLinecap="round"
-      />
-      <circle cx="16" cy="7.5" r="1.2" fill="#fdd177" />
-    </svg>
+      <BrandLogo variant="mark" surface="dark" />
+    </span>
   );
 }
 

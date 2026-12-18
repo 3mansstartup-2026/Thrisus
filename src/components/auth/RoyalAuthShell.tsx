@@ -49,7 +49,7 @@ export function RoyalAuthShell({
     <div className="thrisus-account-page thrisus-auth-shell">
       <div className="thrisus-auth-hero">
         <div className="thrisus-auth-hero__logo-wrap">
-          <BrandLogo variant="hero" priority />
+          <BrandLogo variant="full" surface="dark" priority />
         </div>
         <p className="thrisus-auth-hero__eyebrow">{eyebrow}</p>
         <h1 id={headingId} className="thrisus-auth-hero__title">

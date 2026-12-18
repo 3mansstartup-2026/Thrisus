@@ -71,7 +71,7 @@ export function ThrisusPromiseSection() {
       <div className="thrisus-promise-card">
         <p className="thrisus-promise-card__eyebrow">ARTISANAL HERITAGE</p>
         <h2 id="thrisus-promise-heading" className="thrisus-promise-card__title">
-          The Thrisus Promise
+          The THRISHU’S Promise
         </h2>
 
         <div className="thrisus-promise-grid">

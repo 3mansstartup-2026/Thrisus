@@ -65,9 +65,9 @@ export function PdpTopBar({ backHref, productTitle }: PdpTopBarProps) {
         <Link
           href="/"
           className="thrisus-brand-link"
-          aria-label="THRISUS Royal Adornments — Home"
+          aria-label="THRISHU’S ORNAMENTS — Home"
         >
-          <BrandLogo variant="header" priority />
+          <BrandLogo variant="lockup" surface="light" priority />
         </Link>
 
         <div className="thrisus-header__group thrisus-header__group--right">
