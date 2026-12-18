@@ -85,9 +85,9 @@ export function Footer() {
             <Link
               href="/"
               className="thrisus-footer__brand-link"
-              aria-label="THRISUS Royal Adornments — Home"
+              aria-label="THRISHU’S ORNAMENTS — Home"
             >
-              <BrandLogo variant="footer" />
+              <BrandLogo variant="lockup" surface="light" />
             </Link>
             <p className="thrisus-footer__brand-copy">
               {t.footer.brandCopy}
@@ -125,7 +125,7 @@ export function Footer() {
         </div>
 
         <div className="thrisus-footer__bottom">
-          <span>© 2026 THRISUS Royal Adornments. All rights reserved.</span>
+          <span>© 2026 THRISHU’S ORNAMENTS. All rights reserved.</span>
           <div className="thrisus-footer__payments" aria-label="Supported payment modes">
             {PAYMENT_BADGES.map((method) => (
               <span key={method} className="thrisus-footer__payment-pill">

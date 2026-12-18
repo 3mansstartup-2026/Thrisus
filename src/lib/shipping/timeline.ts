@@ -70,7 +70,7 @@ function mapOrderHistoryEntry(params: {
         statusTone: "info",
         detail:
           entry.note ??
-          "Your pieces are being checked and packed by THRISUS fulfilment.",
+          "Your pieces are being checked and packed by THRISHU’S ORNAMENTS fulfilment.",
         location: null,
         timestampIso: entry.createdAt,
         sourceKind: "order",

@@ -206,7 +206,7 @@ export function AdminOffersWorkspace({
     <div className="thrisus-offers-workspace" data-testid="admin-offers-workspace">
       <div className="thrisus-offers-head">
         <div>
-          <p className="thrisus-offers-eyebrow">THRISUS Promotions Engine</p>
+          <p className="thrisus-offers-eyebrow">THRISHU’S Promotions Engine</p>
           <h1>Coupons &amp; Offers</h1>
           <p className="thrisus-offers-subtitle">
             Server-authoritative integer paise discounts, prepaid boosters, and redemption caps.

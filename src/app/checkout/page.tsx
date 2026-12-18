@@ -8,7 +8,7 @@ import { listCustomerAddresses } from "@/lib/customer/service";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Express Checkout | THRISUS Royal Adornments",
+  title: "Express Checkout | THRISHU’S ORNAMENTS",
   robots: { index: false, follow: false },
 };
 

@@ -40,7 +40,7 @@ export function AdminOverviewView({
     <div className="thrisus-cmd-overview" data-testid="admin-overview">
       <div className="thrisus-cmd-page-head">
         <div>
-          <p className="thrisus-cmd-eyebrow">THRISUS Royal Operations</p>
+          <p className="thrisus-cmd-eyebrow">THRISHU’S ORNAMENTS Operations</p>
           <h1>Executive Overview</h1>
           <p className="thrisus-cmd-subtitle">
             Signed in as <strong>{displayName}</strong> ({ROLE_LABELS[staffRole]}).

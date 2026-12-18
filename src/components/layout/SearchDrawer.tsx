@@ -148,7 +148,7 @@ export function SearchDrawer({ open, onClose }: SearchDrawerProps) {
         <Container>
           <div className="thrisus-search-drawer__header">
             <h2 id="search-drawer-title" className="thrisus-search-drawer__title">
-              Search Royal Adornments
+              Search THRISHU’S Ornaments
             </h2>
             <IconButton
               aria-label="Close search"

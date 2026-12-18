@@ -115,7 +115,7 @@ export const COUPON_PRESET_TEMPLATES: readonly CouponPresetTemplate[] = [
   {
     id: "first-order-welcome",
     label: "First Order Welcome",
-    description: "10% off up to ₹400 for first-time THRISUS patrons.",
+    description: "10% off up to ₹400 for first-time THRISHU’S ORNAMENTS patrons.",
     payload: {
       code: "WELCOME10",
       title: "First Order Welcome",

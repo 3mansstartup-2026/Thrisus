@@ -580,7 +580,7 @@ export async function verifyRazorpayPaymentForOrder(
     if (!matchingPayment) {
       throw new OrderServiceError(
         "PROVIDER_ORDER_MISMATCH",
-        "Razorpay order ID does not match this THRISUS order.",
+        "Razorpay order ID does not match this THRISHU’S ORNAMENTS order.",
         400
       );
     }

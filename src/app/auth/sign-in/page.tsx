@@ -26,9 +26,9 @@ export default async function SignInPage({
   return (
     <StorefrontShell>
       <RoyalAuthShell
-        eyebrow="ROYAL MEMBER ACCESS"
+        eyebrow="MEMBER ACCESS"
         headingId="signin-heading"
-        heading="Welcome Back to Thrisus"
+        heading="Welcome Back to THRISHU’S"
         badge="Customer Sign In"
         lead="Access your saved profile, delivery addresses, and wishlist."
       >

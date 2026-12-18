@@ -7005,7 +7005,7 @@ textarea {
   cursor: default;
 }
 
-/* --- Official THRISUS Logo (public/thirisus logo.png, transparent no-background) --- */
+/* --- Official THRISHU’S ORNAMENTS Logo (public/images/brand/*) --- */
 
 .thrisus-logo-plaque {
   display: inline-flex;
@@ -7018,41 +7018,137 @@ textarea {
   padding: 0;
 }
 
-.thrisus-logo-plaque__frame {
+.thrisus-logo-plaque--full.thrisus-logo-plaque--surface-light {
+  background: #250045;
+  padding: 0.625rem 0.875rem;
+  border-radius: 1rem;
+  border: 1px solid rgba(121, 89, 5, 0.32);
+}
+
+.thrisus-logo-plaque__full-frame {
   position: relative;
-  display: block;
-  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
-.thrisus-logo-plaque__img {
-  position: absolute;
-  left: 50%;
-  top: 50%;
+.thrisus-logo-plaque__full-img {
   display: block;
-  width: 138%;
+  width: 100%;
   height: auto;
-  max-width: none;
-  transform: translate(-45.5%, -50.3%);
+  object-fit: contain;
 }
 
-.thrisus-logo-plaque--header .thrisus-logo-plaque__frame {
+.thrisus-logo-plaque--drawer .thrisus-logo-plaque__full-frame {
   width: 6.75rem;
+}
+
+.thrisus-logo-plaque--footer .thrisus-logo-plaque__full-frame {
+  width: 7.75rem;
+}
+
+.thrisus-logo-plaque--hero .thrisus-logo-plaque__full-frame {
+  width: 8.25rem;
+}
+
+.thrisus-logo-plaque--full:not(.thrisus-logo-plaque--drawer):not(.thrisus-logo-plaque--footer):not(.thrisus-logo-plaque--hero) .thrisus-logo-plaque__full-frame {
+  width: 7.25rem;
+}
+
+.thrisus-brand-medallion {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.125rem;
+  height: 2.125rem;
+  padding: 0.275rem;
+  border-radius: 9999px;
+  background: linear-gradient(155deg, #250045 0%, #3b1a5a 100%);
+  border: 1.25px solid rgba(121, 89, 5, 0.45);
+  box-shadow: 0 2px 8px rgba(37, 0, 69, 0.16);
+  flex-shrink: 0;
+}
+
+.thrisus-brand-medallion--mark {
+  width: 2.75rem;
   height: 2.75rem;
+  padding: 0.35rem;
 }
 
-.thrisus-logo-plaque--header .thrisus-logo-plaque__img,
-.thrisus-logo-plaque--footer .thrisus-logo-plaque__img {
-  filter: brightness(0.9) contrast(1.12) saturate(1.14);
+.thrisus-brand-mark-bare {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  flex-shrink: 0;
 }
 
-.thrisus-logo-plaque--drawer .thrisus-logo-plaque__frame {
-  width: 8.75rem;
-  height: 3.5rem;
+.thrisus-brand-mark-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 
-.thrisus-logo-plaque--hero .thrisus-logo-plaque__frame {
-  width: 10.5rem;
-  height: 4.25rem;
+.thrisus-logo-plaque--lockup {
+  gap: 0.45rem;
+  white-space: nowrap;
+}
+
+.thrisus-brand-lockup__text {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  gap: 0.16rem;
+}
+
+.thrisus-brand-lockup__wordmark {
+  font-family: var(--thrisus-font-display), Georgia, serif;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #250045;
+  line-height: 1.02;
+}
+
+.thrisus-logo-plaque--surface-dark .thrisus-brand-lockup__wordmark {
+  color: #fdd177;
+}
+
+.thrisus-brand-lockup__subrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.thrisus-brand-lockup__rule {
+  display: inline-block;
+  width: 0.55rem;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(121, 89, 5, 0.2), #795905);
+}
+
+.thrisus-brand-lockup__subrow > .thrisus-brand-lockup__rule:last-child {
+  background: linear-gradient(90deg, #795905, rgba(121, 89, 5, 0.2));
+}
+
+.thrisus-brand-lockup__subtitle {
+  font-size: 0.4375rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: #795905;
+  line-height: 1;
+}
+
+.thrisus-logo-plaque--surface-dark .thrisus-brand-lockup__subtitle {
+  color: #fdf9f2;
+}
+
+.thrisus-logo-plaque--surface-dark .thrisus-brand-lockup__rule {
+  background: #fdd177;
 }
 
 .thrisus-auth-hero__logo-wrap {
@@ -7061,33 +7157,54 @@ textarea {
   margin-bottom: 0.5rem;
 }
 
-.thrisus-logo-plaque--footer .thrisus-logo-plaque__frame {
-  width: 10.5rem;
-  height: 4.25rem;
-}
-
 .thrisus-footer__brand-link {
   display: inline-flex;
   margin-bottom: var(--thrisus-space-2);
   text-decoration: none;
 }
 
-.thrisus-logo-plaque--admin .thrisus-logo-plaque__frame {
-  width: 5.75rem;
-  height: 2.375rem;
+.thrisus-logo-plaque--admin .thrisus-brand-mark-bare {
+  width: 1.625rem;
+  height: 1.625rem;
 }
 
 @media (min-width: 26rem) {
-  .thrisus-logo-plaque--header .thrisus-logo-plaque__frame {
-    width: 7.75rem;
-    height: 3.125rem;
+  .thrisus-brand-medallion {
+    width: 2.375rem;
+    height: 2.375rem;
+    padding: 0.3rem;
+  }
+
+  .thrisus-brand-lockup__wordmark {
+    font-size: 1.0625rem;
+  }
+
+  .thrisus-brand-lockup__subtitle {
+    font-size: 0.5rem;
   }
 }
 
 @media (min-width: 64rem) {
-  .thrisus-logo-plaque--header .thrisus-logo-plaque__frame {
-    width: 8.75rem;
-    height: 3.5rem;
+  .thrisus-logo-plaque--lockup {
+    gap: 0.55rem;
+  }
+
+  .thrisus-brand-medallion {
+    width: 2.5rem;
+    height: 2.5rem;
+    padding: 0.32rem;
+  }
+
+  .thrisus-brand-lockup__wordmark {
+    font-size: 1.1875rem;
+  }
+
+  .thrisus-brand-lockup__rule {
+    width: 0.75rem;
+  }
+
+  .thrisus-brand-lockup__subtitle {
+    font-size: 0.53125rem;
   }
 }
 

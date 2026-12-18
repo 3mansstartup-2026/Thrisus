@@ -5,12 +5,12 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { signOutAction } from "@/app/auth/actions";
 import { formatInrFromPaise } from "@/components/catalog/formatters";
+import { BrandLogo } from "@/components/ui/BrandLogo";
 import {
   BagIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
   CloseIcon,
-  CrownCrestIcon,
   GemIcon,
   GridIcon,
   MenuIcon,
@@ -246,12 +246,12 @@ export function AdminCommandShell({
         <div className="thrisus-cmd-rail__brand">
           <Link href="/admin" className="thrisus-cmd-rail__logo">
             <span className="thrisus-cmd-rail__crest" aria-hidden="true">
-              <CrownCrestIcon width={20} height={20} />
+              <BrandLogo variant="admin" surface="dark" />
             </span>
             {!collapsed ? (
               <span className="thrisus-cmd-rail__wordmark">
-                <strong>THRISUS</strong>
-                <span>COMMAND CENTER</span>
+                <strong>THRISHU’S</strong>
+                <span>ORNAMENTS ADMIN</span>
               </span>
             ) : null}
           </Link>

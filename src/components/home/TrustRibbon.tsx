@@ -69,7 +69,7 @@ export function TrustRibbon() {
   return (
     <section
       className="thrisus-trust-float-wrap"
-      aria-label="THRISUS craft and service promises"
+      aria-label="THRISHU’S ORNAMENTS craft and service promises"
       data-testid="home-trust-ribbon"
     >
       <ul className="thrisus-trust-float">

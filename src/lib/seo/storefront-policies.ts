@@ -57,7 +57,7 @@ const POLICY_BY_SLUG: Record<StorefrontPolicySlug, StorefrontPolicyDoc> = {
     title: "Returns & Exchanges Policy",
     shortLabel: "Returns",
     summary:
-      "Pre-launch storefront placeholder for THRISUS Royal Adornments return, exchange, and damaged-parcel reporting criteria.",
+      "Pre-launch storefront placeholder for THRISHU’S ORNAMENTS return, exchange, and damaged-parcel reporting criteria.",
     approvalStatus: "Draft Storefront Notice — Pending Client Sign-Off",
     sections: [
       {
@@ -105,7 +105,7 @@ const POLICY_BY_SLUG: Record<StorefrontPolicySlug, StorefrontPolicyDoc> = {
     title: "Privacy Policy",
     shortLabel: "Privacy",
     summary:
-      "Pre-launch data-handling summary for THRISUS Royal Adornments account, address book, checkout, payment verification, and fulfillment tracking.",
+      "Pre-launch data-handling summary for THRISHU’S ORNAMENTS account, address book, checkout, payment verification, and fulfillment tracking.",
     approvalStatus: "Draft Storefront Notice — Pending Client Sign-Off",
     sections: [
       {

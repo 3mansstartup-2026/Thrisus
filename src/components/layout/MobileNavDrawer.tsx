@@ -381,9 +381,9 @@ export function MobileNavDrawer({ open, onClose }: MobileNavDrawerProps) {
       >
         <div className="thrisus-nav-drawer__header">
           <div className="thrisus-nav-drawer__brand">
-            <BrandLogo variant="drawer" />
+            <BrandLogo variant="full" surface="dark" />
             <h2 id="mobile-nav-title" className="thrisus-sr-only">
-              THRISUS Royal Adornments Navigation
+              THRISHU’S ORNAMENTS Navigation
             </h2>
           </div>
 
@@ -438,7 +438,7 @@ export function MobileNavDrawer({ open, onClose }: MobileNavDrawerProps) {
             </div>
 
             <div className="thrisus-nav-drawer__section">
-              <p className="thrisus-nav-drawer__group-title">My Thrisus</p>
+              <p className="thrisus-nav-drawer__group-title">My Thrishu’s</p>
               <ul className="thrisus-nav-drawer__list">
                 {renderSectionLinks(DRAWER_CUSTOMER_LINKS, false)}
               </ul>

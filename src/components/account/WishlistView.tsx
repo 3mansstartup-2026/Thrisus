@@ -25,8 +25,8 @@ export function WishlistView({
       <section className="auth-card" aria-labelledby="wishlist-signin-heading">
         <h2 id="wishlist-signin-heading">Sign in to view your saved pieces</h2>
         <p className="auth-lead">
-          Your wishlist is saved securely to your THRISUS account so it stays
-          available across devices.
+          Your wishlist is saved securely to your THRISHU’S ORNAMENTS account so it
+          stays available across devices.
         </p>
         <div className="thrisus-account-cta-row">
           <Button href="/auth/sign-in?next=%2Fwishlist" variant="primary">
@@ -103,7 +103,7 @@ export function WishlistView({
                     />
                   ) : (
                     <div className="thrisus-wishlist-item__placeholder" aria-hidden="true">
-                      THRISUS
+                      THRISHU’S
                     </div>
                   )}
                 </Link>

@@ -9,7 +9,7 @@ import { getAuthorizedOrderById, OrderServiceError } from "@/lib/orders/service"
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Order Confirmation | THRISUS Royal Adornments",
+  title: "Order Confirmation | THRISHU’S ORNAMENTS",
   robots: { index: false, follow: false },
 };
 

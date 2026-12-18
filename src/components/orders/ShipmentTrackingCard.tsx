@@ -139,7 +139,7 @@ export function ShipmentTrackingCard({
           </strong>
           <p style={{ margin: "0.25rem 0 0" }}>
             {tracking.status === "rto"
-              ? "The courier could not complete delivery and is returning the parcel to THRISUS. Support will coordinate next steps."
+              ? "The courier could not complete delivery and is returning the parcel to THRISHU’S ORNAMENTS. Support will coordinate next steps."
               : "Delivery encountered a courier hold or delay. Our fulfilment team has been alerted and is reviewing the shipment."}
           </p>
         </div>
