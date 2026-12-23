@@ -94,4 +94,20 @@ describe("@rls @checkout @payments @webhook @security T3.2 orders, payments, and
     assert.ok(pgTapSql.includes("ignored_out_of_order"));
     assert.ok(pgTapSql.includes("Customer B sees zero orders belonging to Customer A"));
   });
+
+  it("qualifies ambiguous PL/pgSQL table columns in forward fix migration (prevents 42702) @rls-static", () => {
+    const fixMigrationPath = path.join(
+      ROOT_DIR,
+      "supabase",
+      "migrations",
+      "20270106000008_fix_ambiguous_plpgsql_columns.sql"
+    );
+    const fixSql = fs.readFileSync(fixMigrationPath, "utf8").replace(/--.*$/gm, "");
+    assert.match(fixSql, /UPDATE public\.carts c\s+SET status = 'converted'\s+WHERE c\.id = v_quote\.cart_id\s+AND c\.status = 'active';/i);
+    assert.match(fixSql, /UPDATE public\.orders o\s+SET payment_status = 'authorized'\s+WHERE o\.id = v_order\.id\s+AND o\.payment_status = 'unpaid';/i);
+    assert.match(fixSql, /REVOKE ALL ON FUNCTION public\.create_order_from_quote_atomic\([^)]+\) FROM PUBLIC, anon, authenticated;/i);
+    assert.match(fixSql, /GRANT EXECUTE ON FUNCTION public\.create_order_from_quote_atomic\([^)]+\) TO service_role;/i);
+    assert.match(fixSql, /REVOKE ALL ON FUNCTION public\.apply_payment_outcome_atomic\([^)]+\) FROM PUBLIC, anon, authenticated;/i);
+    assert.match(fixSql, /GRANT EXECUTE ON FUNCTION public\.apply_payment_outcome_atomic\([^)]+\) TO service_role;/i);
+  });
 });

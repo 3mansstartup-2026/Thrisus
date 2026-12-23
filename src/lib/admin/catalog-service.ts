@@ -592,6 +592,10 @@ export async function transitionAdminProductStatus(
     throw new AdminCatalogError("NOT_FOUND", "Product not found.");
   }
 
+  if (existing.status === targetStatus) {
+    return existing;
+  }
+
   if (targetStatus === "active") {
     const readiness = validateProductPublishReadiness({
       categoryId: existing.categoryId,

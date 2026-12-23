@@ -91,6 +91,7 @@ export function AdminCatalogStudio({
   const [ledgerSkuFilter, setLedgerSkuFilter] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [authExpired, setAuthExpired] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
 
   // Create New Jewelry Piece state
@@ -147,26 +148,53 @@ export function AdminCatalogStudio({
     });
   }, [items, lowStockOnly, statusFilter, categoryFilter, searchQ]);
 
+  function handleApiFailure(
+    res: Response,
+    fallbackMessage: string,
+    serverMessage?: string
+  ) {
+    if (res.status === 401) {
+      setAuthExpired(true);
+      setError(
+        serverMessage ??
+          "Your admin session has expired. Please sign in again to continue."
+      );
+      return;
+    }
+    setAuthExpired(false);
+    setError(serverMessage ?? fallbackMessage);
+  }
+
   async function loadStockLedger(skuQuery = "") {
     setLedgerOpen(true);
     setLedgerLoading(true);
+    setError(null);
+    setAuthExpired(false);
     try {
       const qs = skuQuery.trim()
         ? `?sku=${encodeURIComponent(skuQuery.trim())}`
         : "";
       const res = await fetch(`/api/admin/catalog/movements${qs}`, {
         cache: "no-store",
+        credentials: "same-origin",
       });
       const raw: unknown = await res.json();
       const json = raw as {
         ok?: boolean;
         movements?: StockMovementEntryDTO[];
         activeReservations?: ActiveReservationEntryDTO[];
+        error?: { message?: string };
       };
-      if (res.ok && json.ok) {
-        setLedgerMovements(json.movements ?? []);
-        setLedgerReservations(json.activeReservations ?? []);
+      if (!res.ok || !json.ok) {
+        handleApiFailure(
+          res,
+          "Unable to load stock movement ledger.",
+          json.error?.message
+        );
+        return;
       }
+      setLedgerMovements(json.movements ?? []);
+      setLedgerReservations(json.activeReservations ?? []);
     } catch {
       setError("Network error while loading stock movement ledger.");
     } finally {
@@ -181,10 +209,12 @@ export function AdminCatalogStudio({
     if (!canWrite || !item.primaryVariantId) return;
     setBusy(true);
     setError(null);
+    setAuthExpired(false);
     setNotice(null);
     try {
       const res = await fetch("/api/admin/operations/stock", {
         method: "POST",
+        credentials: "same-origin",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           variantId: item.primaryVariantId,
@@ -194,22 +224,40 @@ export function AdminCatalogStudio({
         }),
       });
       const raw: unknown = await res.json();
-      const json = raw as { ok?: boolean; error?: { message?: string } };
+      const json = raw as {
+        ok?: boolean;
+        adjustment?: {
+          stockQuantity: number;
+          reservedQuantity: number;
+          availableQuantity: number;
+        };
+        error?: { message?: string };
+      };
       if (!res.ok || !json.ok) {
-        setError(json.error?.message ?? "Unable to adjust stock.");
+        handleApiFailure(
+          res,
+          "Unable to adjust stock.",
+          json.error?.message
+        );
         return;
       }
+      const nextAvailable =
+        typeof json.adjustment?.availableQuantity === "number"
+          ? json.adjustment.availableQuantity
+          : Math.max(0, item.totalAvailableStock + delta);
       setItems((prev) =>
         prev.map((row) =>
           row.id === item.id
             ? {
                 ...row,
-                totalAvailableStock: Math.max(0, row.totalAvailableStock + delta),
+                totalAvailableStock: nextAvailable,
               }
             : row
         )
       );
-      setNotice(`Updated stock for ${item.title}.`);
+      setNotice(
+        `Updated stock for ${item.title} (${nextAvailable} available).`
+      );
       router.refresh();
     } catch {
       setError("Network error while updating stock.");
@@ -224,12 +272,14 @@ export function AdminCatalogStudio({
       item.status === "active" ? "draft" : "active";
     setBusy(true);
     setError(null);
+    setAuthExpired(false);
     setNotice(null);
     try {
       const res = await fetch(
         `/api/admin/catalog/products/${encodeURIComponent(item.id)}`,
         {
           method: "PATCH",
+          credentials: "same-origin",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ status: nextStatus }),
         }
@@ -237,7 +287,11 @@ export function AdminCatalogStudio({
       const raw: unknown = await res.json();
       const json = raw as { ok?: boolean; error?: { message?: string } };
       if (!res.ok || !json.ok) {
-        setError(json.error?.message ?? "Unable to update status.");
+        handleApiFailure(
+          res,
+          "Unable to update status.",
+          json.error?.message
+        );
         return;
       }
       setItems((prev) =>
@@ -343,6 +397,7 @@ export function AdminCatalogStudio({
 
       const res = await fetch("/api/admin/catalog/products", {
         method: "POST",
+        credentials: "same-origin",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           title: newTitle.trim(),
@@ -369,17 +424,23 @@ export function AdminCatalogStudio({
         error?: { message?: string };
       };
       if (!res.ok || !json.ok || !json.product?.id) {
-        setError(json.error?.message ?? "Unable to create jewelry piece.");
+        handleApiFailure(
+          res,
+          "Unable to create jewelry piece.",
+          json.error?.message
+        );
         return;
       }
 
       const createdProductId = json.product.id;
 
       // Ensure primary variant exists with initial stock quantity
-      await fetch(
+      let variantWarning: string | null = null;
+      const variantRes = await fetch(
         `/api/admin/catalog/products/${encodeURIComponent(createdProductId)}/variants`,
         {
           method: "POST",
+          credentials: "same-origin",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             sku: newSku.trim(),
@@ -388,8 +449,18 @@ export function AdminCatalogStudio({
           }),
         }
       );
+      if (!variantRes.ok) {
+        const varJson = (await variantRes.json().catch(() => null)) as {
+          error?: { message?: string };
+        } | null;
+        if (variantRes.status === 401) {
+          setAuthExpired(true);
+        }
+        variantWarning =
+          varJson?.error?.message ?? "Initial stock variant could not be saved.";
+      }
 
-      let mediaWarning: string | null = null;
+      let mediaWarning: string | null = variantWarning;
       if (queuedPhotos.length > 0) {
         setCreateUploadProgress(10);
         try {
@@ -555,9 +626,20 @@ export function AdminCatalogStudio({
       </div>
 
       {error ? (
-        <p className="auth-alert auth-alert-error" role="alert">
-          {error}
-        </p>
+        <div className="auth-alert auth-alert-error" role="alert">
+          <p style={{ margin: 0 }}>{error}</p>
+          {authExpired ? (
+            <div style={{ marginTop: "0.5rem" }}>
+              <Link
+                href="/auth/sign-in?next=%2Fadmin%2Fcatalog&reason=session_expired"
+                className="thrisus-studio-outline-btn"
+                data-testid="admin-reauth-link"
+              >
+                Sign in again
+              </Link>
+            </div>
+          ) : null}
+        </div>
       ) : null}
       {notice ? (
         <p className="auth-alert auth-alert-success" role="status">

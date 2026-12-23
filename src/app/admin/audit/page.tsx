@@ -1,5 +1,6 @@
 import { AdminDeniedView } from "@/components/admin/AdminDeniedView";
 import { listAuditEventsForStaff } from "@/lib/admin/audit";
+import { formatAuditEventSummary } from "@/lib/admin/event-summary";
 import { requireAdminPageAccess } from "@/lib/admin/guards";
 import { hasAdminPermission } from "@/lib/admin/permissions";
 
@@ -62,7 +63,13 @@ export default async function AdminAuditPage() {
                       {event.targetId ? ` (${event.targetId.slice(0, 8)}…)` : ""}
                     </td>
                     <td>
-                      <code>{JSON.stringify(event.summary)}</code>
+                      <div>{formatAuditEventSummary(event.action, event.summary)}</div>
+                      <details style={{ marginTop: "0.25rem" }}>
+                        <summary style={{ cursor: "pointer", fontSize: "0.75rem", opacity: 0.8 }}>
+                          View raw JSON
+                        </summary>
+                        <code>{JSON.stringify(event.summary)}</code>
+                      </details>
                     </td>
                     <td>{event.createdAt}</td>
                   </tr>

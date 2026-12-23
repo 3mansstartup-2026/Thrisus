@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { useLanguage } from "@/components/layout/LanguageContext";
 import { useStorefrontPreview } from "@/components/layout/StorefrontShell";
 import { Button } from "@/components/ui/Button";
 import { BagIcon } from "@/components/ui/icons";
@@ -31,6 +32,7 @@ export function CatalogProductCard({
   priorityImage = false,
 }: CatalogProductCardProps) {
   const router = useRouter();
+  const { t } = useLanguage();
   const { addPreviewItem } = useStorefrontPreview();
   const [imageFailed, setImageFailed] = useState(false);
   const [justAdded, setJustAdded] = useState(false);
@@ -66,11 +68,11 @@ export function CatalogProductCard({
 
   const badgeText =
     product.badgeLabel === "new"
-      ? "NEW"
+      ? t.catalog.newBadge
       : product.badgeLabel === "limited"
-      ? "LIMITED"
+      ? t.catalog.limitedBadge
       : product.badgeLabel === "bestseller"
-      ? "BESTSELLER"
+      ? t.catalog.bestsellerBadge
       : formatProductBadgeLabel(product.badgeLabel);
   const discountPct = computeDiscountPercent(product.mrpPaise, product.pricePaise);
   const productHref = `/products/${encodeURIComponent(product.slug)}`;
@@ -155,7 +157,7 @@ export function CatalogProductCard({
                 {formatInrFromPaise(product.mrpPaise)}
               </span>
               <span className="thrisus-product-card__discount">
-                {discountPct}% OFF
+                {discountPct}% {t.catalog.off}
               </span>
             </>
           ) : null}
@@ -174,7 +176,7 @@ export function CatalogProductCard({
               aria-label={`Buy ${product.title} now`}
               data-testid={`catalog-buy-now-${product.slug}`}
             >
-              <span>{buyingNow ? "Opening..." : "Buy Now"}</span>
+              <span>{buyingNow ? t.catalog.opening : t.catalog.buyNow}</span>
             </Button>
           ) : null}
           <Button
@@ -195,10 +197,10 @@ export function CatalogProductCard({
             {product.inStock ? <BagIcon width={14} height={14} /> : null}
             <span>
               {!product.inStock
-                ? "Out of Stock"
+                ? t.catalog.outOfStock
                 : justAdded
-                  ? "Added ✓"
-                  : "Add to Bag"}
+                  ? t.catalog.added
+                  : t.catalog.addToBag}
             </span>
           </Button>
         </div>
