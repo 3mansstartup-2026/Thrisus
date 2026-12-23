@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useState, useSyncExternalStore, type FormEvent } from "react";
 import CheckoutLoading from "@/app/checkout/loading";
 import { formatInrFromPaise } from "@/components/catalog/formatters";
+import { useLanguage } from "@/components/layout/LanguageContext";
 import { Button } from "@/components/ui/Button";
 import { resolveProductFallbackImage } from "@/lib/catalog/fallback-media";
 import {
@@ -58,6 +59,7 @@ export function CheckoutView({
   isAuthenticated,
   savedAddresses,
 }: CheckoutViewProps) {
+  const { t } = useLanguage();
   const isHydrated = useSyncExternalStore(
     emptySubscribe,
     () => true,
@@ -613,11 +615,11 @@ export function CheckoutView({
     <div className="thrisus-checkout-page thrisus-checkout-wizard">
       <div className="thrisus-checkout-wizard__header">
         <div>
-          <h1>Express Checkout</h1>
+          <h1>{t.checkout.title}</h1>
           <p className="auth-lead">
             {isAuthenticated
-              ? "Select a saved address or enter delivery details for a server-verified quote."
-              : "Server-verified INR pricing • Insured royal dispatch"}
+              ? t.checkout.subtitleAuth
+              : t.checkout.subtitleGuest}
           </p>
         </div>
         {cart.isPreviewMode ? (
@@ -647,7 +649,7 @@ export function CheckoutView({
             <span className="thrisus-checkout-wizard-progress__num">
               {activeStep > 1 ? "✓" : "1"}
             </span>
-            <span>Bag ({cart.totalQuantity})</span>
+            <span>{t.checkout.stepBag} ({cart.totalQuantity})</span>
           </button>
         </li>
         <li
@@ -669,7 +671,7 @@ export function CheckoutView({
             <span className="thrisus-checkout-wizard-progress__num">
               {activeStep > 2 ? "✓" : "2"}
             </span>
-            <span>Delivery</span>
+            <span>{t.checkout.stepDelivery}</span>
           </button>
         </li>
         <li
@@ -688,7 +690,7 @@ export function CheckoutView({
             data-testid="checkout-step-tab-3"
           >
             <span className="thrisus-checkout-wizard-progress__num">3</span>
-            <span>Payment</span>
+            <span>{t.checkout.stepPayment}</span>
           </button>
         </li>
       </ol>
@@ -797,9 +799,9 @@ export function CheckoutView({
           </section>
 
           <section className="auth-card" aria-label="Apply Coupon or Privilege">
-            <h2 style={{ margin: "0 0 0.65rem" }}>Apply Coupon / Privilege</h2>
+            <h2 style={{ margin: "0 0 0.65rem" }}>{t.checkout.applyCoupon}</h2>
             <div className="auth-field" style={{ marginBottom: 0 }}>
-              <label htmlFor="chk-promo">Promo code (optional)</label>
+              <label htmlFor="chk-promo">{t.checkout.promoCodeOptional}</label>
               <input
                 id="chk-promo"
                 name="promoCode"
@@ -851,7 +853,7 @@ export function CheckoutView({
 
           <div className="thrisus-checkout-sticky-bar">
             <div className="thrisus-checkout-sticky-bar__meta">
-              <span>Estimated Subtotal</span>
+              <span>{t.checkout.estimatedSubtotal}</span>
               <strong className="thrisus-tabular">
                 {formatInrFromPaise(cart.subtotalPaise)}
               </strong>
@@ -865,7 +867,7 @@ export function CheckoutView({
               }}
               data-testid="checkout-step1-next"
             >
-              Continue to Delivery →
+              {t.checkout.continueToDelivery}
             </Button>
           </div>
         </section>
@@ -880,10 +882,10 @@ export function CheckoutView({
           data-testid="checkout-address-form"
         >
           <div className="thrisus-account-card__head">
-            <h2 style={{ margin: 0 }}>Delivery Address</h2>
+            <h2 style={{ margin: 0 }}>{t.checkout.deliveryAddress}</h2>
             {!isAuthenticated ? (
               <Link href="/auth/sign-in?next=%2Fcheckout" className="thrisus-checkout-inline-link">
-                Sign in for saved addresses
+                {t.checkout.signInSaved}
               </Link>
             ) : null}
           </div>
@@ -921,7 +923,7 @@ export function CheckoutView({
                 }}
               />
               <span>
-                <strong>Enter a new delivery address</strong>
+                <strong>{t.checkout.newDeliveryAddress}</strong>
               </span>
             </label>
           </div>
@@ -930,7 +932,7 @@ export function CheckoutView({
         {!isAuthenticated || selectedAddressId === "new" ? (
           <>
             <div className="auth-field">
-              <label htmlFor="chk-recipient">Recipient full name</label>
+              <label htmlFor="chk-recipient">{t.checkout.recipientName}</label>
               <input
                 id="chk-recipient"
                 name="recipientName"
@@ -955,7 +957,7 @@ export function CheckoutView({
             </div>
 
             <div className="auth-field">
-              <label htmlFor="chk-phone">Mobile number</label>
+              <label htmlFor="chk-phone">{t.checkout.mobileNumber}</label>
               <input
                 id="chk-phone"
                 name="phone"
@@ -981,7 +983,7 @@ export function CheckoutView({
             </div>
 
             <div className="auth-field">
-              <label htmlFor="chk-line1">House / Flat / Street address</label>
+              <label htmlFor="chk-line1">{t.checkout.addressLine1}</label>
               <input
                 id="chk-line1"
                 name="line1"
@@ -1006,7 +1008,7 @@ export function CheckoutView({
             </div>
 
             <div className="auth-field">
-              <label htmlFor="chk-line2">Apartment / Landmark (optional)</label>
+              <label htmlFor="chk-line2">{t.checkout.addressLine2}</label>
               <input
                 id="chk-line2"
                 name="line2"
@@ -1020,7 +1022,7 @@ export function CheckoutView({
 
             <div className="thrisus-checkout-field-row">
               <div className="auth-field">
-                <label htmlFor="chk-pin">6-digit PIN code</label>
+                <label htmlFor="chk-pin">{t.checkout.pinCode}</label>
                 <input
                   id="chk-pin"
                   name="postalCode"
@@ -1048,7 +1050,7 @@ export function CheckoutView({
               </div>
 
               <div className="auth-field">
-                <label htmlFor="chk-city">City / Town</label>
+                <label htmlFor="chk-city">{t.checkout.city}</label>
                 <input
                   id="chk-city"
                   name="city"
@@ -1074,7 +1076,7 @@ export function CheckoutView({
             </div>
 
             <div className="auth-field">
-              <label htmlFor="chk-state">State / Union Territory</label>
+              <label htmlFor="chk-state">{t.checkout.state}</label>
               <input
                 id="chk-state"
                 name="state"
@@ -1107,7 +1109,7 @@ export function CheckoutView({
             onClick={() => setActiveStep(1)}
             data-testid="checkout-back-to-bag"
           >
-            ← Edit Bag
+            {t.checkout.editBag}
           </button>
           <Button
             type="submit"
@@ -1115,7 +1117,7 @@ export function CheckoutView({
             disabled={busy}
             data-testid="checkout-calculate-quote"
           >
-            {busy ? "Verifying Address..." : "Continue to Payment →"}
+            {busy ? t.checkout.verifyingAddress : t.checkout.continueToPayment}
           </Button>
         </div>
       </form>
@@ -1131,7 +1133,7 @@ export function CheckoutView({
           >
             <div className="thrisus-account-card__head">
               <h2 id="checkout-quote-heading" style={{ margin: 0 }}>
-                Order &amp; Savings Summary
+                {t.checkout.orderSavingsSummary}
               </h2>
               <button
                 type="button"
@@ -1139,7 +1141,7 @@ export function CheckoutView({
                 onClick={() => setActiveStep(2)}
                 data-testid="checkout-edit-address"
               >
-                ← Edit Address
+                {t.checkout.editAddress}
               </button>
             </div>
 
@@ -1155,11 +1157,13 @@ export function CheckoutView({
 
             <dl className="thrisus-checkout-lines" style={{ marginBottom: "1rem" }}>
               <div className="thrisus-checkout-line">
-                <dt>Item Subtotal</dt>
+                <dt>{t.checkout.itemSubtotal}</dt>
                 <dd data-testid="quote-subtotal">{formatInrFromPaise(quote.subtotalPaise)}</dd>
               </div>
               <div className="thrisus-checkout-line">
-                <dt>Discount {quote.promoCode ? `(${quote.promoCode})` : ""}</dt>
+                <dt>
+                  {t.checkout.discount} {quote.promoCode ? `(${quote.promoCode})` : ""}
+                </dt>
                 <dd
                   data-testid="quote-discount"
                   className={quote.discountPaise > 0 ? "thrisus-checkout-discount-val" : undefined}
@@ -1168,21 +1172,21 @@ export function CheckoutView({
                 </dd>
               </div>
               <div className="thrisus-checkout-line">
-                <dt>Shipping</dt>
+                <dt>{t.checkout.shipping}</dt>
                 <dd data-testid="quote-shipping">
-                  {quote.shippingPaise === 0 ? "Free" : formatInrFromPaise(quote.shippingPaise)}
+                  {quote.shippingPaise === 0 ? t.checkout.free : formatInrFromPaise(quote.shippingPaise)}
                 </dd>
               </div>
               <div className="thrisus-checkout-line">
-                <dt>COD Handling Fee</dt>
+                <dt>{t.checkout.codHandlingFee}</dt>
                 <dd data-testid="quote-cod-fee">{formatInrFromPaise(quote.codFeePaise)}</dd>
               </div>
               <div className="thrisus-checkout-line">
-                <dt>Taxes</dt>
-                <dd>Inclusive of all taxes</dd>
+                <dt>{t.checkout.taxes}</dt>
+                <dd>{t.checkout.taxesInclusive}</dd>
               </div>
               <div className="thrisus-checkout-line thrisus-checkout-line--total">
-                <dt>Total Payable</dt>
+                <dt>{t.checkout.totalPayable}</dt>
                 <dd data-testid="quote-total">{formatInrFromPaise(quote.totalPaise)}</dd>
               </div>
             </dl>
@@ -1196,7 +1200,7 @@ export function CheckoutView({
                 onClick={handleReserveStock}
                 data-testid="checkout-reserve-btn"
               >
-                {busy ? "Locking Stock..." : "Reserve Stock for 15 Minutes"}
+                {busy ? t.checkout.lockingStock : t.checkout.reserveStock}
               </Button>
             ) : (
               <div className="auth-alert auth-alert-success" data-testid="checkout-reservation-confirmed">
@@ -1220,7 +1224,7 @@ export function CheckoutView({
           >
             <fieldset style={{ border: 0, margin: 0, padding: 0 }}>
               <legend style={{ fontWeight: 700, marginBottom: "0.65rem", color: "#2D0E45" }}>
-                Choose Payment Method
+                {t.checkout.choosePaymentMethod}
               </legend>
               <div
                 className="thrisus-radio-group"
@@ -1245,7 +1249,7 @@ export function CheckoutView({
                     data-testid="checkout-method-prepaid"
                   />
                   <span>
-                    <strong>Prepaid Online (UPI / Cards / NetBanking)</strong>
+                    <strong>{t.checkout.prepaidOnline}</strong>
                     <br />
                     <span className="thrisus-address-card__lines">
                       Eligible across all serviceable PINs • ₹0 COD handling fee
@@ -1290,7 +1294,7 @@ export function CheckoutView({
                   />
                   <span>
                     <strong>
-                      Cash on Delivery (+{formatInrFromPaise(COD_HANDLING_FEE_PAISE)} COD handling fee)
+                      {t.checkout.cashOnDelivery} (+{formatInrFromPaise(COD_HANDLING_FEE_PAISE)})
                     </strong>
                     <br />
                     <span className="thrisus-address-card__lines">
@@ -1396,7 +1400,7 @@ export function CheckoutView({
           {!previewRzpOrder ? (
             <div className="thrisus-checkout-sticky-bar">
               <div className="thrisus-checkout-sticky-bar__meta">
-                <span>Total Payable</span>
+                <span>{t.checkout.totalPayable}</span>
                 <strong className="thrisus-tabular">
                   {formatInrFromPaise(quote.totalPaise)}
                 </strong>
@@ -1410,8 +1414,8 @@ export function CheckoutView({
                   data-testid="checkout-confirm-cod-btn"
                 >
                   {busy
-                    ? "Confirming COD Order..."
-                    : `Place COD Order • ${formatInrFromPaise(quote.totalPaise)} →`}
+                    ? t.checkout.confirmingCod
+                    : `${t.checkout.placeCodOrder} • ${formatInrFromPaise(quote.totalPaise)} →`}
                 </Button>
               ) : (
                 <Button
@@ -1426,10 +1430,10 @@ export function CheckoutView({
                   }
                 >
                   {busy
-                    ? "Preparing Payment..."
+                    ? t.checkout.preparingPayment
                     : paymentPhase === "failed"
-                    ? `Retry Payment • ${formatInrFromPaise(quote.totalPaise)} →`
-                    : `Pay ${formatInrFromPaise(quote.totalPaise)} Securely →`}
+                    ? `${t.checkout.retryPayment} • ${formatInrFromPaise(quote.totalPaise)} →`
+                    : `${t.checkout.paySecurely} • ${formatInrFromPaise(quote.totalPaise)} →`}
                 </Button>
               )}
             </div>
@@ -1442,9 +1446,9 @@ export function CheckoutView({
         aria-label="Checkout security and guarantees"
         data-testid="checkout-trust-strip"
       >
-        <li>🔒 256-Bit SSL Encrypted</li>
-        <li>✨ 1.5μ Anti-Tarnish Certified</li>
-        <li>🔄 7-Day Easy Exchange</li>
+        <li>{t.checkout.trustSsl}</li>
+        <li>{t.checkout.trustPlating}</li>
+        <li>{t.checkout.trustExchange}</li>
       </ul>
     </div>
   );

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import type { AuditEventDTO } from "@/lib/admin/audit";
+import { formatAuditEventSummary } from "@/lib/admin/event-summary";
 import type { AdminWebhookEventDTO } from "@/lib/admin/webhook-ops-service";
 import {
   getAllowedPermissions,
@@ -319,9 +320,17 @@ export function AdminSettingsWorkspace({
                     })}
                   </span>
                 </div>
-                <pre className="thrisus-settings-json">
-                  {JSON.stringify(ev.summary, null, 2)}
-                </pre>
+                <p style={{ margin: "0.35rem 0 0", fontSize: "0.9rem" }}>
+                  {formatAuditEventSummary(ev.action, ev.summary)}
+                </p>
+                <details style={{ marginTop: "0.4rem" }}>
+                  <summary style={{ cursor: "pointer", fontSize: "0.8rem", opacity: 0.8 }}>
+                    View structured event JSON
+                  </summary>
+                  <pre className="thrisus-settings-json">
+                    {JSON.stringify(ev.summary, null, 2)}
+                  </pre>
+                </details>
               </li>
             ))}
           </ul>

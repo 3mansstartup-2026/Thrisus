@@ -43,6 +43,7 @@ export function AdminProductDrawer({
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [authExpired, setAuthExpired] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
 
   // Core + Craft fields
@@ -503,6 +504,7 @@ export function AdminProductDrawer({
     try {
       const res = await fetch("/api/admin/operations/stock", {
         method: "POST",
+        credentials: "same-origin",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           variantId: v.id,
@@ -512,12 +514,22 @@ export function AdminProductDrawer({
         }),
       });
       const raw: unknown = await res.json();
-      const json = raw as { ok?: boolean; error?: { message?: string } };
+      const json = raw as {
+        ok?: boolean;
+        adjustment?: { availableQuantity?: number };
+        error?: { message?: string };
+      };
       if (!res.ok || !json.ok) {
+        if (res.status === 401) setAuthExpired(true);
         setError(json.error?.message ?? "Unable to adjust stock.");
         return;
       }
-      setFeedback(`Updated stock for ${v.sku}.`);
+      setAuthExpired(false);
+      setFeedback(
+        typeof json.adjustment?.availableQuantity === "number"
+          ? `Updated stock for ${v.sku} (${json.adjustment.availableQuantity} available).`
+          : `Updated stock for ${v.sku}.`
+      );
       await refreshDetail();
       onSaved();
     } catch {
@@ -571,9 +583,20 @@ export function AdminProductDrawer({
 
         <div className="thrisus-studio-drawer__body">
           {error ? (
-            <p className="auth-alert auth-alert-error" role="alert">
-              {error}
-            </p>
+            <div className="auth-alert auth-alert-error" role="alert">
+              <p style={{ margin: 0 }}>{error}</p>
+              {authExpired ? (
+                <div style={{ marginTop: "0.5rem" }}>
+                  <Link
+                    href="/auth/sign-in?next=%2Fadmin%2Fcatalog&reason=session_expired"
+                    className="thrisus-studio-outline-btn"
+                    data-testid="admin-drawer-reauth-link"
+                  >
+                    Sign in again
+                  </Link>
+                </div>
+              ) : null}
+            </div>
           ) : null}
           {feedback ? (
             <p className="auth-alert auth-alert-success" role="status">

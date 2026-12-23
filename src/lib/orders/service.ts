@@ -18,6 +18,7 @@ import {
 } from "@/lib/checkout/pricing";
 import type { CookieMutation } from "@/lib/checkout/service";
 import { hasPublicSupabaseEnv } from "@/lib/env.public";
+import { logStructuredEvent } from "@/lib/observability/logger";
 import { buildCustomerShipmentTrackingDTO } from "@/lib/shipping/state-machine";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import type {
@@ -932,7 +933,21 @@ export async function createOrderFromQuote(rawInput: unknown): Promise<{
   });
 
   if (error) {
-    throw mapRpcOrderError(error.message ?? "", error.code);
+    const mapped = mapRpcOrderError(error.message ?? "", error.code);
+    if (mapped.status >= 500) {
+      logStructuredEvent({
+        level: "error",
+        event: "order.rpc_failed",
+        route: "/api/orders",
+        provider: "supabase",
+        status: mapped.status,
+        safeErrorCode: error.code ? `PG_${error.code}` : "RPC_ERROR",
+        meta: {
+          rpc: "create_order_from_quote_atomic",
+        },
+      });
+    }
+    throw mapped;
   }
 
   const row = Array.isArray(data) ? data[0] : data;
