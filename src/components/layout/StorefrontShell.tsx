@@ -19,6 +19,11 @@ import { MobileBottomNav } from "@/components/layout/MobileBottomNav";
 import { MobileNavDrawer } from "@/components/layout/MobileNavDrawer";
 import { SearchDrawer } from "@/components/layout/SearchDrawer";
 import { Container } from "@/components/ui/Container";
+import {
+  fetchCartTotalQuantityOnce,
+  readCartTotalQuantity,
+  shouldSkipBackgroundCartSync,
+} from "@/lib/cart/client-sync";
 
 interface StorefrontPreviewContextValue {
   addPreviewItem: (productTitle: string, productId?: string) => void;
@@ -66,17 +71,6 @@ function buildQuickAddKey(): string {
   return `quick-${globalThis.crypto.randomUUID()}`;
 }
 
-async function readCartTotalQuantity(res: Response): Promise<number | null> {
-  if (!res.ok) return null;
-  const payload = (await res.json()) as {
-    ok?: boolean;
-    cart?: { totalQuantity?: number };
-  } | null;
-  return payload?.ok && typeof payload.cart?.totalQuantity === "number"
-    ? payload.cart.totalQuantity
-    : null;
-}
-
 function PersistentStorefrontChrome({
   children,
   bagCount = 0,
@@ -104,9 +98,8 @@ function PersistentStorefrontChrome({
     };
     window.addEventListener("thrisus:cart-updated", onCartUpdated);
 
-    if (bagCount === 0) {
-      fetch("/api/cart", { cache: "no-store" })
-        .then(readCartTotalQuantity)
+    if (bagCount === 0 && !shouldSkipBackgroundCartSync(pathname)) {
+      fetchCartTotalQuantityOnce()
         .then((totalQuantity) => {
           if (totalQuantity !== null && totalQuantity > 0) {
             setSyncedBagCount((prev) => prev ?? totalQuantity);
@@ -118,7 +111,7 @@ function PersistentStorefrontChrome({
     return () => {
       window.removeEventListener("thrisus:cart-updated", onCartUpdated);
     };
-  }, [bagCount]);
+  }, [bagCount, pathname]);
 
   const startRouteNavigation = useCallback(
     (targetHref?: string) => {

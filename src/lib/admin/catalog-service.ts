@@ -276,7 +276,8 @@ export async function setAdminCategoryActive(
 
 export async function listAdminProducts(
   session: AuthorizedAdminSession,
-  rawQuery: Record<string, unknown>
+  rawQuery: Record<string, unknown>,
+  preloadedCategories?: AdminCategoryDTO[]
 ): Promise<{
   items: AdminProductSummaryDTO[];
   total: number;
@@ -288,7 +289,7 @@ export async function listAdminProducts(
   const filters = adminCatalogListQuerySchema.parse(rawQuery);
   const supabase = await createSupabaseServerClient();
 
-  const categories = await listAdminCategories(session);
+  const categories = preloadedCategories ?? (await listAdminCategories(session));
   const catNameById = new Map(categories.map((c) => [c.id, c.name]));
 
   let query = supabase

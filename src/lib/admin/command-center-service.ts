@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import type { AuthorizedAdminSession } from "@/lib/admin/guards";
 import {
   canRoleAccessAdminOrders,
@@ -82,54 +83,54 @@ function getSafeAdminClient() {
   }
 }
 
-export async function getAdminShellCounts(
-  staffRole: StaffRole
-): Promise<AdminShellCountsDTO> {
-  const supabase = getSafeAdminClient();
-  if (!supabase) return EMPTY_COUNTS;
+export const getAdminShellCounts = cache(
+  async (staffRole: StaffRole): Promise<AdminShellCountsDTO> => {
+    const supabase = getSafeAdminClient();
+    if (!supabase) return EMPTY_COUNTS;
 
-  const canOrders = canRoleAccessAdminOrders(staffRole);
-  const canCatalog = hasAdminPermission(staffRole, "catalog_read");
+    const canOrders = canRoleAccessAdminOrders(staffRole);
+    const canCatalog = hasAdminPermission(staffRole, "catalog_read");
 
-  try {
-    const [pendingOrdersRes, lowStockRes, activeOffersRes, exceptionsRes] =
-      await Promise.all([
-        canOrders
-          ? supabase
-              .from("orders")
-              .select("id", { count: "exact", head: true })
-              .in("status", ["confirmed", "processing"])
-          : Promise.resolve({ count: 0 }),
-        canCatalog
-          ? supabase
-              .from("product_inventory")
-              .select("variant_id", { count: "exact", head: true })
-              .lte("stock_quantity", 5)
-          : Promise.resolve({ count: 0 }),
-        canCatalog
-          ? supabase
-              .from("promotions")
-              .select("id", { count: "exact", head: true })
-              .eq("active", true)
-          : Promise.resolve({ count: 0 }),
-        canOrders
-          ? supabase
-              .from("shipments")
-              .select("id", { count: "exact", head: true })
-              .in("status", ["exception", "rto"])
-          : Promise.resolve({ count: 0 }),
-      ]);
+    try {
+      const [pendingOrdersRes, lowStockRes, activeOffersRes, exceptionsRes] =
+        await Promise.all([
+          canOrders
+            ? supabase
+                .from("orders")
+                .select("id", { count: "exact", head: true })
+                .in("status", ["confirmed", "processing"])
+            : Promise.resolve({ count: 0 }),
+          canCatalog
+            ? supabase
+                .from("product_inventory")
+                .select("variant_id", { count: "exact", head: true })
+                .lte("stock_quantity", 5)
+            : Promise.resolve({ count: 0 }),
+          canCatalog
+            ? supabase
+                .from("promotions")
+                .select("id", { count: "exact", head: true })
+                .eq("active", true)
+            : Promise.resolve({ count: 0 }),
+          canOrders
+            ? supabase
+                .from("shipments")
+                .select("id", { count: "exact", head: true })
+                .in("status", ["exception", "rto"])
+            : Promise.resolve({ count: 0 }),
+        ]);
 
-    return {
-      ordersPendingDispatch: pendingOrdersRes.count ?? 0,
-      lowStockVariants: lowStockRes.count ?? 0,
-      activeOffers: activeOffersRes.count ?? 0,
-      openExceptions: exceptionsRes.count ?? 0,
-    };
-  } catch {
-    return EMPTY_COUNTS;
+      return {
+        ordersPendingDispatch: pendingOrdersRes.count ?? 0,
+        lowStockVariants: lowStockRes.count ?? 0,
+        activeOffers: activeOffersRes.count ?? 0,
+        openExceptions: exceptionsRes.count ?? 0,
+      };
+    } catch {
+      return EMPTY_COUNTS;
+    }
   }
-}
+);
 
 export async function getAdminOverviewSnapshot(
   session: AuthorizedAdminSession

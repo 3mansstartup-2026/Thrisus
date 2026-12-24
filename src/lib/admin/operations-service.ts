@@ -20,6 +20,7 @@ import {
 } from "@/lib/admin/operations-rules";
 import { hasAdminPermission } from "@/lib/admin/permissions";
 import { hasPublicSupabaseEnv } from "@/lib/env.public";
+import { logStructuredEvent } from "@/lib/observability/logger";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type { CatalogStatus } from "@/types/database.types";
 
@@ -295,6 +296,18 @@ export async function adjustVariantStockAtomic(
   });
 
   if (error) {
+    logStructuredEvent({
+      level: "error",
+      event: "admin.stock_adjust_rpc_error",
+      route: "/api/admin/operations/stock",
+      provider: "supabase",
+      status: 503,
+      safeErrorCode: error.code ?? "RPC_ERROR",
+      meta: {
+        variantId: input.variantId,
+        deltaQuantity: input.deltaQuantity,
+      },
+    });
     if (error.code === "42501") {
       throw new AdminCatalogError("FORBIDDEN", "Insufficient role for stock adjustment.");
     }

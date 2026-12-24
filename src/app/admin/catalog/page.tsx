@@ -35,21 +35,23 @@ export default async function AdminCatalogOpsPage({
 
   const canWrite = hasAdminPermission(access.staffRole, "catalog_write");
 
-  const [categories, productPage] = await Promise.all([
-    listAdminCategories(access.session).catch(() => []),
-    listAdminProducts(access.session, {
+  const categories = await listAdminCategories(access.session).catch(() => []);
+  const productPage = await listAdminProducts(
+    access.session,
+    {
       q: q || undefined,
       status: statusParam,
       categoryId: categoryId || undefined,
       page,
-    }).catch(() => ({
-      items: [],
-      total: 0,
-      page: 1,
-      pageSize: 10,
-      totalPages: 0,
-    })),
-  ]);
+    },
+    categories
+  ).catch(() => ({
+    items: [],
+    total: 0,
+    page: 1,
+    pageSize: 10,
+    totalPages: 0,
+  }));
 
   const enriched = await getAdminCatalogStudioEnrichment(
     access.session,
