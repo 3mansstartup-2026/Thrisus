@@ -1,4 +1,4 @@
-export const ADMIN_SESSION_TTL_SECONDS = 1800;
+export const ADMIN_SESSION_TTL_SECONDS = 28800;
 export const ADMIN_SESSION_TTL_MS = ADMIN_SESSION_TTL_SECONDS * 1000;
 export const ADMIN_ACTIVITY_COOKIE_NAME = "thrisus_admin_last_active";
 
@@ -23,7 +23,7 @@ export function parseAdminActivityCookie(raw: string | undefined): number | null
 }
 
 /**
- * Returns true only when a recorded last-active timestamp is older than 30 minutes.
+ * Returns true only when a recorded last-active timestamp is older than 8 hours.
  * Future timestamps (e.g. local clock skew) do not trigger false idle expiry.
  */
 export function isAdminIdleExpired(
@@ -75,4 +75,37 @@ export function classifySessionFailureReason(opts: {
   }
 
   return opts.hasAuthCookie ? "jwt_expired" : "session_missing";
+}
+
+/**
+ * Determines whether the incoming request arrived over HTTPS so cookies
+ * never set `Secure` over plain HTTP on localhost/127.0.0.1.
+ */
+export function isHttpsRequest(
+  headerStore: { get(name: string): string | null },
+  fallbackProtocol?: string
+): boolean {
+  const forwardedProto = headerStore
+    .get("x-forwarded-proto")
+    ?.split(",")[0]
+    ?.trim()
+    .toLowerCase();
+  if (forwardedProto === "https") return true;
+  if (forwardedProto === "http") return false;
+
+  const origin = headerStore.get("origin")?.toLowerCase();
+  if (origin?.startsWith("https://")) return true;
+  if (origin?.startsWith("http://")) return false;
+
+  return fallbackProtocol === "https:";
+}
+
+export function buildAdminActivityCookieOptions(secure: boolean) {
+  return {
+    httpOnly: true,
+    sameSite: "lax" as const,
+    path: "/",
+    secure,
+    maxAge: ADMIN_SESSION_TTL_SECONDS,
+  };
 }

@@ -1,11 +1,12 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import {
   ADMIN_ACTIVITY_COOKIE_NAME,
-  ADMIN_SESSION_TTL_SECONDS,
+  buildAdminActivityCookieOptions,
+  isHttpsRequest,
 } from "@/lib/admin/session-ttl";
 import { sanitizeRedirectPath } from "@/lib/auth/redirects";
 import {
@@ -55,14 +56,15 @@ export async function signInAction(
   }
 
   try {
-    const cookieStore = await cookies();
-    cookieStore.set(ADMIN_ACTIVITY_COOKIE_NAME, String(Date.now()), {
-      httpOnly: true,
-      sameSite: "lax",
-      path: "/",
-      secure: process.env.NODE_ENV === "production",
-      maxAge: ADMIN_SESSION_TTL_SECONDS,
-    });
+    const [cookieStore, headerStore] = await Promise.all([
+      cookies(),
+      headers(),
+    ]);
+    cookieStore.set(
+      ADMIN_ACTIVITY_COOKIE_NAME,
+      String(Date.now()),
+      buildAdminActivityCookieOptions(isHttpsRequest(headerStore))
+    );
   } catch {
     // Ignore outside mutable cookie context
   }

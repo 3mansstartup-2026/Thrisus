@@ -4,8 +4,10 @@ import { describe, expect, it, vi } from "vitest";
 import {
   ADMIN_SESSION_TTL_MS,
   ADMIN_SESSION_TTL_SECONDS,
+  buildAdminActivityCookieOptions,
   classifySessionFailureReason,
   isAdminIdleExpired,
+  isHttpsRequest,
   parseAdminActivityCookie,
 } from "../../src/lib/admin/session-ttl";
 import {
@@ -15,21 +17,40 @@ import {
 
 const ROOT_DIR = process.cwd();
 
-describe("Admin 30-minute session TTL, stock 42702 fix, and perf regressions", () => {
-  it("enforces a 30-minute (1800s) admin idle TTL and handles clock skew safely", () => {
-    expect(ADMIN_SESSION_TTL_SECONDS).toBe(1800);
-    expect(ADMIN_SESSION_TTL_MS).toBe(1_800_000);
+describe("Admin 8-hour session TTL, stock 42702 fix, and perf regressions", () => {
+  it("enforces an 8-hour (28800s) admin idle TTL and handles clock skew safely", () => {
+    expect(ADMIN_SESSION_TTL_SECONDS).toBe(28800);
+    expect(ADMIN_SESSION_TTL_MS).toBe(28_800_000);
 
     const now = 1_800_000_000_000;
+    // Missing or malformed activity cookie must not falsely expire session
     expect(isAdminIdleExpired(null, now)).toBe(false);
-    expect(isAdminIdleExpired(now - 1_799_000, now)).toBe(false);
-    expect(isAdminIdleExpired(now - 1_801_000, now)).toBe(true);
+    expect(isAdminIdleExpired(parseAdminActivityCookie(undefined), now)).toBe(false);
+    expect(isAdminIdleExpired(parseAdminActivityCookie("malformed"), now)).toBe(false);
+
+    // 7h59m is still valid; >8h triggers idle expiry
+    expect(isAdminIdleExpired(now - (28_800_000 - 60_000), now)).toBe(false);
+    expect(isAdminIdleExpired(now - (28_800_000 + 1_000), now)).toBe(true);
     // Future timestamp (clock skew) must not trigger false idle expiry
     expect(isAdminIdleExpired(now + 60_000, now)).toBe(false);
 
-    expect(parseAdminActivityCookie(undefined)).toBeNull();
-    expect(parseAdminActivityCookie("abc")).toBeNull();
     expect(parseAdminActivityCookie(String(now))).toBe(now);
+  });
+
+  it("sets secure: false on HTTP localhost and secure: true on HTTPS", () => {
+    const httpHeaders = new Headers({ origin: "http://localhost:3000" });
+    expect(isHttpsRequest(httpHeaders, "http:")).toBe(false);
+    expect(buildAdminActivityCookieOptions(false)).toEqual({
+      httpOnly: true,
+      sameSite: "lax",
+      path: "/",
+      secure: false,
+      maxAge: 28800,
+    });
+
+    const httpsHeaders = new Headers({ "x-forwarded-proto": "https" });
+    expect(isHttpsRequest(httpsHeaders, "http:")).toBe(true);
+    expect(buildAdminActivityCookieOptions(true).secure).toBe(true);
   });
 
   it("classifies session failure reasons safely without leaking secrets", () => {

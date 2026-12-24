@@ -2,8 +2,9 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import {
   ADMIN_ACTIVITY_COOKIE_NAME,
-  ADMIN_SESSION_TTL_SECONDS,
+  buildAdminActivityCookieOptions,
   isAdminIdleExpired,
+  isHttpsRequest,
   parseAdminActivityCookie,
 } from "@/lib/admin/session-ttl";
 import { buildSignInRedirectPath } from "@/lib/auth/redirects";
@@ -78,7 +79,7 @@ export async function middleware(request: NextRequest) {
     return applyAdminHeaders(response, pathname);
   }
 
-  // Enforce 30-minute admin idle TTL on /admin page navigations when activity cookie is present.
+  // Enforce 8-hour admin idle TTL on /admin page navigations when activity cookie is present.
   if (isAdminRoute(pathname)) {
     const lastActiveMs = parseAdminActivityCookie(
       request.cookies.get(ADMIN_ACTIVITY_COOKIE_NAME)?.value
@@ -137,13 +138,13 @@ export async function middleware(request: NextRequest) {
   }
 
   if (user && isAdminRoute(pathname)) {
-    response.cookies.set(ADMIN_ACTIVITY_COOKIE_NAME, String(Date.now()), {
-      httpOnly: true,
-      sameSite: "lax",
-      path: "/",
-      secure: request.nextUrl.protocol === "https:",
-      maxAge: ADMIN_SESSION_TTL_SECONDS,
-    });
+    response.cookies.set(
+      ADMIN_ACTIVITY_COOKIE_NAME,
+      String(Date.now()),
+      buildAdminActivityCookieOptions(
+        isHttpsRequest(request.headers, request.nextUrl.protocol)
+      )
+    );
   }
 
   return applyAdminHeaders(response, pathname);
