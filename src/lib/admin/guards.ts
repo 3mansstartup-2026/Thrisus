@@ -7,6 +7,13 @@ import { getCurrentSessionContext, type SessionContext } from "@/lib/auth/sessio
 import { logStructuredEvent } from "@/lib/observability/logger";
 import type { StaffRole } from "@/types/database.types";
 import { hasAdminPermission, type AdminPermission } from "./permissions";
+import {
+  ADMIN_ACTIVITY_COOKIE_NAME,
+  ADMIN_SESSION_TTL_SECONDS,
+  classifySessionFailureReason,
+  isAdminIdleExpired,
+  parseAdminActivityCookie,
+} from "./session-ttl";
 
 export const ADMIN_RESPONSE_HEADERS = {
   "Cache-Control": "no-store",
@@ -31,6 +38,30 @@ export async function requireAdminPageAccess(
   requiredPermission: AdminPermission = "admin_access",
   redirectPath = "/admin"
 ): Promise<AdminPageCheckResult> {
+  try {
+    const cookieStore = await cookies();
+    const lastActiveMs = parseAdminActivityCookie(
+      cookieStore.get(ADMIN_ACTIVITY_COOKIE_NAME)?.value
+    );
+    if (isAdminIdleExpired(lastActiveMs)) {
+      logStructuredEvent({
+        level: "warn",
+        event: "admin.auth_denied",
+        route: redirectPath,
+        provider: "internal",
+        status: 401,
+        safeErrorCode: "SESSION_EXPIRED",
+        meta: { requiredPermission, reason: "idle_timeout" },
+      });
+      redirect(buildSignInRedirectPath(redirectPath, "session_expired"));
+    }
+  } catch (err) {
+    // Re-throw Next.js redirect errors while ignoring missing cookie context in unit tests
+    if (err && typeof err === "object" && "digest" in err) {
+      throw err;
+    }
+  }
+
   const session = await getCurrentSessionContext();
   if (!session) {
     redirect(buildSignInRedirectPath(redirectPath));
@@ -71,17 +102,56 @@ export type AdminApiCheckResult =
 export async function requireAdminApiAccess(
   requiredPermission: AdminPermission = "admin_access"
 ): Promise<AdminApiCheckResult> {
+  let hasSessionCookie = false;
+  let idleExpired = false;
+  try {
+    const cookieStore = await cookies();
+    hasSessionCookie = cookieStore
+      .getAll()
+      .some((c) => c.name.startsWith("sb-") && c.name.includes("-auth-token"));
+    const lastActiveMs = parseAdminActivityCookie(
+      cookieStore.get(ADMIN_ACTIVITY_COOKIE_NAME)?.value
+    );
+    idleExpired = isAdminIdleExpired(lastActiveMs);
+  } catch {
+    // Ignore outside request cookie context (e.g. unit checks)
+  }
+
+  if (idleExpired) {
+    logStructuredEvent({
+      level: "warn",
+      event: "admin.auth_denied",
+      route: "/api/admin",
+      provider: "internal",
+      status: 401,
+      safeErrorCode: "SESSION_EXPIRED",
+      meta: {
+        requiredPermission,
+        hasSessionCookie,
+        reason: "idle_timeout",
+      },
+    });
+    return {
+      ok: false,
+      response: NextResponse.json(
+        {
+          ok: false,
+          error: {
+            code: "SESSION_EXPIRED",
+            message: "Your admin session has expired. Please sign in again.",
+          },
+        },
+        { status: 401, headers: ADMIN_RESPONSE_HEADERS }
+      ),
+    };
+  }
+
   const session = await getCurrentSessionContext();
   if (!session) {
-    let hasSessionCookie = false;
-    try {
-      const cookieStore = await cookies();
-      hasSessionCookie = cookieStore
-        .getAll()
-        .some((c) => c.name.startsWith("sb-") && c.name.includes("-auth-token"));
-    } catch {
-      // Ignore outside request cookie context (e.g. unit checks)
-    }
+    const reason = classifySessionFailureReason({
+      hasAuthCookie: hasSessionCookie,
+      idleExpired: false,
+    });
     logStructuredEvent({
       level: "warn",
       event: "admin.auth_denied",
@@ -89,7 +159,7 @@ export async function requireAdminApiAccess(
       provider: "internal",
       status: 401,
       safeErrorCode: hasSessionCookie ? "SESSION_EXPIRED" : "SESSION_REQUIRED",
-      meta: { requiredPermission, hasSessionCookie },
+      meta: { requiredPermission, hasSessionCookie, reason },
     });
     return {
       ok: false,
@@ -106,6 +176,19 @@ export async function requireAdminApiAccess(
         { status: 401, headers: ADMIN_RESPONSE_HEADERS }
       ),
     };
+  }
+
+  try {
+    const cookieStore = await cookies();
+    cookieStore.set(ADMIN_ACTIVITY_COOKIE_NAME, String(Date.now()), {
+      httpOnly: true,
+      sameSite: "lax",
+      path: "/",
+      secure: process.env.NODE_ENV === "production",
+      maxAge: ADMIN_SESSION_TTL_SECONDS,
+    });
+  } catch {
+    // Ignore outside mutable cookie context (e.g. Server Components / unit tests)
   }
 
   if (
