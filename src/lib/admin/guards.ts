@@ -1,5 +1,5 @@
 import "server-only";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { NextResponse } from "next/server";
 import { buildSignInRedirectPath } from "@/lib/auth/redirects";
@@ -9,9 +9,10 @@ import type { StaffRole } from "@/types/database.types";
 import { hasAdminPermission, type AdminPermission } from "./permissions";
 import {
   ADMIN_ACTIVITY_COOKIE_NAME,
-  ADMIN_SESSION_TTL_SECONDS,
+  buildAdminActivityCookieOptions,
   classifySessionFailureReason,
   isAdminIdleExpired,
+  isHttpsRequest,
   parseAdminActivityCookie,
 } from "./session-ttl";
 
@@ -179,14 +180,15 @@ export async function requireAdminApiAccess(
   }
 
   try {
-    const cookieStore = await cookies();
-    cookieStore.set(ADMIN_ACTIVITY_COOKIE_NAME, String(Date.now()), {
-      httpOnly: true,
-      sameSite: "lax",
-      path: "/",
-      secure: process.env.NODE_ENV === "production",
-      maxAge: ADMIN_SESSION_TTL_SECONDS,
-    });
+    const [cookieStore, headerStore] = await Promise.all([
+      cookies(),
+      headers(),
+    ]);
+    cookieStore.set(
+      ADMIN_ACTIVITY_COOKIE_NAME,
+      String(Date.now()),
+      buildAdminActivityCookieOptions(isHttpsRequest(headerStore))
+    );
   } catch {
     // Ignore outside mutable cookie context (e.g. Server Components / unit tests)
   }
