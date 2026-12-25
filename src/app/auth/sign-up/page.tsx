@@ -24,6 +24,7 @@ export default async function SignUpPage({
   return (
     <StorefrontShell>
       <RoyalAuthShell
+        variant="signUp"
         eyebrow="MEMBER ACCESS"
         headingId="signup-heading"
         heading="Join THRISHU’S ORNAMENTS"

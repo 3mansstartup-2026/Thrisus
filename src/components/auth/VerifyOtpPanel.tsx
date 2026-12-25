@@ -9,6 +9,7 @@ import {
   type FormEvent,
   type KeyboardEvent,
 } from "react";
+import { useLanguage } from "@/components/layout/LanguageContext";
 import { ChevronLeftIcon } from "@/components/ui/icons";
 import { hasPublicSupabaseEnv } from "@/lib/env.public";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
@@ -41,6 +42,7 @@ export function VerifyOtpPanel({
   nextPath,
   onBack,
 }: VerifyOtpPanelProps) {
+  const { t } = useLanguage();
   const router = useRouter();
   const [digits, setDigits] = useState<string[]>(() => Array(OTP_LENGTH).fill(""));
   const [pending, setPending] = useState(false);
@@ -126,12 +128,12 @@ export function VerifyOtpPanel({
 
     const token = digits.join("");
     if (token.length !== OTP_LENGTH) {
-      setError("Please enter all 6 digits of your verification code.");
+      setError(t.auth.errOtpLength);
       return;
     }
 
     if (!hasPublicSupabaseEnv()) {
-      setError("Authentication service is not configured in this environment.");
+      setError(t.auth.errNotConfigured);
       return;
     }
 
@@ -193,7 +195,7 @@ export function VerifyOtpPanel({
       }
 
       setSecondsLeft(30);
-      setInfo("A fresh 6-digit verification code has been sent.");
+      setInfo(t.auth.msgOtpResent);
     } catch {
       setError("Unable to resend verification code right now.");
     } finally {
@@ -207,20 +209,26 @@ export function VerifyOtpPanel({
         <button
           type="button"
           className="thrisus-otp-panel__back"
-          aria-label="Edit phone number or email"
+          aria-label={t.auth.editContactLabel}
           onClick={onBack}
           data-testid="auth-otp-back"
         >
           <ChevronLeftIcon width={18} height={18} />
         </button>
         <div>
-          <h2 className="thrisus-otp-panel__title">Verify Code</h2>
+          <h2 className="thrisus-otp-panel__title">{t.auth.verifyCodeTitle}</h2>
           <p className="thrisus-otp-panel__subtitle">
-            Enter the 6-digit OTP sent to{" "}
+            {t.auth.verifyCodeSubtitle}{" "}
             <strong>{formatTargetDisplay(channel, target)}</strong>
           </p>
         </div>
       </div>
+
+      {channel === "email" && verifyType === "signup" ? (
+        <p className="thrisus-catalog-notice" role="note" data-testid="auth-email-link-hint">
+          {t.auth.emailLinkHint}
+        </p>
+      ) : null}
 
       <form onSubmit={handleVerify} className="auth-form" noValidate>
         <div
@@ -267,12 +275,12 @@ export function VerifyOtpPanel({
           disabled={pending}
           data-testid="auth-otp-verify-btn"
         >
-          {pending ? "Verifying..." : "Verify"}
+          {pending ? t.auth.verifying : t.auth.verifyBtn}
         </button>
       </form>
 
       <div className="thrisus-otp-panel__resend">
-        <span>Didn&apos;t receive OTP?</span>
+        <span>{t.auth.didntReceiveOtp}</span>
         <button
           type="button"
           className="thrisus-otp-panel__resend-btn"
@@ -281,10 +289,10 @@ export function VerifyOtpPanel({
           data-testid="auth-otp-resend-btn"
         >
           {resending
-            ? "Sending..."
+            ? t.auth.sending
             : secondsLeft > 0
-              ? `Resend code (${secondsLeft}s)`
-              : "Resend code"}
+              ? `${t.auth.resendCode} (${secondsLeft}s)`
+              : t.auth.resendCode}
         </button>
       </div>
     </div>

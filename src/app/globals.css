@@ -6400,14 +6400,21 @@ textarea {
   border: 0;
 }
 
+.thrisus-admin-filter-form {
+  display: grid;
+  gap: 14px;
+}
+
 .thrisus-admin-filter-grid {
   display: grid;
-  gap: 12px;
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px 14px;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  align-items: end;
 }
 
 .thrisus-admin-filter-grid .auth-field {
   min-width: 0;
+  margin-bottom: 0;
 }
 
 .thrisus-admin-filter-grid input,
@@ -6415,7 +6422,15 @@ textarea {
   min-width: 0;
   width: 100%;
   max-width: 100%;
+  min-height: 2.75rem;
   box-sizing: border-box;
+}
+
+.thrisus-admin-filter-grid .thrisus-checkbox-inline {
+  min-height: 2.75rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
 }
 
 .thrisus-admin-detail-grid {

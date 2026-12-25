@@ -196,7 +196,8 @@ export async function createAdminCoupon(params: {
       payment_scope: params.input.paymentScope,
       first_order_only: params.input.firstOrderOnly,
       usage_limit: params.input.usageLimit,
-      starts_at: params.input.startsAt ?? new Date().toISOString(),
+      // Omit starts_at when unspecified so Postgres DEFAULT now() uses server UTC clock.
+      ...(params.input.startsAt ? { starts_at: params.input.startsAt } : {}),
       ends_at: params.input.endsAt ?? null,
       is_active: params.input.isActive,
       created_by: params.session.user.id,

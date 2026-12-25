@@ -177,6 +177,74 @@ export interface StorefrontTranslation {
     trustPlating: string;
     trustExchange: string;
   };
+  auth: {
+    memberAccess: string;
+    signInHeading: string;
+    signInBadge: string;
+    signInLead: string;
+    signUpHeading: string;
+    signUpBadge: string;
+    signUpLead: string;
+    privilegeWishlistTitle: string;
+    privilegeWishlistDesc: string;
+    privilegeTrackingTitle: string;
+    privilegeTrackingDesc: string;
+    privilegeCheckoutTitle: string;
+    privilegeCheckoutDesc: string;
+    sessionExpiredAlert: string;
+    callbackFailedAlert: string;
+    signInMethodLabel: string;
+    phoneOtpTab: string;
+    emailTab: string;
+    mobileLabel: string;
+    sendPhoneOtp: string;
+    sendingOtp: string;
+    emailLabel: string;
+    passwordLabel: string;
+    forgotPassword: string;
+    sending: string;
+    showPassword: string;
+    hidePassword: string;
+    signInBtn: string;
+    signingIn: string;
+    signInEmailOtp: string;
+    orSignInEmail: string;
+    orUsePhoneOtp: string;
+    newCustomer: string;
+    createAccountLink: string;
+    fullNameLabel: string;
+    verificationMethod: string;
+    verifyPhonePrimary: string;
+    verifyEmailOption: string;
+    agreeWith: string;
+    termsLink: string;
+    andText: string;
+    privacyLink: string;
+    switchToEmail: string;
+    createAccountBtn: string;
+    creatingAccount: string;
+    alreadyAccount: string;
+    signInLink: string;
+    verifyCodeTitle: string;
+    verifyCodeSubtitle: string;
+    emailLinkHint: string;
+    verifyBtn: string;
+    verifying: string;
+    didntReceiveOtp: string;
+    resendCode: string;
+    editContactLabel: string;
+    errInvalidPhone: string;
+    errInvalidEmail: string;
+    errInvalidName: string;
+    errPasswordMin: string;
+    errAgreeTerms: string;
+    errEnterEmailOtp: string;
+    errEnterEmailReset: string;
+    errNotConfigured: string;
+    errOtpLength: string;
+    msgResetSent: string;
+    msgOtpResent: string;
+  };
 }
 
 const EN_CATALOG: StorefrontTranslation["catalog"] = {
@@ -290,6 +358,146 @@ const EN_CHECKOUT: StorefrontTranslation["checkout"] = {
   trustSsl: "🔒 256-Bit SSL Encrypted",
   trustPlating: "✨ 1.5μ Anti-Tarnish Certified",
   trustExchange: "🔄 7-Day Easy Exchange",
+};
+
+const EN_AUTH: StorefrontTranslation["auth"] = {
+  memberAccess: "MEMBER ACCESS",
+  signInHeading: "Welcome Back to THRISHU’S",
+  signInBadge: "Customer Sign In",
+  signInLead: "Access your saved profile, delivery addresses, and wishlist.",
+  signUpHeading: "Join THRISHU’S ORNAMENTS",
+  signUpBadge: "Create Account",
+  signUpLead: "Save delivery addresses and keep your wishlist synced across devices.",
+  privilegeWishlistTitle: "Saved Wishlist",
+  privilegeWishlistDesc: "Curate bridal sets & chokers across devices.",
+  privilegeTrackingTitle: "Live Order Tracking",
+  privilegeTrackingDesc: "Follow dispatch & velvet-box delivery updates.",
+  privilegeCheckoutTitle: "Faster Checkout",
+  privilegeCheckoutDesc: "Reuse verified addresses in one tap.",
+  sessionExpiredAlert: "Your session has expired. Please sign in again to continue.",
+  callbackFailedAlert: "Sign-in verification link expired or invalid. Please sign in again.",
+  signInMethodLabel: "Sign-in method",
+  phoneOtpTab: "Phone OTP (+91)",
+  emailTab: "Email",
+  mobileLabel: "Mobile Number (+91)",
+  sendPhoneOtp: "Send Phone OTP",
+  sendingOtp: "Sending OTP...",
+  emailLabel: "Email Address",
+  passwordLabel: "Password",
+  forgotPassword: "Forgot Password?",
+  sending: "Sending...",
+  showPassword: "Show password",
+  hidePassword: "Hide password",
+  signInBtn: "Sign in",
+  signingIn: "Signing in...",
+  signInEmailOtp: "Sign in with Email OTP",
+  orSignInEmail: "or sign in with email",
+  orUsePhoneOtp: "or use quick phone OTP",
+  newCustomer: "New customer?",
+  createAccountLink: "Create an account",
+  fullNameLabel: "Full Name",
+  verificationMethod: "Verification Method",
+  verifyPhonePrimary: "Verify via Phone OTP (Primary)",
+  verifyEmailOption: "Verify via Email (Verification Link / OTP)",
+  agreeWith: "Agree with",
+  termsLink: "Terms & Conditions",
+  andText: "and",
+  privacyLink: "Privacy Policy",
+  switchToEmail: "Switch to Email Verification",
+  createAccountBtn: "Create Account",
+  creatingAccount: "Creating Account...",
+  alreadyAccount: "Already have an account?",
+  signInLink: "Sign in",
+  verifyCodeTitle: "Verify Account",
+  verifyCodeSubtitle: "Enter the 6-digit OTP sent to",
+  emailLinkHint:
+    "Received a verification link email instead of a 6-digit code? Click the confirmation link in your inbox (check spam/junk too) to activate your account.",
+  verifyBtn: "Verify",
+  verifying: "Verifying...",
+  didntReceiveOtp: "Didn't receive the code?",
+  resendCode: "Resend code",
+  editContactLabel: "Edit phone number or email",
+  errInvalidPhone: "Enter a valid 10-digit Indian mobile number.",
+  errInvalidEmail: "Please enter a valid email address.",
+  errInvalidName: "Please enter your full name.",
+  errPasswordMin: "Password must be at least 8 characters long.",
+  errAgreeTerms: "Please agree with the Terms & Conditions and Privacy Policy.",
+  errEnterEmailOtp: "Enter your email address first to receive an Email OTP.",
+  errEnterEmailReset: "Enter your email address above to receive a password reset link.",
+  errNotConfigured: "Authentication service is not configured in this environment.",
+  errOtpLength: "Please enter all 6 digits of your verification code.",
+  msgResetSent: "Password reset link sent to your email address.",
+  msgOtpResent: "A fresh verification code / link email has been sent.",
+};
+
+const TA_AUTH: StorefrontTranslation["auth"] = {
+  memberAccess: "உறுப்பினர் அணுகல்",
+  signInHeading: "திரிஷுஸ் ஆர்னமெண்ட்ஸிற்கு மீண்டும் வருக",
+  signInBadge: "வாடிக்கையாளர் உள்நுழைவு",
+  signInLead: "உங்கள் சேமித்த சுயவிவரம், டெலிவரி முகவரிகள் மற்றும் விருப்பப்பட்டியலை அணுகவும்.",
+  signUpHeading: "திரிஷுஸ் ஆர்னமெண்ட்ஸில் இணையுங்கள்",
+  signUpBadge: "கணக்கு உருவாக்கவும்",
+  signUpLead: "டெலிவரி முகவரிகளைச் சேமித்து விருப்பப்பட்டியலை எல்லா சாதனங்களிலும் ஒத்திசைக்கவும்.",
+  privilegeWishlistTitle: "சேமித்த விருப்பப்பட்டியல்",
+  privilegeWishlistDesc: "மணமகள் தொகுப்புகளை எல்லா சாதனங்களிலும் சேமிக்கவும்.",
+  privilegeTrackingTitle: "நேரடி ஆர்டர் கண்காணிப்பு",
+  privilegeTrackingDesc: "பேக்கிங் மற்றும் வெல்வெட் பெட்டி டெலிவரி நிலைகளைப் பாருங்கள்.",
+  privilegeCheckoutTitle: "விரைவான செக்அவுட்",
+  privilegeCheckoutDesc: "சரிபார்க்கப்பட்ட முகவரிகளை ஒரே தட்டலில் பயன்படுத்தவும்.",
+  sessionExpiredAlert: "உங்கள் அமர்வு காலாவதியானது. தொடர மீண்டும் உள்நுழையவும்.",
+  callbackFailedAlert: "சரிபார்ப்பு இணைப்பு காலாவதியானது அல்லது தவறானது. மீண்டும் உள்நுழையவும்.",
+  signInMethodLabel: "உள்நுழையும் முறை",
+  phoneOtpTab: "போன் OTP (+91)",
+  emailTab: "மின்னஞ்சல்",
+  mobileLabel: "கைபேசி எண் (+91)",
+  sendPhoneOtp: "போன் OTP அனுப்புக",
+  sendingOtp: "OTP அனுப்பப்படுகிறது...",
+  emailLabel: "மின்னஞ்சல் முகவரி",
+  passwordLabel: "கடவுச்சொல்",
+  forgotPassword: "கடவுச்சொல் மறந்ததா?",
+  sending: "அனுப்பப்படுகிறது...",
+  showPassword: "கடவுச்சொல்லைக் காட்டு",
+  hidePassword: "கடவுச்சொல்லை மறை",
+  signInBtn: "உள்நுழையவும்",
+  signingIn: "உள்நுழைகிறது...",
+  signInEmailOtp: "மின்னஞ்சல் OTP மூலம் உள்நுழையவும்",
+  orSignInEmail: "அல்லது மின்னஞ்சல் மூலம் உள்நுழையவும்",
+  orUsePhoneOtp: "அல்லது விரைவான போன் OTP பயன்படுத்தவும்",
+  newCustomer: "புதிய வாடிக்கையாளரா?",
+  createAccountLink: "கணக்கை உருவாக்கவும்",
+  fullNameLabel: "முழுப் பெயர்",
+  verificationMethod: "சரிபார்ப்பு முறை",
+  verifyPhonePrimary: "போன் OTP மூலம் சரிபார்ப்பு (முதன்மை)",
+  verifyEmailOption: "மின்னஞ்சல் மூலம் சரிபார்ப்பு (இணைப்பு / OTP)",
+  agreeWith: "நான்",
+  termsLink: "விதிமுறைகள் & நிபந்தனைகள்",
+  andText: "மற்றும்",
+  privacyLink: "தனியுரிமைக் கொள்கை",
+  switchToEmail: "மின்னஞ்சல் சரிபார்ப்பிற்கு மாறவும்",
+  createAccountBtn: "கணக்கை உருவாக்குக",
+  creatingAccount: "கணக்கு உருவாக்கப்படுகிறது...",
+  alreadyAccount: "ஏற்கனவே கணக்கு உள்ளதா?",
+  signInLink: "உள்நுழையவும்",
+  verifyCodeTitle: "கணக்கைச் சரிபார்க்கவும்",
+  verifyCodeSubtitle: "அனுப்பப்பட்ட 6 இலக்க OTP குறியீட்டை உள்ளிடவும்:",
+  emailLinkHint:
+    "6 இலக்க குறியீட்டிற்கு பதிலாக சரிபார்ப்பு இணைப்பு மின்னஞ்சல் வந்ததா? கணக்கைச் செயல்படுத்த உங்கள் இன்பாக்ஸ் அல்லது ஸ்பேம் கோப்புறையில் உள்ள இணைப்பைக் கிளிக் செய்யவும்.",
+  verifyBtn: "சரிபார்க்கவும்",
+  verifying: "சரிபார்க்கப்படுகிறது...",
+  didntReceiveOtp: "குறியீடு கிடைக்கவில்லையா?",
+  resendCode: "மீண்டும் அனுப்புக",
+  editContactLabel: "கைபேசி எண் அல்லது மின்னஞ்சலைத் திருத்துக",
+  errInvalidPhone: "சரியான 10 இலக்க இந்திய கைபேசி எண்ணை உள்ளிடவும்.",
+  errInvalidEmail: "சரியான மின்னஞ்சல் முகவரியை உள்ளிடவும்.",
+  errInvalidName: "உங்கள் முழுப் பெயரை உள்ளிடவும்.",
+  errPasswordMin: "கடவுச்சொல் குறைந்தது 8 எழுத்துகள் இருக்க வேண்டும்.",
+  errAgreeTerms: "விதிமுறைகள் & நிபந்தனைகள் மற்றும் தனியுரிமைக் கொள்கையை ஏற்கவும்.",
+  errEnterEmailOtp: "மின்னஞ்சல் OTP பெற முதலில் மின்னஞ்சல் முகவரியை உள்ளிடவும்.",
+  errEnterEmailReset: "கடவுச்சொல் மீட்பு இணைப்பைப் பெற மேலே மின்னஞ்சல் முகவரியை உள்ளிடவும்.",
+  errNotConfigured: "இந்த சூழலில் அங்கீகார சேவை கட்டமைக்கப்படவில்லை.",
+  errOtpLength: "சரிபார்ப்பு குறியீட்டின் 6 இலக்கங்களையும் உள்ளிடவும்.",
+  msgResetSent: "கடவுச்சொல் மீட்பு இணைப்பு உங்கள் மின்னஞ்சலுக்கு அனுப்பப்பட்டது.",
+  msgOtpResent: "புதிய சரிபார்ப்பு குறியீடு / இணைப்பு மின்னஞ்சல் அனுப்பப்பட்டது.",
 };
 
 const TA_CATALOG: StorefrontTranslation["catalog"] = {
@@ -460,6 +668,7 @@ const TRANSLATIONS: Record<SupportedLanguage, StorefrontTranslation> = {
     catalog: EN_CATALOG,
     cart: EN_CART,
     checkout: EN_CHECKOUT,
+    auth: EN_AUTH,
   },
   ta: {
     announcement: {
@@ -515,6 +724,7 @@ const TRANSLATIONS: Record<SupportedLanguage, StorefrontTranslation> = {
     catalog: TA_CATALOG,
     cart: TA_CART,
     checkout: TA_CHECKOUT,
+    auth: TA_AUTH,
   },
   hi: {
     announcement: {
@@ -570,6 +780,7 @@ const TRANSLATIONS: Record<SupportedLanguage, StorefrontTranslation> = {
     catalog: EN_CATALOG,
     cart: EN_CART,
     checkout: EN_CHECKOUT,
+    auth: EN_AUTH,
   },
   te: {
     announcement: {
@@ -625,6 +836,7 @@ const TRANSLATIONS: Record<SupportedLanguage, StorefrontTranslation> = {
     catalog: EN_CATALOG,
     cart: EN_CART,
     checkout: EN_CHECKOUT,
+    auth: EN_AUTH,
   },
   ml: {
     announcement: {
@@ -680,6 +892,7 @@ const TRANSLATIONS: Record<SupportedLanguage, StorefrontTranslation> = {
     catalog: EN_CATALOG,
     cart: EN_CART,
     checkout: EN_CHECKOUT,
+    auth: EN_AUTH,
   },
 };
 

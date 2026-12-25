@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { AuthRouteAlerts } from "@/components/auth/AuthRouteAlerts";
 import { RoyalAuthShell } from "@/components/auth/RoyalAuthShell";
 import { SignInForm } from "@/components/auth/SignInForm";
 import { StorefrontShell } from "@/components/layout/StorefrontShell";
@@ -26,31 +27,17 @@ export default async function SignInPage({
   return (
     <StorefrontShell>
       <RoyalAuthShell
+        variant="signIn"
         eyebrow="MEMBER ACCESS"
         headingId="signin-heading"
         heading="Welcome Back to THRISHU’S"
         badge="Customer Sign In"
         lead="Access your saved profile, delivery addresses, and wishlist."
       >
-        {reasonParam === "session_expired" ? (
-          <p
-            className="auth-alert auth-alert-error"
-            role="alert"
-            data-testid="auth-session-expired-alert"
-          >
-            Your session has expired. Please sign in again to continue.
-          </p>
-        ) : null}
-
-        {errorParam === "callback_failed" ? (
-          <p
-            className="auth-alert auth-alert-error"
-            role="alert"
-            data-testid="auth-callback-error-alert"
-          >
-            Sign-in verification link expired or invalid. Please sign in again.
-          </p>
-        ) : null}
+        <AuthRouteAlerts
+          sessionExpired={reasonParam === "session_expired"}
+          callbackFailed={errorParam === "callback_failed"}
+        />
 
         <SignInForm nextPath={nextPath} />
       </RoyalAuthShell>

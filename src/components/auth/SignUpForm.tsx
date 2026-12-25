@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { VerifyOtpPanel } from "@/components/auth/VerifyOtpPanel";
+import { useLanguage } from "@/components/layout/LanguageContext";
 import { EyeIcon, EyeOffIcon } from "@/components/ui/icons";
 import {
   formatAuthOtpError,
@@ -13,6 +14,7 @@ import { hasPublicSupabaseEnv } from "@/lib/env.public";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 
 export function SignUpForm({ nextPath }: { nextPath: string }) {
+  const { t } = useLanguage();
   const router = useRouter();
   const [fullName, setFullName] = useState("");
   const [phoneDigits, setPhoneDigits] = useState("");
@@ -52,28 +54,28 @@ export function SignUpForm({ nextPath }: { nextPath: string }) {
     const trimmedEmail = email.trim();
 
     if (trimmedName.length < 2) {
-      setError("Please enter your full name.");
+      setError(t.auth.errInvalidName);
       return;
     }
     if (digits.length !== 10) {
-      setError("Please enter a valid 10-digit Indian mobile number.");
+      setError(t.auth.errInvalidPhone);
       return;
     }
     if (!trimmedEmail || !trimmedEmail.includes("@")) {
-      setError("Please enter a valid email address.");
+      setError(t.auth.errInvalidEmail);
       return;
     }
     if (password.length < 8) {
-      setError("Password must be at least 8 characters long.");
+      setError(t.auth.errPasswordMin);
       return;
     }
     if (!agreedTerms) {
-      setError("Please agree with the Terms & Conditions and Privacy Policy.");
+      setError(t.auth.errAgreeTerms);
       return;
     }
 
     if (!hasPublicSupabaseEnv()) {
-      setError("Authentication service is not configured in this environment.");
+      setError(t.auth.errNotConfigured);
       return;
     }
 
@@ -81,6 +83,7 @@ export function SignUpForm({ nextPath }: { nextPath: string }) {
     setPending(true);
     try {
       const supabase = createSupabaseBrowserClient();
+      const emailRedirectTo = `${window.location.origin}/auth/callback?next=${encodeURIComponent(nextPath)}`;
       const result =
         verifyChannel === "phone"
           ? await supabase.auth.signUp({
@@ -98,6 +101,7 @@ export function SignUpForm({ nextPath }: { nextPath: string }) {
               email: trimmedEmail,
               password,
               options: {
+                emailRedirectTo,
                 data: {
                   full_name: trimmedName,
                   display_name: trimmedName,
@@ -140,7 +144,7 @@ export function SignUpForm({ nextPath }: { nextPath: string }) {
   return (
     <form onSubmit={handleSubmit} className="auth-form" noValidate>
       <div className="auth-field">
-        <label htmlFor="signup-name">Full Name</label>
+        <label htmlFor="signup-name">{t.auth.fullNameLabel}</label>
         <input
           id="signup-name"
           name="displayName"
@@ -155,7 +159,7 @@ export function SignUpForm({ nextPath }: { nextPath: string }) {
       </div>
 
       <div className="auth-field">
-        <label htmlFor="signup-phone">Mobile Number (+91)</label>
+        <label htmlFor="signup-phone">{t.auth.mobileLabel}</label>
         <div className="thrisus-phone-input-group">
           <span className="thrisus-phone-prefix" aria-hidden="true">
             +91
@@ -177,7 +181,7 @@ export function SignUpForm({ nextPath }: { nextPath: string }) {
       </div>
 
       <div className="auth-field">
-        <label htmlFor="signup-email">Email Address</label>
+        <label htmlFor="signup-email">{t.auth.emailLabel}</label>
         <input
           id="signup-email"
           name="email"
@@ -192,7 +196,7 @@ export function SignUpForm({ nextPath }: { nextPath: string }) {
       </div>
 
       <div className="auth-field">
-        <label htmlFor="signup-password">Password</label>
+        <label htmlFor="signup-password">{t.auth.passwordLabel}</label>
         <div className="thrisus-password-wrap">
           <input
             id="signup-password"
@@ -207,7 +211,7 @@ export function SignUpForm({ nextPath }: { nextPath: string }) {
           <button
             type="button"
             className="thrisus-password-toggle"
-            aria-label={showPassword ? "Hide password" : "Show password"}
+            aria-label={showPassword ? t.auth.hidePassword : t.auth.showPassword}
             aria-pressed={showPassword}
             onClick={() => setShowPassword((prev) => !prev)}
           >
@@ -217,7 +221,7 @@ export function SignUpForm({ nextPath }: { nextPath: string }) {
       </div>
 
       <fieldset className="thrisus-auth-channel-fieldset">
-        <legend>Verification Method</legend>
+        <legend>{t.auth.verificationMethod}</legend>
         <div className="thrisus-auth-channel-grid">
           <label
             className={`thrisus-auth-channel-option${
@@ -231,7 +235,7 @@ export function SignUpForm({ nextPath }: { nextPath: string }) {
               checked={verifyChannel === "phone"}
               onChange={() => setVerifyChannel("phone")}
             />
-            <span>Verify via Phone OTP (Primary)</span>
+            <span>{t.auth.verifyPhonePrimary}</span>
           </label>
           <label
             className={`thrisus-auth-channel-option${
@@ -245,7 +249,7 @@ export function SignUpForm({ nextPath }: { nextPath: string }) {
               checked={verifyChannel === "email"}
               onChange={() => setVerifyChannel("email")}
             />
-            <span>Verify via Email OTP (Secondary)</span>
+            <span>{t.auth.verifyEmailOption}</span>
           </label>
         </div>
       </fieldset>
@@ -259,9 +263,9 @@ export function SignUpForm({ nextPath }: { nextPath: string }) {
           data-testid="signup-terms-checkbox"
         />
         <span>
-          Agree with{" "}
-          <Link href="/policies/terms">Terms &amp; Conditions</Link> and{" "}
-          <Link href="/policies/privacy">Privacy Policy</Link>
+          {t.auth.agreeWith}{" "}
+          <Link href="/policies/terms">{t.auth.termsLink}</Link> {t.auth.andText}{" "}
+          <Link href="/policies/privacy">{t.auth.privacyLink}</Link>
         </span>
       </label>
 
@@ -280,7 +284,7 @@ export function SignUpForm({ nextPath }: { nextPath: string }) {
               }}
               data-testid="signup-switch-email-otp"
             >
-              Switch to Email OTP Verification
+              {t.auth.switchToEmail}
             </button>
           ) : null}
         </div>
@@ -292,13 +296,13 @@ export function SignUpForm({ nextPath }: { nextPath: string }) {
         disabled={pending}
         data-testid="signup-submit-btn"
       >
-        {pending ? "Creating Account..." : "Create Account"}
+        {pending ? t.auth.creatingAccount : t.auth.createAccountBtn}
       </button>
 
       <p className="auth-switch">
-        Already have an account?{" "}
+        {t.auth.alreadyAccount}{" "}
         <Link href={`/auth/sign-in?next=${encodeURIComponent(nextPath)}`}>
-          Sign in
+          {t.auth.signInLink}
         </Link>
       </p>
     </form>

@@ -25,6 +25,7 @@ export function AdminOffersWorkspace({
 }: AdminOffersWorkspaceProps) {
   const [coupons, setCoupons] = useState<AdminCouponDTO[]>(initialCoupons);
   const [stats, setStats] = useState<AdminOffersStatsDTO>(initialStats);
+  const [nowMs] = useState<number>(() => Date.now());
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [editingCoupon, setEditingCoupon] = useState<AdminCouponDTO | null>(null);
   const [busy, setBusy] = useState(false);
@@ -349,7 +350,7 @@ export function AdminOffersWorkspace({
                   <th>Benefit</th>
                   <th>Scope</th>
                   <th>Redemptions</th>
-                  <th>Active</th>
+                  <th>Status</th>
                   <th>Action</th>
                 </tr>
               </thead>
@@ -359,6 +360,14 @@ export function AdminOffersWorkspace({
                     c.usageLimit > 0
                       ? Math.min(100, Math.round((c.usedCount / c.usageLimit) * 100))
                       : 0;
+                  const isExpired = Boolean(
+                    c.endsAt && Number.isFinite(Date.parse(c.endsAt)) && nowMs >= Date.parse(c.endsAt)
+                  );
+                  const statusLabel = isExpired
+                    ? "Expired"
+                    : c.isActive
+                    ? "Active"
+                    : "Paused";
                   return (
                     <tr key={c.id}>
                       <td>
@@ -399,10 +408,10 @@ export function AdminOffersWorkspace({
                           disabled={!canWrite || busy}
                           onClick={() => void handleToggleActive(c)}
                           className={`thrisus-offers-toggle${
-                            c.isActive ? " thrisus-offers-toggle--on" : ""
+                            c.isActive && !isExpired ? " thrisus-offers-toggle--on" : ""
                           }`}
                         >
-                          {c.isActive ? "Active" : "Paused"}
+                          {statusLabel}
                         </button>
                       </td>
                       <td>

@@ -79,7 +79,7 @@ export async function middleware(request: NextRequest) {
     return applyAdminHeaders(response, pathname);
   }
 
-  // Enforce 8-hour admin idle TTL on /admin page navigations when activity cookie is present.
+  // Enforce 120-minute admin idle TTL on /admin page navigations when activity cookie is present.
   if (isAdminRoute(pathname)) {
     const lastActiveMs = parseAdminActivityCookie(
       request.cookies.get(ADMIN_ACTIVITY_COOKIE_NAME)?.value

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useActionState, useState } from "react";
 import { signInAction, type AuthActionState } from "@/app/auth/actions";
 import { VerifyOtpPanel } from "@/components/auth/VerifyOtpPanel";
+import { useLanguage } from "@/components/layout/LanguageContext";
 import { EyeIcon, EyeOffIcon } from "@/components/ui/icons";
 import { formatAuthOtpError } from "@/lib/auth/otp-errors";
 import { hasPublicSupabaseEnv } from "@/lib/env.public";
@@ -12,6 +13,7 @@ import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 const INITIAL_STATE: AuthActionState = { error: null };
 
 export function SignInForm({ nextPath }: { nextPath: string }) {
+  const { t } = useLanguage();
   const [state, formAction, pending] = useActionState(signInAction, INITIAL_STATE);
   const [channelTab, setChannelTab] = useState<"phone" | "email">("phone");
   const [phoneDigits, setPhoneDigits] = useState("");
@@ -45,12 +47,12 @@ export function SignInForm({ nextPath }: { nextPath: string }) {
 
     const digits = phoneDigits.replace(/\D/g, "");
     if (digits.length !== 10) {
-      setClientError("Enter a valid 10-digit Indian mobile number.");
+      setClientError(t.auth.errInvalidPhone);
       return;
     }
 
     if (!hasPublicSupabaseEnv()) {
-      setClientError("Authentication service is not configured in this environment.");
+      setClientError(t.auth.errNotConfigured);
       return;
     }
 
@@ -83,12 +85,12 @@ export function SignInForm({ nextPath }: { nextPath: string }) {
 
     const trimmedEmail = emailValue.trim();
     if (!trimmedEmail || !trimmedEmail.includes("@")) {
-      setClientError("Enter your email address first to receive an Email OTP.");
+      setClientError(t.auth.errEnterEmailOtp);
       return;
     }
 
     if (!hasPublicSupabaseEnv()) {
-      setClientError("Authentication service is not configured in this environment.");
+      setClientError(t.auth.errNotConfigured);
       return;
     }
 
@@ -118,12 +120,12 @@ export function SignInForm({ nextPath }: { nextPath: string }) {
 
     const trimmedEmail = emailValue.trim();
     if (!trimmedEmail || !trimmedEmail.includes("@")) {
-      setClientError("Enter your email address above to receive a password reset link.");
+      setClientError(t.auth.errEnterEmailReset);
       return;
     }
 
     if (!hasPublicSupabaseEnv()) {
-      setClientError("Authentication service is not configured in this environment.");
+      setClientError(t.auth.errNotConfigured);
       return;
     }
 
@@ -138,7 +140,7 @@ export function SignInForm({ nextPath }: { nextPath: string }) {
         setClientError(error.message || "Unable to send password reset email.");
         return;
       }
-      setClientMessage("Password reset link sent to your email address.");
+      setClientMessage(t.auth.msgResetSent);
     } catch {
       setClientError("Unable to send password reset email right now.");
     } finally {
@@ -149,7 +151,7 @@ export function SignInForm({ nextPath }: { nextPath: string }) {
   const phoneSection = (
     <div className="auth-form thrisus-auth-phone-form">
       <div className="auth-field">
-        <label htmlFor="signin-phone">Mobile Number (+91)</label>
+        <label htmlFor="signin-phone">{t.auth.mobileLabel}</label>
         <div className="thrisus-phone-input-group">
           <span className="thrisus-phone-prefix" aria-hidden="true">
             +91
@@ -182,7 +184,7 @@ export function SignInForm({ nextPath }: { nextPath: string }) {
         onClick={() => void handleSendPhoneOtp()}
         data-testid="signin-send-phone-otp"
       >
-        {otpPending ? "Sending OTP..." : "Send Phone OTP"}
+        {otpPending ? t.auth.sendingOtp : t.auth.sendPhoneOtp}
       </button>
     </div>
   );
@@ -192,7 +194,7 @@ export function SignInForm({ nextPath }: { nextPath: string }) {
       <input type="hidden" name="next" value={nextPath} />
 
       <div className="auth-field">
-        <label htmlFor="signin-email">Email</label>
+        <label htmlFor="signin-email">{t.auth.emailLabel}</label>
         <input
           id="signin-email"
           name="email"
@@ -208,14 +210,14 @@ export function SignInForm({ nextPath }: { nextPath: string }) {
 
       <div className="auth-field">
         <div className="thrisus-auth-label-row">
-          <label htmlFor="signin-password">Password</label>
+          <label htmlFor="signin-password">{t.auth.passwordLabel}</label>
           <button
             type="button"
             className="thrisus-auth-inline-link"
             onClick={handleForgotPassword}
             disabled={resetPending}
           >
-            {resetPending ? "Sending..." : "Forgot Password?"}
+            {resetPending ? t.auth.sending : t.auth.forgotPassword}
           </button>
         </div>
         <div className="thrisus-password-wrap">
@@ -230,7 +232,7 @@ export function SignInForm({ nextPath }: { nextPath: string }) {
           <button
             type="button"
             className="thrisus-password-toggle"
-            aria-label={showPassword ? "Hide password" : "Show password"}
+            aria-label={showPassword ? t.auth.hidePassword : t.auth.showPassword}
             aria-pressed={showPassword}
             onClick={() => setShowPassword((prev) => !prev)}
           >
@@ -251,7 +253,7 @@ export function SignInForm({ nextPath }: { nextPath: string }) {
           className="smoke-action-link auth-submit"
           disabled={pending}
         >
-          {pending ? "Signing in..." : "Sign in"}
+          {pending ? t.auth.signingIn : t.auth.signInBtn}
         </button>
 
         <button
@@ -261,7 +263,7 @@ export function SignInForm({ nextPath }: { nextPath: string }) {
           onClick={handleSendEmailOtp}
           data-testid="signin-send-email-otp"
         >
-          {otpPending ? "Sending OTP..." : "Sign in with Email OTP"}
+          {otpPending ? t.auth.sendingOtp : t.auth.signInEmailOtp}
         </button>
       </div>
     </form>
@@ -272,7 +274,7 @@ export function SignInForm({ nextPath }: { nextPath: string }) {
       <div
         className="thrisus-auth-switcher"
         role="tablist"
-        aria-label="Sign-in method"
+        aria-label={t.auth.signInMethodLabel}
       >
         <button
           type="button"
@@ -287,7 +289,7 @@ export function SignInForm({ nextPath }: { nextPath: string }) {
             setClientMessage(null);
           }}
         >
-          Phone OTP (+91)
+          {t.auth.phoneOtpTab}
         </button>
         <button
           type="button"
@@ -302,7 +304,7 @@ export function SignInForm({ nextPath }: { nextPath: string }) {
             setClientMessage(null);
           }}
         >
-          Email
+          {t.auth.emailTab}
         </button>
       </div>
 
@@ -322,7 +324,7 @@ export function SignInForm({ nextPath }: { nextPath: string }) {
         <>
           {phoneSection}
           <div className="thrisus-auth-divider" aria-hidden="true">
-            <span>or sign in with email</span>
+            <span>{t.auth.orSignInEmail}</span>
           </div>
           {emailSection}
         </>
@@ -330,16 +332,16 @@ export function SignInForm({ nextPath }: { nextPath: string }) {
         <>
           {emailSection}
           <div className="thrisus-auth-divider" aria-hidden="true">
-            <span>or use quick phone OTP</span>
+            <span>{t.auth.orUsePhoneOtp}</span>
           </div>
           {phoneSection}
         </>
       )}
 
       <p className="auth-switch">
-        New customer?{" "}
+        {t.auth.newCustomer}{" "}
         <Link href={`/auth/sign-up?next=${encodeURIComponent(nextPath)}`}>
-          Create an account
+          {t.auth.createAccountLink}
         </Link>
       </p>
     </div>

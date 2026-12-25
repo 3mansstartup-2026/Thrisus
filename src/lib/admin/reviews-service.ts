@@ -28,7 +28,7 @@ export interface AdminReviewItemDTO {
 
 const moderateReviewPayloadSchema = z
   .object({
-    moderationState: z.enum(["pending", "published", "rejected"]).optional(),
+    moderationState: z.enum(["pending", "published", "approved", "rejected"]).optional(),
     isFeatured: z.boolean().optional(),
     moderationNotes: z.string().trim().max(500).nullable().optional(),
   })
@@ -50,11 +50,24 @@ function getSafeAdminClient() {
   }
 }
 
+/**
+ * Maps DB moderation_state ('pending' | 'approved' | 'rejected') to the
+ * Admin Reviews UI state ('pending' | 'published' | 'rejected').
+ */
 function normalizeModerationState(value: string): ReviewModerationState {
-  if (value === "published" || value === "rejected" || value === "pending") {
-    return value;
+  if (value === "approved" || value === "published") {
+    return "published";
+  }
+  if (value === "rejected") {
+    return "rejected";
   }
   return "pending";
+}
+
+function toDbModerationState(
+  value: "pending" | "published" | "approved" | "rejected"
+): "pending" | "approved" | "rejected" {
+  return value === "published" || value === "approved" ? "approved" : value;
 }
 
 export async function listAdminReviewsForModeration(
@@ -160,7 +173,7 @@ export async function moderateAdminReview(
   };
 
   if (parsed.data.moderationState !== undefined) {
-    updatePayload.moderation_state = parsed.data.moderationState;
+    updatePayload.moderation_state = toDbModerationState(parsed.data.moderationState);
   }
   if (parsed.data.isFeatured !== undefined) {
     updatePayload.is_featured = parsed.data.isFeatured;
@@ -176,10 +189,19 @@ export async function moderateAdminReview(
     .select(
       "id, product_id, author_display_name, rating, title, body, verified_purchase, moderation_state, is_featured, moderation_notes, moderated_at, created_at"
     )
-    .single();
+    .maybeSingle();
 
-  if (error || !updated) {
-    throw new AdminCatalogError("NOT_FOUND", "Review not found or unable to update.");
+  if (error) {
+    if (error.code === "23514") {
+      throw new AdminCatalogError(
+        "VALIDATION_ERROR",
+        "Invalid review moderation status."
+      );
+    }
+    throw new AdminCatalogError("UNAVAILABLE", "Unable to update review right now.");
+  }
+  if (!updated) {
+    throw new AdminCatalogError("NOT_FOUND", "Review not found.");
   }
 
   await recordAdminAuditEvent({

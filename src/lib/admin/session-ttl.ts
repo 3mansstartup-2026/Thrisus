@@ -1,4 +1,4 @@
-export const ADMIN_SESSION_TTL_SECONDS = 28800;
+export const ADMIN_SESSION_TTL_SECONDS = 7200;
 export const ADMIN_SESSION_TTL_MS = ADMIN_SESSION_TTL_SECONDS * 1000;
 export const ADMIN_ACTIVITY_COOKIE_NAME = "thrisus_admin_last_active";
 
@@ -23,7 +23,7 @@ export function parseAdminActivityCookie(raw: string | undefined): number | null
 }
 
 /**
- * Returns true only when a recorded last-active timestamp is older than 8 hours.
+ * Returns true only when a recorded last-active timestamp is older than 120 minutes.
  * Future timestamps (e.g. local clock skew) do not trigger false idle expiry.
  */
 export function isAdminIdleExpired(

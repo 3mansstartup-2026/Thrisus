@@ -643,13 +643,44 @@ function mapRpcOrderError(message: string, code?: string): OrderServiceError {
       400
     );
   }
+  if (message.includes("PROMO_PREPAID_ONLY")) {
+    return new OrderServiceError(
+      "PROMO_INACTIVE",
+      "This coupon is valid on Prepaid UPI/Card orders only.",
+      400
+    );
+  }
+  if (message.includes("PROMO_FIRST_ORDER_ONLY")) {
+    return new OrderServiceError(
+      "PROMO_INACTIVE",
+      "This coupon is valid for your first order only.",
+      400
+    );
+  }
+  if (message.includes("PROMO_NOT_STARTED")) {
+    return new OrderServiceError(
+      "PROMO_INACTIVE",
+      "This promotion code is not active yet.",
+      400
+    );
+  }
+  if (message.includes("MIN_ORDER_NOT_MET")) {
+    return new OrderServiceError(
+      "PROMO_INACTIVE",
+      "Your cart subtotal does not meet the minimum order value for this coupon.",
+      400
+    );
+  }
+  if (message.includes("PROMO_CAP_REACHED") || message.includes("PROMO_USER_LIMIT_REACHED")) {
+    return new OrderServiceError(
+      "PROMO_CAP_REACHED",
+      "This promotion code has reached its usage limit.",
+      400
+    );
+  }
   if (
     message.includes("PROMO_EXPIRED") ||
     message.includes("PROMO_INACTIVE") ||
-    message.includes("PROMO_NOT_STARTED") ||
-    message.includes("PROMO_CAP_REACHED") ||
-    message.includes("PROMO_USER_LIMIT_REACHED") ||
-    message.includes("MIN_ORDER_NOT_MET") ||
     message.includes("PROMO_NOT_FOUND")
   ) {
     return new OrderServiceError(

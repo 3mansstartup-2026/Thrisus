@@ -1,4 +1,7 @@
+"use client";
+
 import type { ReactNode } from "react";
+import { useLanguage } from "@/components/layout/LanguageContext";
 import { BrandLogo } from "@/components/ui/BrandLogo";
 import {
   BagIcon,
@@ -7,6 +10,7 @@ import {
 } from "@/components/ui/icons";
 
 export interface RoyalAuthShellProps {
+  variant?: "signIn" | "signUp";
   eyebrow: string;
   headingId: string;
   heading: string;
@@ -15,29 +19,12 @@ export interface RoyalAuthShellProps {
   children: ReactNode;
 }
 
-const MEMBER_PRIVILEGES = [
-  {
-    title: "Saved Wishlist",
-    description: "Curate bridal sets & chokers across devices.",
-    icon: "heart" as const,
-  },
-  {
-    title: "Live Order Tracking",
-    description: "Follow dispatch & velvet-box delivery updates.",
-    icon: "bag" as const,
-  },
-  {
-    title: "Faster Checkout",
-    description: "Reuse verified addresses in one tap.",
-    icon: "shield" as const,
-  },
-];
-
 /**
  * Shared Deep Royal Velvet Plum hero crest banner, overlapping card, and
  * 3-item Member Privileges strip for customer sign-in and sign-up routes.
  */
 export function RoyalAuthShell({
+  variant,
   eyebrow,
   headingId,
   heading,
@@ -45,17 +32,57 @@ export function RoyalAuthShell({
   lead,
   children,
 }: RoyalAuthShellProps) {
+  const { t } = useLanguage();
+
+  const resolvedEyebrow = variant ? t.auth.memberAccess : eyebrow;
+  const resolvedHeading =
+    variant === "signIn"
+      ? t.auth.signInHeading
+      : variant === "signUp"
+      ? t.auth.signUpHeading
+      : heading;
+  const resolvedBadge =
+    variant === "signIn"
+      ? t.auth.signInBadge
+      : variant === "signUp"
+      ? t.auth.signUpBadge
+      : badge;
+  const resolvedLead =
+    variant === "signIn"
+      ? t.auth.signInLead
+      : variant === "signUp"
+      ? t.auth.signUpLead
+      : lead;
+
+  const memberPrivileges = [
+    {
+      title: t.auth.privilegeWishlistTitle,
+      description: t.auth.privilegeWishlistDesc,
+      icon: "heart" as const,
+    },
+    {
+      title: t.auth.privilegeTrackingTitle,
+      description: t.auth.privilegeTrackingDesc,
+      icon: "bag" as const,
+    },
+    {
+      title: t.auth.privilegeCheckoutTitle,
+      description: t.auth.privilegeCheckoutDesc,
+      icon: "shield" as const,
+    },
+  ];
+
   return (
     <div className="thrisus-account-page thrisus-auth-shell">
       <div className="thrisus-auth-hero">
         <div className="thrisus-auth-hero__logo-wrap">
           <BrandLogo variant="full" surface="dark" priority />
         </div>
-        <p className="thrisus-auth-hero__eyebrow">{eyebrow}</p>
+        <p className="thrisus-auth-hero__eyebrow">{resolvedEyebrow}</p>
         <h1 id={headingId} className="thrisus-auth-hero__title">
-          {heading}
+          {resolvedHeading}
         </h1>
-        <p className="thrisus-auth-hero__lead">{lead}</p>
+        <p className="thrisus-auth-hero__lead">{resolvedLead}</p>
       </div>
 
       <section
@@ -63,7 +90,7 @@ export function RoyalAuthShell({
         aria-labelledby={headingId}
       >
         <div className="thrisus-auth-card__badge-row">
-          <span className="smoke-badge">{badge}</span>
+          <span className="smoke-badge">{resolvedBadge}</span>
         </div>
         {children}
       </section>
@@ -72,8 +99,8 @@ export function RoyalAuthShell({
         className="thrisus-auth-privileges"
         aria-label="Member privileges"
       >
-        {MEMBER_PRIVILEGES.map((item) => (
-          <div key={item.title} className="thrisus-auth-privilege">
+        {memberPrivileges.map((item) => (
+          <div key={item.icon} className="thrisus-auth-privilege">
             <span className="thrisus-auth-privilege__icon" aria-hidden="true">
               {item.icon === "heart" ? (
                 <HeartIcon width={17} height={17} />

@@ -17,10 +17,10 @@ import {
 
 const ROOT_DIR = process.cwd();
 
-describe("Admin 8-hour session TTL, stock 42702 fix, and perf regressions", () => {
-  it("enforces an 8-hour (28800s) admin idle TTL and handles clock skew safely", () => {
-    expect(ADMIN_SESSION_TTL_SECONDS).toBe(28800);
-    expect(ADMIN_SESSION_TTL_MS).toBe(28_800_000);
+describe("Admin 120-minute session TTL, stock 42702 fix, and perf regressions", () => {
+  it("enforces a 120-minute (7200s) admin idle TTL and handles clock skew safely", () => {
+    expect(ADMIN_SESSION_TTL_SECONDS).toBe(7200);
+    expect(ADMIN_SESSION_TTL_MS).toBe(7_200_000);
 
     const now = 1_800_000_000_000;
     // Missing or malformed activity cookie must not falsely expire session
@@ -28,9 +28,9 @@ describe("Admin 8-hour session TTL, stock 42702 fix, and perf regressions", () =
     expect(isAdminIdleExpired(parseAdminActivityCookie(undefined), now)).toBe(false);
     expect(isAdminIdleExpired(parseAdminActivityCookie("malformed"), now)).toBe(false);
 
-    // 7h59m is still valid; >8h triggers idle expiry
-    expect(isAdminIdleExpired(now - (28_800_000 - 60_000), now)).toBe(false);
-    expect(isAdminIdleExpired(now - (28_800_000 + 1_000), now)).toBe(true);
+    // 119m is still valid; >120m triggers idle expiry
+    expect(isAdminIdleExpired(now - (7_200_000 - 60_000), now)).toBe(false);
+    expect(isAdminIdleExpired(now - (7_200_000 + 1_000), now)).toBe(true);
     // Future timestamp (clock skew) must not trigger false idle expiry
     expect(isAdminIdleExpired(now + 60_000, now)).toBe(false);
 
@@ -45,7 +45,7 @@ describe("Admin 8-hour session TTL, stock 42702 fix, and perf regressions", () =
       sameSite: "lax",
       path: "/",
       secure: false,
-      maxAge: 28800,
+      maxAge: 7200,
     });
 
     const httpsHeaders = new Headers({ "x-forwarded-proto": "https" });
