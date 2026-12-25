@@ -242,6 +242,7 @@ export interface StorefrontTranslation {
     errEnterEmailReset: string;
     errNotConfigured: string;
     errOtpLength: string;
+    errEmailAlreadyExists: string;
     msgResetSent: string;
     msgOtpResent: string;
   };
@@ -426,6 +427,8 @@ const EN_AUTH: StorefrontTranslation["auth"] = {
   errEnterEmailReset: "Enter your email address above to receive a password reset link.",
   errNotConfigured: "Authentication service is not configured in this environment.",
   errOtpLength: "Please enter all 6 digits of your verification code.",
+  errEmailAlreadyExists:
+    "An account with this email already exists and is verified. Please sign in instead, or use Forgot Password to reset your password.",
   msgResetSent: "Password reset link sent to your email address.",
   msgOtpResent: "A fresh verification code / link email has been sent.",
 };
@@ -496,6 +499,8 @@ const TA_AUTH: StorefrontTranslation["auth"] = {
   errEnterEmailReset: "கடவுச்சொல் மீட்பு இணைப்பைப் பெற மேலே மின்னஞ்சல் முகவரியை உள்ளிடவும்.",
   errNotConfigured: "இந்த சூழலில் அங்கீகார சேவை கட்டமைக்கப்படவில்லை.",
   errOtpLength: "சரிபார்ப்பு குறியீட்டின் 6 இலக்கங்களையும் உள்ளிடவும்.",
+  errEmailAlreadyExists:
+    "இந்த மின்னஞ்சலில் ஏற்கனவே சரிபார்க்கப்பட்ட கணக்கு உள்ளது. தயவுசெய்து உள்நுழையவும் அல்லது கடவுச்சொல் மறந்ததா என்பதைப் பயன்படுத்தவும்.",
   msgResetSent: "கடவுச்சொல் மீட்பு இணைப்பு உங்கள் மின்னஞ்சலுக்கு அனுப்பப்பட்டது.",
   msgOtpResent: "புதிய சரிபார்ப்பு குறியீடு / இணைப்பு மின்னஞ்சல் அனுப்பப்பட்டது.",
 };

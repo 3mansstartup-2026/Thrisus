@@ -129,6 +129,16 @@ export function SignUpForm({ nextPath }: { nextPath: string }) {
         return;
       }
 
+      // Supabase returns empty identities (error: null, session: null) without sending
+      // any email when signing up with an already-registered, confirmed account.
+      if (
+        Array.isArray(result.data.user?.identities) &&
+        result.data.user.identities.length === 0
+      ) {
+        setError(t.auth.errEmailAlreadyExists);
+        return;
+      }
+
       setOtpState({
         channel: verifyChannel,
         target: verifyChannel === "phone" ? fullPhone : trimmedEmail,

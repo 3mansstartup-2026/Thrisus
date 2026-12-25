@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
 import { hasPublicSupabaseEnv } from "@/lib/env.public";
+import { logStructuredEvent } from "@/lib/observability/logger";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type { ProfileRow, StaffRole } from "@/types/database.types";
 import { isStaffRoleAuthorized, resolveActiveStaffRole } from "./rbac";
@@ -35,12 +36,45 @@ export const getCurrentSessionContext = cache(
     }
 
     const supabase = await createSupabaseServerClient();
-    const {
-      data: { user },
-      error,
-    } = await supabase.auth.getUser();
+    let user: User | null = null;
+    let authError: { name?: string; status?: number; message?: string } | null = null;
 
-    if (error || !user) {
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      try {
+        const res = await supabase.auth.getUser();
+        user = res.data.user ?? null;
+        authError = res.error ?? null;
+      } catch (err) {
+        authError = {
+          name: err instanceof Error ? err.name : "FetchError",
+          message: err instanceof Error ? err.message : "network_error",
+        };
+      }
+      if (user) break;
+      const isTransient =
+        !authError?.status || authError.status >= 500 || authError.status === 0;
+      if (!isTransient || attempt === 1) break;
+    }
+
+    if (authError || !user) {
+      const safeCode =
+        !authError?.status || authError.status >= 500
+          ? "AUTH_UPSTREAM_ERROR"
+          : authError.status === 401 || authError.status === 403
+          ? "AUTH_TOKEN_REJECTED"
+          : "AUTH_NO_USER";
+      logStructuredEvent({
+        level: "warn",
+        event: "auth.session_lookup_failed",
+        route: "session",
+        provider: "supabase",
+        status: authError?.status ?? null,
+        safeErrorCode: safeCode,
+        meta: {
+          errorName: authError?.name ?? null,
+          hasSessionCookie,
+        },
+      });
       return null;
     }
 
