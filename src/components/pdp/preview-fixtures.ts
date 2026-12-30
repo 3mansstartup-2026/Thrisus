@@ -32,7 +32,6 @@ export const PREVIEW_PRODUCT_DETAILS: Record<string, PublicProductDetailDTO> = {
       "Wipe gently with a soft dry cloth after wear and store in a closed pouch away from moisture.",
     weightGrams: 85,
     dimensionsText: "Length: 42 cm adjustable dori cord",
-    cutoutImageUrl: "/images/thrisus/cutouts/cutout-haram-set.png",
     images: [],
     variants: [
       {
@@ -69,7 +68,6 @@ export const PREVIEW_PRODUCT_DETAILS: Record<string, PublicProductDetailDTO> = {
       "Keep away from perfume and water; store flat in a lined keepsake box.",
     weightGrams: 120,
     dimensionsText: "Choker width: 4.5 cm; adjustable dori fit",
-    cutoutImageUrl: "/images/thrisus/cutouts/cutout-bridal-choker.png",
     images: [],
     variants: [
       {
@@ -104,7 +102,6 @@ export const PREVIEW_PRODUCT_DETAILS: Record<string, PublicProductDetailDTO> = {
     careInstructions: "Store in an individual zip pouch after each wear.",
     weightGrams: 24.5,
     dimensionsText: "Drop length: 5 cm; push-back post closure",
-    cutoutImageUrl: "/images/thrisus/cutouts/cutout-jhumka-pair.png",
     images: [],
     variants: [
       {
@@ -139,7 +136,6 @@ export const PREVIEW_PRODUCT_DETAILS: Record<string, PublicProductDetailDTO> = {
     careInstructions: "Avoid direct water contact; wipe dry before storing.",
     weightGrams: 56,
     dimensionsText: "Available in 2-4 and 2-6 bangle sizes",
-    cutoutImageUrl: "/images/thrisus/cutouts/cutout-kundan-bangles.png",
     images: [],
     variants: [
       {
