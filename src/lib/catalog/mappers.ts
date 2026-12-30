@@ -10,7 +10,7 @@ import type {
   PublicProductImageDTO,
   PublicProductVariantDTO,
 } from "./types.ts";
-import { partitionProductImages } from "./cutout-contract.ts";
+import { filterStorefrontGalleryImages } from "./cutout-contract.ts";
 
 export interface RawCategoryRow {
   id: string;
@@ -124,7 +124,7 @@ export function mapProductToCardDTO(params: {
   variants: readonly RawProductVariantRow[];
   availabilityByVariantId: ReadonlyMap<string, boolean>;
 }): PublicProductCardDTO {
-  const { galleryImages } = partitionProductImages(
+  const galleryImages = filterStorefrontGalleryImages(
     params.images.map(mapImageRowToDTO)
   );
   const mappedVariants = mapVariantRowsToDTO(
@@ -162,7 +162,7 @@ export function mapProductToDetailDTO(params: {
   const sortedImages = [...params.images]
     .map(mapImageRowToDTO)
     .sort((a, b) => a.sortOrder - b.sortOrder);
-  const { galleryImages, cutoutImage } = partitionProductImages(sortedImages);
+  const galleryImages = filterStorefrontGalleryImages(sortedImages);
   const mappedVariants = mapVariantRowsToDTO(
     params.variants,
     params.product.price_paise,
@@ -177,7 +177,6 @@ export function mapProductToDetailDTO(params: {
     careInstructions: params.product.care_instructions,
     weightGrams: params.product.weight_grams,
     dimensionsText: params.product.dimensions_text,
-    cutoutImageUrl: cutoutImage?.url ?? null,
     images: galleryImages,
     variants: mappedVariants,
   };

@@ -5,10 +5,9 @@ import {
   clampPinchScale,
   clampZoomPan,
   computeFocalZoomPan,
-  extractTransparentJewelryCutoutFromPixels,
-} from "../../src/lib/catalog/jewelry-cutout";
+} from "../../src/lib/catalog/media-gallery-zoom";
 
-describe("PDP draggable zoom, pinch, swipeable video & jewelry cutout", () => {
+describe("PDP draggable zoom, pinch & swipeable video", () => {
   it("clamps zoomed pan offsets to image bounds and pinch scale between 1x and 4x", () => {
     expect(clampPinchScale(0.5)).toBe(1);
     expect(clampPinchScale(2.47)).toBe(2.47);
@@ -55,28 +54,5 @@ describe("PDP draggable zoom, pinch, swipeable video & jewelry cutout", () => {
   it("clamps desktop hover lens coordinates cleanly between 0% and 100%", () => {
     expect(clampHoverCoords(-12.4, 108.9)).toEqual({ xPct: 0, yPct: 100 });
     expect(clampHoverCoords(42.36, 61.84)).toEqual({ xPct: 42.4, yPct: 61.8 });
-  });
-
-  it("keys edge-connected studio backdrop pixels to transparent while preserving interior gold jewelry", () => {
-    const width = 5;
-    const height = 5;
-    const rgba = new Uint8ClampedArray(width * height * 4);
-
-    for (let i = 0; i < width * height; i++) {
-      rgba[i * 4] = 242;
-      rgba[i * 4 + 1] = 234;
-      rgba[i * 4 + 2] = 223;
-      rgba[i * 4 + 3] = 255;
-    }
-
-    const centerIdx = (2 * width + 2) * 4;
-    rgba[centerIdx] = 184;
-    rgba[centerIdx + 1] = 134;
-    rgba[centerIdx + 2] = 11;
-    rgba[centerIdx + 3] = 255;
-
-    const keyed = extractTransparentJewelryCutoutFromPixels(rgba, width, height);
-    expect(keyed[3]).toBe(0);
-    expect(keyed[centerIdx + 3]).toBe(255);
   });
 });

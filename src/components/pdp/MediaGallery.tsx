@@ -8,7 +8,6 @@ import {
   type ReactZoomPanPinchRef,
 } from "react-zoom-pan-pinch";
 import { useDialogFocusTrap } from "@/components/layout/useDialogFocusTrap";
-import { VirtualTryOnModal } from "@/components/pdp/VirtualTryOnModal";
 import { IconButton } from "@/components/ui/IconButton";
 import { CloseIcon } from "@/components/ui/icons";
 import { resolvePdpFallbackSlides } from "@/lib/catalog/fallback-media";
@@ -16,7 +15,7 @@ import {
   buildGallerySlides,
   clampHoverCoords,
   type UnifiedGallerySlide,
-} from "@/lib/catalog/jewelry-cutout";
+} from "@/lib/catalog/media-gallery-zoom";
 import type { PublicProductImageDTO } from "@/lib/catalog/types";
 
 export interface MediaGalleryProps {
@@ -27,10 +26,6 @@ export interface MediaGalleryProps {
   images: readonly PublicProductImageDTO[];
   badgeText: string | null;
   sparkleVideoUrl?: string | null;
-  cutoutImageUrl?: string | null;
-  pricePaise?: number | null;
-  inStock?: boolean;
-  onAddToBag?: () => void;
 }
 
 /**
@@ -48,10 +43,6 @@ export function MediaGallery({
   images,
   badgeText,
   sparkleVideoUrl = null,
-  cutoutImageUrl = null,
-  pricePaise = null,
-  inStock = true,
-  onAddToBag,
 }: MediaGalleryProps) {
   const trackRef = useRef<HTMLDivElement>(null);
   const zoomDialogRef = useRef<HTMLDivElement>(null);
@@ -63,7 +54,6 @@ export function MediaGallery({
   const [activeIndex, setActiveIndex] = useState(0);
   const [failedIds, setFailedIds] = useState<Record<string, boolean>>({});
   const [isZoomOpen, setIsZoomOpen] = useState(false);
-  const [tryOnOpen, setTryOnOpen] = useState(false);
   const [reelPlaying, setReelPlaying] = useState(true);
   const [inlineScales, setInlineScales] = useState<Record<number, number>>({});
   const [modalScale, setModalScale] = useState(1);
@@ -147,7 +137,6 @@ export function MediaGallery({
     return fallbackSlides[index % fallbackSlides.length]!.url;
   };
 
-  const primaryPhotoUrl = resolveSlideUrl(slides[0]!, 0);
   const activeModalUrl = resolveSlideUrl(activeSlide, activeIndex);
 
   const handleViewportMouseMove = (event: ReactMouseEvent<HTMLDivElement>) => {
@@ -318,20 +307,6 @@ export function MediaGallery({
         ) : null}
 
         <div className="thrisus-pdp-gallery__overlays">
-          <button
-            type="button"
-            className="thrisus-pdp-gallery__pill-btn thrisus-pdp-gallery__pill-btn--tryon"
-            onClick={() => {
-              if (document.activeElement instanceof HTMLElement) {
-                returnTriggerRef.current = document.activeElement;
-              }
-              setTryOnOpen(true);
-            }}
-            data-testid="pdp-virtual-tryon-trigger"
-          >
-            ✨ Try On
-          </button>
-
           {activeSlide.kind !== "video" ? (
             <button
               type="button"
@@ -553,25 +528,6 @@ export function MediaGallery({
           </div>
         </div>
       ) : null}
-
-      <VirtualTryOnModal
-        open={tryOnOpen}
-        onClose={() => {
-          setTryOnOpen(false);
-          const trigger = returnTriggerRef.current;
-          returnTriggerRef.current = null;
-          if (trigger && trigger.isConnected) {
-            requestAnimationFrame(() => trigger.focus());
-          }
-        }}
-        productTitle={title}
-        productImageUrl={primaryPhotoUrl}
-        cutoutImageUrl={cutoutImageUrl}
-        categorySlug={categorySlug}
-        pricePaise={pricePaise}
-        inStock={inStock}
-        onAddToBag={onAddToBag}
-      />
     </section>
   );
 }
