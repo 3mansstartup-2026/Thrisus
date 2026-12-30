@@ -64,14 +64,22 @@ for (const vp of VIEWPORTS) {
 
     await page.goto("/auth/sign-in");
     const main = page.locator("main");
-    await expect(main.getByLabel("Email", { exact: true })).toHaveAttribute(
-      "autocomplete",
-      "email"
-    );
+    await expect(
+      main.getByLabel("Email Address", { exact: true })
+    ).toHaveAttribute("autocomplete", "email");
     await expect(main.getByLabel("Password", { exact: true })).toHaveAttribute(
       "autocomplete",
       "current-password"
     );
+
+    await page.goto("/auth/sign-up");
+    const signUpMain = page.locator("main");
+    await expect(
+      signUpMain.getByLabel("Email Address", { exact: true })
+    ).toHaveAttribute("autocomplete", "email");
+    await expect(
+      signUpMain.getByLabel("Password", { exact: true })
+    ).toHaveAttribute("autocomplete", "new-password");
 
     const overflowSignIn = await page.evaluate(() => ({
       scrollWidth: document.documentElement.scrollWidth,
@@ -121,7 +129,7 @@ test("live customer account, address CRUD, orders shell, wishlist, and logout fl
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/auth/sign-in?next=%2Faccount%2Faddresses");
   const main = page.locator("main");
-  await main.getByLabel("Email", { exact: true }).fill(email);
+  await main.getByLabel("Email Address", { exact: true }).fill(email);
   await main.getByLabel("Password", { exact: true }).fill(password);
   await main.getByRole("button", { name: "Sign in" }).click();
 
