@@ -6,7 +6,6 @@ import CartLoading from "@/app/cart/loading";
 import { formatInrFromPaise } from "@/components/catalog/formatters";
 import { useLanguage } from "@/components/layout/LanguageContext";
 import { Button } from "@/components/ui/Button";
-import { FREE_SHIPPING_THRESHOLD_PAISE } from "@/lib/checkout/pricing";
 import type { CartDTO } from "@/lib/checkout/types";
 
 export interface CartViewProps {
@@ -143,11 +142,6 @@ export function CartView({ initialCart }: CartViewProps) {
     }
   };
 
-  const remainingForFreeShipping = Math.max(
-    0,
-    FREE_SHIPPING_THRESHOLD_PAISE - cart.subtotalPaise
-  );
-
   if (!isHydrated) {
     return <CartLoading />;
   }
@@ -166,10 +160,6 @@ export function CartView({ initialCart }: CartViewProps) {
             ? t.cart.previewBag
             : t.cart.guestBag}
         </span>
-      </div>
-
-      <div className="thrisus-cart-gift-ribbon" role="note">
-        <span>{t.cart.velvetRibbon}</span>
       </div>
 
       <ol className="thrisus-checkout-progress" aria-label="Checkout steps">
@@ -373,9 +363,7 @@ export function CartView({ initialCart }: CartViewProps) {
               <div className="thrisus-checkout-line">
                 <dt>{t.cart.shippingEstimate}</dt>
                 <dd>
-                  {remainingForFreeShipping === 0
-                    ? t.cart.freeShippingUnlocked
-                    : `₹99 below ₹1,499 (+${formatInrFromPaise(remainingForFreeShipping)})`}
+                  Shipping calculated at checkout
                 </dd>
               </div>
               <div className="thrisus-checkout-line">

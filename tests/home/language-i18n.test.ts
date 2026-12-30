@@ -28,7 +28,7 @@ describe("Storefront multi-language selector contracts", () => {
     expect(isSupportedLanguage("hi")).toBe(true);
     expect(isSupportedLanguage("fr")).toBe(false);
     expect(getLanguageOption("ta").nativeLabel).toBe("தமிழ்");
-    expect(getTranslation("hi").announcement.text).toContain("निःशुल्क शिपिंग");
+    expect(getTranslation("hi").announcement.text).toContain("शिपरॉकेट डिलीवरी");
     expect(getTranslation("te").modal.apply).toBe("వర్తింపజేయి");
     expect(getTranslation("ml").hero.pill).toBe("ഉത്സവ ശേഖരം");
   });

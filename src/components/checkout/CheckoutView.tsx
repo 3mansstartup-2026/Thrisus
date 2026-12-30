@@ -13,7 +13,6 @@ import {
   checkoutAddressSchema,
   COD_HANDLING_FEE_PAISE,
 } from "@/lib/checkout/pricing";
-import { computeVelvetBoxProgress } from "@/lib/checkout/velvet-box";
 import type {
   CartDTO,
   CheckoutQuoteDTO,
@@ -609,8 +608,6 @@ export function CheckoutView({
     );
   }
 
-  const velvetProgress = computeVelvetBoxProgress(cart.subtotalPaise);
-
   return (
     <div className="thrisus-checkout-page thrisus-checkout-wizard">
       <div className="thrisus-checkout-wizard__header">
@@ -704,32 +701,6 @@ export function CheckoutView({
       {/* STEP 1: Bag & Royal Offers */}
       {activeStep === 1 ? (
         <section className="thrisus-checkout-step-stack" aria-label="Bag and Royal Offers">
-          <div
-            className="thrisus-checkout-velvet-card"
-            data-testid="checkout-velvet-progress"
-          >
-            <div className="thrisus-checkout-velvet-card__head">
-              <strong>
-                {velvetProgress.unlocked
-                  ? "Complimentary Royal Velvet Jewellery Box unlocked!"
-                  : `Add ${formatInrFromPaise(velvetProgress.remainingPaise)} more for a Complimentary Royal Velvet Jewellery Box`}
-              </strong>
-              <span className="thrisus-tabular">{velvetProgress.percent}%</span>
-            </div>
-            <div
-              className="thrisus-velvet-progress__track"
-              role="progressbar"
-              aria-valuenow={velvetProgress.percent}
-              aria-valuemin={0}
-              aria-valuemax={100}
-            >
-              <div
-                className="thrisus-velvet-progress__fill"
-                style={{ width: `${velvetProgress.percent}%` }}
-              />
-            </div>
-          </div>
-
           <section className="auth-card" data-testid="checkout-bag-summary">
             <div className="thrisus-account-card__head" style={{ marginBottom: "0.75rem" }}>
               <h2 style={{ margin: 0 }}>Your Royal Bag ({cart.totalQuantity})</h2>

@@ -33,8 +33,11 @@ for (const vp of VIEWPORTS) {
       await expect(page.locator("footer")).toHaveCount(1);
       await expect(page.locator('a[href^="/admin"]')).toHaveCount(0);
       await expect(
-        page.getByText(/Draft Storefront Notice — Pending Client Sign-Off/i)
+        page.getByText(/grievance@thrishusornament\.com/i).first()
       ).toBeVisible();
+      await expect(page.locator("main#main-content")).not.toContainText(
+        /Draft Storefront Notice|\[[A-Z_ ]+\]/
+      );
       await assertNoOverflow(page, `${link.href} (${vp.name})`);
     }
   });

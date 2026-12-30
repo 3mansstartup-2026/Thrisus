@@ -43,10 +43,11 @@ export const FOOTER_SHOP_LINKS: readonly NavLinkItem[] = [
 ] as const;
 
 export const FOOTER_CARE_LINKS: readonly NavLinkItem[] = [
-  { label: "Shipping Policy", href: "/policies/shipping" },
-  { label: "Returns & Exchanges", href: "/policies/returns" },
-  { label: "Jewelry Care Guide", href: "/policies/care" },
+  { label: "Shipping & Delivery Policy", href: "/policies/shipping" },
+  { label: "Return, Refund & Cancellation", href: "/policies/returns" },
+  { label: "Replacement & Exchange", href: "/policies/replacement-exchange" },
   { label: "Privacy Policy", href: "/policies/privacy" },
-  { label: "Terms of Use", href: "/policies/terms" },
-  { label: "Contact Support", href: "/contact" },
+  { label: "Terms & Conditions", href: "/policies/terms" },
+  { label: "Jewelry Care Guide", href: "/policies/care" },
+  { label: "Contact & Grievance Support", href: "/contact" },
 ] as const;
