@@ -43,10 +43,10 @@ const PROMISE_PILLARS: readonly PromisePillar[] = [
     ),
   },
   {
-    id: "velvet-keepsake",
-    title: "Velvet Keepsake Pack",
+    id: "protective-packaging",
+    title: "Protective Packaging",
     description:
-      "Protective cushioned storage paired with clear dry-cloth care notes for every order.",
+      "Cushioned protective packaging paired with clear dry-cloth care notes for every order.",
     icon: (
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true">
         <rect x="3" y="8" width="18" height="12" rx="2" />

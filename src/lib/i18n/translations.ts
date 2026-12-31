@@ -275,7 +275,7 @@ const EN_CART: StorefrontTranslation["cart"] = {
   accountBag: "Account Bag",
   previewBag: "Preview Bag",
   guestBag: "Guest Bag",
-  velvetRibbon: "Complimentary handcrafted royal velvet chest included",
+  velvetRibbon: "Protective cushioned packaging included with every order",
   stepBag: "1. Bag",
   stepDelivery: "2. Delivery & Quote",
   stepPayment: "3. Payment & Order",
@@ -297,7 +297,7 @@ const EN_CART: StorefrontTranslation["cart"] = {
   usePromo: "Use",
   subtotal: "Item Subtotal",
   shippingEstimate: "Shipping Estimate",
-  freeShippingUnlocked: "Free shipping unlocked",
+  freeShippingUnlocked: "Shipping calculated at checkout",
   taxes: "Taxes",
   taxesInclusive: "Inclusive of all taxes",
   estimatedPayable: "Estimated Payable",
@@ -317,7 +317,7 @@ const EN_CHECKOUT: StorefrontTranslation["checkout"] = {
   stepBag: "Bag",
   stepDelivery: "Delivery",
   stepPayment: "Payment",
-  velvetUnlocked: "Complimentary Royal Velvet Jewellery Box unlocked!",
+  velvetUnlocked: "Protective cushioned packaging included!",
   applyCoupon: "Apply Coupon / Privilege",
   promoCodeOptional: "Promo code (optional)",
   estimatedSubtotal: "Estimated Subtotal",
@@ -532,7 +532,7 @@ const TA_CART: StorefrontTranslation["cart"] = {
   accountBag: "கணக்குப் பை",
   previewBag: "முன்னோட்டப் பை",
   guestBag: "விருந்தினர் பை",
-  velvetRibbon: "இலவச அரச வெல்வெட் நகைப்பெட்டி இணைக்கப்பட்டுள்ளது",
+  velvetRibbon: "அனைத்து ஆர்டர்களுக்கும் பாதுகாப்பான பேக்கேஜிங் இணைக்கப்பட்டுள்ளது",
   stepBag: "1. பை",
   stepDelivery: "2. டெலிவரி & விலை",
   stepPayment: "3. கட்டணம் & ஆர்டர்",
@@ -554,7 +554,7 @@ const TA_CART: StorefrontTranslation["cart"] = {
   usePromo: "பயன்படுத்து",
   subtotal: "பொருட்கள் கூட்டுத்தொகை",
   shippingEstimate: "டெலிவரி கட்டணம்",
-  freeShippingUnlocked: "இலவச டெலிவரி கிடைத்தது",
+  freeShippingUnlocked: "செக் அவுட்டில் டெலிவரி கட்டணம் கணக்கிடப்படும்",
   taxes: "வரிகள்",
   taxesInclusive: "அனைத்து வரிகளும் அடங்கும்",
   estimatedPayable: "செலுத்த வேண்டிய மதிப்பீடு",
@@ -574,7 +574,7 @@ const TA_CHECKOUT: StorefrontTranslation["checkout"] = {
   stepBag: "பை",
   stepDelivery: "டெலிவரி",
   stepPayment: "கட்டணம்",
-  velvetUnlocked: "இலவச அரச வெல்வெட் நகைப்பெட்டி கிடைத்தது!",
+  velvetUnlocked: "பாதுகாப்பான பேக்கேஜிங் இணைக்கப்பட்டுள்ளது!",
   applyCoupon: "கூப்பன் / சலுகையைப் பயன்படுத்துக",
   promoCodeOptional: "புரோமோ குறியீடு (விருப்பத்திற்குரியது)",
   estimatedSubtotal: "மதிப்பிடப்பட்ட கூட்டுத்தொகை",
@@ -621,7 +621,7 @@ const TA_CHECKOUT: StorefrontTranslation["checkout"] = {
 const TRANSLATIONS: Record<SupportedLanguage, StorefrontTranslation> = {
   en: {
     announcement: {
-      text: "FREE SHIPPING ACROSS INDIA • HANDCRAFTED THRISHU’S ORNAMENTS",
+      text: "PAN-INDIA SHIPROCKET DELIVERY • HANDCRAFTED THRISHU’S ORNAMENTS",
       changeLanguageLabel: "Change language",
     },
     modal: {
@@ -651,10 +651,10 @@ const TRANSLATIONS: Record<SupportedLanguage, StorefrontTranslation> = {
       secondaryCta: "Explore Bridal",
     },
     trust: {
-      shipping: "Free Shipping",
+      shipping: "Pan-India Delivery",
       cod: "Cash On Delivery",
       returns: "Easy Returns",
-      velvetBox: "Royal Velvet Box",
+      velvetBox: "Protective Packaging",
     },
     footer: {
       vaultEyebrow: "Royal Vault",
@@ -677,7 +677,7 @@ const TRANSLATIONS: Record<SupportedLanguage, StorefrontTranslation> = {
   },
   ta: {
     announcement: {
-      text: "இந்தியா முழுவதும் இலவச டெலிவரி • திரிஷுஸ் ஆர்னமெண்ட்ஸ் கைவினை ஆபரணங்கள்",
+      text: "இந்தியா முழுவதும் ஷிப்ராக்கெட் டெலிவரி • திரிஷுஸ் ஆர்னமெண்ட்ஸ் கைவினை ஆபரணங்கள்",
       changeLanguageLabel: "மொழியை மாற்றவும்",
     },
     modal: {
@@ -707,10 +707,10 @@ const TRANSLATIONS: Record<SupportedLanguage, StorefrontTranslation> = {
       secondaryCta: "மணமகள் தொகுப்பு",
     },
     trust: {
-      shipping: "இலவச டெலிவரி",
+      shipping: "இந்தியா முழுவதும் டெலிவரி",
       cod: "பணம் செலுத்திப் பெறுக",
       returns: "எளிய திருப்பி அனுப்புதல்",
-      velvetBox: "அரச வெல்வெட் பெட்டி",
+      velvetBox: "பாதுகாப்பான பேக்கேஜிங்",
     },
     footer: {
       vaultEyebrow: "ராயல் வால்ட்",
@@ -733,7 +733,7 @@ const TRANSLATIONS: Record<SupportedLanguage, StorefrontTranslation> = {
   },
   hi: {
     announcement: {
-      text: "पूरे भारत में निःशुल्क शिपिंग • त्रिशुज़ ऑर्नामेंट्स हस्तनिर्मित आभूषण",
+      text: "पूरे भारत में शिपरॉकेट डिलीवरी • त्रिशुज़ ऑर्नामेंट्स हस्तनिर्मित आभूषण",
       changeLanguageLabel: "भाषा बदलें",
     },
     modal: {
@@ -763,10 +763,10 @@ const TRANSLATIONS: Record<SupportedLanguage, StorefrontTranslation> = {
       secondaryCta: "दुल्हन संग्रह देखें",
     },
     trust: {
-      shipping: "निःशुल्क शिपिंग",
+      shipping: "अखिल भारतीय डिलीवरी",
       cod: "कैश ऑन डिलीवरी",
       returns: "सरल वापसी",
-      velvetBox: "शाही मखमली बॉक्स",
+      velvetBox: "सुरक्षित पैकेजिंग",
     },
     footer: {
       vaultEyebrow: "रॉयल वॉल्ट",
@@ -789,7 +789,7 @@ const TRANSLATIONS: Record<SupportedLanguage, StorefrontTranslation> = {
   },
   te: {
     announcement: {
-      text: "భారతదేశం అంతటా ఉచిత షిప్పింగ్ • త్రిషుస్ ఆర్నమెంట్స్ హస్తకళా ఆభరణాలు",
+      text: "భారతదేశం అంతటా షిప్‌రాకెట్ డెలివరీ • త్రిషుస్ ఆర్నమెంట్స్ హస్తకళా ఆభరణాలు",
       changeLanguageLabel: "భాషను మార్చండి",
     },
     modal: {
@@ -819,10 +819,10 @@ const TRANSLATIONS: Record<SupportedLanguage, StorefrontTranslation> = {
       secondaryCta: "బ్రైడల్ కలెక్షన్",
     },
     trust: {
-      shipping: "ఉచిత షిప్పింగ్",
+      shipping: "భారతదేశం అంతటా డెలివరీ",
       cod: "క్యాష్ ఆన్ డెలివరీ",
       returns: "సులభ రిటర్న్స్",
-      velvetBox: "రాయల్ వెల్వెట్ బాక్స్",
+      velvetBox: "సురక్షిత ప్యాకేజింగ్",
     },
     footer: {
       vaultEyebrow: "రాయల్ వాల్ట్",
@@ -845,7 +845,7 @@ const TRANSLATIONS: Record<SupportedLanguage, StorefrontTranslation> = {
   },
   ml: {
     announcement: {
-      text: "ഇന്ത്യയിലുടനീളം സൗജന്യ ഷിപ്പിംഗ് • ത്രിഷൂസ് ഓർണമെന്റ്സ് കരകൗശല ആഭരണങ്ങൾ",
+      text: "ഇന്ത്യയിലുടനീളം ഷിപ്പ്‌റോക്കറ്റ് ഡെലിവറി • ത്രിഷൂസ് ഓർണമെന്റ്സ് കരകൗശല ആഭരണങ്ങൾ",
       changeLanguageLabel: "ഭാഷ മാറ്റുക",
     },
     modal: {
@@ -875,10 +875,10 @@ const TRANSLATIONS: Record<SupportedLanguage, StorefrontTranslation> = {
       secondaryCta: "ബ്രൈഡൽ ശേഖരം",
     },
     trust: {
-      shipping: "സൗജന്യ ഷിപ്പിംഗ്",
+      shipping: "ഇന്ത്യയിലുടനീളം ഡെലിവറി",
       cod: "ക്യാഷ് ഓൺ ഡെലിവറി",
       returns: "എളുപ്പമുള്ള റിട്ടേൺ",
-      velvetBox: "റോയൽ വെൽവെറ്റ് ബോക്സ്",
+      velvetBox: "സുരക്ഷിത പാക്കേജിംഗ്",
     },
     footer: {
       vaultEyebrow: "റോയൽ വോൾട്ട്",

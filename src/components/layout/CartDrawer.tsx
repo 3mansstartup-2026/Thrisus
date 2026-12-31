@@ -7,7 +7,6 @@ import { formatInrFromPaise } from "@/components/catalog/formatters";
 import { BagIcon, CloseIcon } from "@/components/ui/icons";
 import { resolveProductFallbackImage } from "@/lib/catalog/fallback-media";
 import type { CartDTO } from "@/lib/checkout/types";
-import { computeVelvetBoxProgress } from "@/lib/checkout/velvet-box";
 
 export interface CartDrawerProps {
   open: boolean;
@@ -128,7 +127,6 @@ export function CartDrawer({
   if (!open) return null;
 
   const subtotalPaise = cart?.subtotalPaise ?? 0;
-  const velvet = computeVelvetBoxProgress(subtotalPaise);
   const netTotalPaise = Math.max(0, subtotalPaise - appliedDiscountPaise);
 
   return (
@@ -158,25 +156,6 @@ export function CartDrawer({
             <CloseIcon width={18} height={18} />
           </button>
         </header>
-
-        {/* Complimentary Royal Velvet Jewellery Box Progress */}
-        <section
-          className="thrisus-velvet-progress"
-          aria-label="Complimentary Royal Velvet Jewellery Box progress"
-          data-testid="cart-drawer-velvet-progress"
-        >
-          <p className="thrisus-velvet-progress__text">
-            {velvet.unlocked
-              ? "Unlocked: Complimentary Royal Velvet Jewellery Box!"
-              : `Add ${formatInrFromPaise(velvet.remainingPaise)} more for a Complimentary Royal Velvet Jewellery Box`}
-          </p>
-          <div className="thrisus-velvet-progress__track" aria-hidden="true">
-            <div
-              className="thrisus-velvet-progress__fill"
-              style={{ width: `${velvet.percent}%` }}
-            />
-          </div>
-        </section>
 
         <div className="thrisus-cart-drawer__body">
           {loading && !cart ? (

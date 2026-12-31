@@ -80,7 +80,10 @@ describe("@smoke @security T4.4 release readiness contracts, footer integrity, a
       );
       const policy = getStorefrontPolicy(slug);
       assert.ok(policy);
-      assert.match(policy.approvalStatus, /Pending Client Sign-Off/i);
+      assert.match(policy.badgeLabel, /(Effective|Updated)/i);
+      if (slug !== "care") {
+        assert.equal(policy.indexable, true);
+      }
     }
 
     assert.equal(getStorefrontPolicy("non-existent-policy"), null);
@@ -89,7 +92,7 @@ describe("@smoke @security T4.4 release readiness contracts, footer integrity, a
       path.join(ROOT_DIR, "src", "app", "contact", "page.tsx"),
       "utf8"
     );
-    assert.match(contactSource, /index:\s*false/);
+    assert.match(contactSource, /index:\s*true/);
 
     const combinedText = [
       contactSource,
@@ -100,8 +103,7 @@ describe("@smoke @security T4.4 release readiness contracts, footer integrity, a
       ]),
     ].join("\n");
 
-    assert.doesNotMatch(combinedText, /\+91\d{8,}/);
-    assert.doesNotMatch(combinedText, /@thrisus\./i);
+    assert.doesNotMatch(combinedText, /Draft Storefront Notice|\[[A-Z_ ]+\]/);
     assert.doesNotMatch(combinedText, /22K|24K|BIS Hallmark|100% Gold/i);
   });
 
