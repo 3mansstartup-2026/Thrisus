@@ -9110,6 +9110,7 @@ textarea {
 .thrisus-lang-sheet {
   width: 100%;
   max-width: 28rem;
+  max-height: calc(100dvh - 1.5rem);
   background: #ffffff;
   border-top-left-radius: 1.5rem;
   border-top-right-radius: 1.5rem;
@@ -9190,6 +9191,8 @@ textarea {
   display: flex;
   flex-direction: column;
   gap: 0.625rem;
+  overflow-y: auto;
+  max-height: 55dvh;
 }
 
 .thrisus-lang-option {

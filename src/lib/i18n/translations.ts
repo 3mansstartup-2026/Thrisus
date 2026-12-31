@@ -1,4 +1,4 @@
-export type SupportedLanguage = "en" | "ta" | "hi" | "te" | "ml";
+export type SupportedLanguage = "en" | "ta" | "hi" | "te" | "ml" | "kn";
 
 export interface LanguageOption {
   code: SupportedLanguage;
@@ -20,6 +20,7 @@ export const LANGUAGE_OPTIONS: readonly LanguageOption[] = [
   { code: "hi", shortCode: "हि", nativeLabel: "हिन्दी", englishLabel: "Hindi" },
   { code: "te", shortCode: "తె", nativeLabel: "తెలుగు", englishLabel: "Telugu" },
   { code: "ml", shortCode: "മ", nativeLabel: "മലയാളം", englishLabel: "Malayalam" },
+  { code: "kn", shortCode: "ಕ", nativeLabel: "ಕನ್ನಡ", englishLabel: "Kannada" },
 ] as const;
 
 export interface StorefrontTranslation {
@@ -505,6 +506,191 @@ const TA_AUTH: StorefrontTranslation["auth"] = {
   msgOtpResent: "புதிய சரிபார்ப்பு குறியீடு / இணைப்பு மின்னஞ்சல் அனுப்பப்பட்டது.",
 };
 
+const KN_CATALOG: StorefrontTranslation["catalog"] = {
+  filters: "ಫಿಲ್ಟರ್‌ಗಳು",
+  sortLabel: "ಉತ್ಪನ್ನಗಳನ್ನು ವಿಂಗಡಿಸಿ",
+  creationSingular: "ವಿನ್ಯಾಸ",
+  creationPlural: "ವಿನ್ಯಾಸಗಳು",
+  buyNow: "ಈಗಲೇ ಖರೀದಿಸಿ",
+  opening: "ತೆರೆಯುತ್ತಿದೆ...",
+  addToBag: "ಬ್ಯಾಗ್‌ಗೆ ಸೇರಿಸಿ",
+  added: "ಸೇರಿಸಲಾಗಿದೆ ✓",
+  outOfStock: "ಸ್ಟಾಕ್ ಇಲ್ಲ",
+  off: "ರಿಯಾಯಿತಿ",
+  newBadge: "ಹೊಸದು",
+  limitedBadge: "ಸೀಮಿತ",
+  bestsellerBadge: "ಅತಿ ಹೆಚ್ಚು ಮಾರಾಟ",
+  sortFeatured: "ವಿಶೇಷ",
+  sortNewest: "ಹೊಸ ಆಗಮನಗಳು",
+  sortPriceAsc: "ಬೆಲೆ: ಕಡಿಮೆಯಿಂದ ಹೆಚ್ಚು",
+  sortPriceDesc: "ಬೆಲೆ: ಹೆಚ್ಚಿನಿಂದ ಕಡಿಮೆ",
+};
+
+const KN_CART: StorefrontTranslation["cart"] = {
+  title: "ನಿಮ್ಮ ಶಾಪಿಂಗ್ ಬ್ಯಾಗ್",
+  subtitle:
+    "ಸರ್ವರ್ ಪರಿಶೀಲಿಸಿದ ಬೆಲೆಗಳು ಮತ್ತು ಲಭ್ಯತೆ. ಚೆಕ್‌ಔಟ್ ಕೋಟ್ ದೃಢೀಕರಿಸುವವರೆಗೂ ಸ್ಟಾಕ್ ಕಾಯ್ದಿರಿಸಲಾಗುವುದಿಲ್ಲ.",
+  accountBag: "ಖಾತೆ ಬ್ಯಾಗ್",
+  previewBag: "ಪ್ರಿವ್ಯೂ ಬ್ಯಾಗ್",
+  guestBag: "ಅತಿಥಿ ಬ್ಯಾಗ್",
+  velvetRibbon: "ಉಚಿತ ಕರಕುಶಲ ರಾಯಲ್ ವೆಲ್ವೆಟ್ ಆಭರಣ ಪೆಟ್ಟಿಗೆ ಸೇರಿದೆ",
+  stepBag: "1. ಬ್ಯಾಗ್",
+  stepDelivery: "2. ಡೆಲಿವರಿ & ಕೋಟ್",
+  stepPayment: "3. ಪಾವತಿ & ಆರ್ಡರ್",
+  emptyTitle: "ನಿಮ್ಮ ಬ್ಯಾಗ್ ಖಾಲಿಯಾಗಿದೆ",
+  emptyDesc:
+    "ಬ್ರೈಡಲ್ ಚೋಕರ್‌ಗಳು, ಟೆಂಪಲ್ ಹಾರಗಳು, ಬಳೆಗಳು ಮತ್ತು ಹಬ್ಬದ ಕಿವಿಯೋಲೆಗಳನ್ನು ಅನ್ವೇಷಿಸಿ.",
+  browseCollections: "ಸಂಗ್ರಹಗಳನ್ನು ನೋಡಿ",
+  unitPrice: "ಪ್ರತಿ ವಸ್ತುವಿನ ಬೆಲೆ",
+  inStock: "ಸ್ಟಾಕ್ ಲಭ್ಯವಿದೆ",
+  onlyLeft: "ಮಾತ್ರ ಉಳಿದಿವೆ",
+  outOfStock: "ಸ್ಟಾಕ್ ಇಲ್ಲ / ಸಾಕಷ್ಟು ಲಭ್ಯವಿಲ್ಲ",
+  remove: "ತೆಗೆದುಹಾಕಿ",
+  orderEstimate: "ಆರ್ಡರ್ ಅಂದಾಜು",
+  items: "ವಸ್ತು(ಗಳು)",
+  promoLabel: "ರಾಯಲ್ ಆಫರ್ / ಪ್ರೋಮೋ ಕೋಡ್",
+  promoPlaceholder: "ಉದಾ. FESTIVE10",
+  promoApply: "ಅನ್ವಯಿಸಿ",
+  promoChecking: "ಪರಿಶೀಲಿಸುತ್ತಿದೆ...",
+  usePromo: "ಬಳಸಿ",
+  subtotal: "ಉಪಮೊತ್ತ",
+  shippingEstimate: "ಶಿಪ್ಪಿಂಗ್ ಅಂದಾಜು",
+  freeShippingUnlocked: "ಉಚಿತ ಶಿಪ್ಪಿಂಗ್ ಅನ್‌ಲಾಕ್ ಆಗಿದೆ",
+  taxes: "ತೆರಿಗೆಗಳು",
+  taxesInclusive: "ಎಲ್ಲಾ ತೆರಿಗೆಗಳನ್ನು ಒಳಗೊಂಡಿದೆ",
+  estimatedPayable: "ಅಂದಾಜು ಪಾವತಿ ಮೊತ್ತ",
+  proceedToCheckout: "ಚೆಕ್‌ಔಟ್‌ಗೆ ಮುಂದುವರಿಯಿರಿ",
+  promoRequiredError: "ಅನ್ವಯಿಸಲು ಪ್ರೋಮೋ ಕೋಡ್ ನಮೂದಿಸಿ.",
+  promoInvalidError: "ಪ್ರೋಮೋ ಕೋಡ್ ಅನ್ವಯಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.",
+  qtyUpdateError: "ಬ್ಯಾಗ್ ಪ್ರಮಾಣವನ್ನು ನವೀಕರಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.",
+  removeError: "ವಸ್ತುವನ್ನು ತೆಗೆದುಹಾಕಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.",
+  networkError: "ಬ್ಯಾಗ್ ನವೀಕರಿಸುವಾಗ ನೆಟ್‌ವರ್ಕ್ ದೋಷ ಉಂಟಾಗಿದೆ.",
+};
+
+const KN_CHECKOUT: StorefrontTranslation["checkout"] = {
+  title: "ಎಕ್ಸ್‌ಪ್ರೆಸ್ ಚೆಕ್‌ಔಟ್",
+  subtitleAuth:
+    "ಸರ್ವರ್ ಪರಿಶೀಲಿಸಿದ ಕೋಟ್ ಪಡೆಯಲು ಉಳಿಸಿದ ವಿಳಾಸವನ್ನು ಆಯ್ಕೆಮಾಡಿ ಅಥವಾ ಹೊಸ ವಿಳಾಸ ನಮೂದಿಸಿ.",
+  subtitleGuest: "ಸರ್ವರ್ ಪರಿಶೀಲಿಸಿದ INR ಬೆಲೆ • ವಿಮೆ ಮಾಡಿದ ಸುರಕ್ಷಿತ ಡೆಲಿವರಿ",
+  stepBag: "ಬ್ಯಾಗ್",
+  stepDelivery: "ಡೆಲಿವರಿ",
+  stepPayment: "ಪಾವತಿ",
+  velvetUnlocked: "ಉಚಿತ ರಾಯಲ್ ವೆಲ್ವೆಟ್ ಆಭರಣ ಪೆಟ್ಟಿಗೆ ಅನ್‌ಲಾಕ್ ಆಗಿದೆ!",
+  applyCoupon: "ಕೂಪನ್ / ಆಫರ್ ಅನ್ವಯಿಸಿ",
+  promoCodeOptional: "ಪ್ರೋಮೋ ಕೋಡ್ (ಐಚ್ಛಿಕ)",
+  estimatedSubtotal: "ಅಂದಾಜು ಉಪಮೊತ್ತ",
+  continueToDelivery: "ಡೆಲಿವರಿಗೆ ಮುಂದುವರಿಯಿರಿ →",
+  deliveryAddress: "ಡೆಲಿವರಿ ವಿಳಾಸ",
+  signInSaved: "ಉಳಿಸಿದ ವಿಳಾಸಗಳಿಗಾಗಿ ಸೈನ್ ಇನ್ ಮಾಡಿ",
+  newDeliveryAddress: "ಹೊಸ ಡೆಲಿವರಿ ವಿಳಾಸವನ್ನು ನಮೂದಿಸಿ",
+  recipientName: "ಸ್ವೀಕರಿಸುವವರ ಪೂರ್ಣ ಹೆಸರು",
+  mobileNumber: "ಮೊಬೈಲ್ ಸಂಖ್ಯೆ",
+  addressLine1: "ಮನೆ / ಫ್ಲಾಟ್ / ಬೀದಿ ವಿಳಾಸ",
+  addressLine2: "ಅಪಾರ್ಟ್‌ಮೆಂಟ್ / ಗುರುತು (ಐಚ್ಛಿಕ)",
+  pinCode: "6 ಅಂಕಿಯ ಪಿನ್ ಕೋಡ್",
+  city: "ನಗರ / ಪಟ್ಟಣ",
+  state: "ರಾಜ್ಯ / ಕೇಂದ್ರಾಡಳಿತ ಪ್ರದೇಶ",
+  editBag: "← ಬ್ಯಾಗ್ ತಿದ್ದುಪಡಿ",
+  verifyingAddress: "ವಿಳಾಸ ಪರಿಶೀಲಿಸುತ್ತಿದೆ...",
+  continueToPayment: "ಪಾವತಿಗೆ ಮುಂದುವರಿಯಿರಿ →",
+  orderSavingsSummary: "ಆರ್ಡರ್ & ಉಳಿತಾಯ ಸಾರಾಂಶ",
+  editAddress: "← ವಿಳಾಸ ತಿದ್ದುಪಡಿ",
+  itemSubtotal: "ವಸ್ತುಗಳ ಉಪಮೊತ್ತ",
+  discount: "ರಿಯಾಯಿತಿ",
+  shipping: "ಶಿಪ್ಪಿಂಗ್",
+  free: "ಉಚಿತ",
+  codHandlingFee: "COD ನಿರ್ವಹಣಾ ಶುಲ್ಕ",
+  taxes: "ತೆರಿಗೆಗಳು",
+  taxesInclusive: "ಎಲ್ಲಾ ತೆರಿಗೆಗಳನ್ನು ಒಳಗೊಂಡಿದೆ",
+  totalPayable: "ಪಾವತಿಸಬೇಕಾದ ಒಟ್ಟು ಮೊತ್ತ",
+  reserveStock: "15 ನಿಮಿಷಗಳವರೆಗೆ ಸ್ಟಾಕ್ ಕಾಯ್ದಿರಿಸಿ",
+  lockingStock: "ಸ್ಟಾಕ್ ಕಾಯ್ದಿರಿಸುತ್ತಿದೆ...",
+  choosePaymentMethod: "ಪಾವತಿ ವಿಧಾನವನ್ನು ಆಯ್ಕೆಮಾಡಿ",
+  prepaidOnline: "ಆನ್‌ಲೈನ್ ಪಾವತಿ (UPI / ಕಾರ್ಡ್ / ನೆಟ್‌ಬ್ಯಾಂಕಿಂಗ್)",
+  cashOnDelivery: "ಕ್ಯಾಶ್ ಆನ್ ಡೆಲಿವರಿ (COD)",
+  confirmingCod: "COD ಆರ್ಡರ್ ದೃಢೀಕರಿಸುತ್ತಿದೆ...",
+  placeCodOrder: "COD ಆರ್ಡರ್ ಮಾಡಿ",
+  preparingPayment: "ಪಾವತಿ ಸಿದ್ಧವಾಗುತ್ತಿದೆ...",
+  retryPayment: "ಪಾವತಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ",
+  paySecurely: "ಸುರಕ್ಷಿತವಾಗಿ ಪಾವತಿಸಿ",
+  unableCreateOrder: "ಪ್ರಸ್ತುತ ಆರ್ಡರ್ ರಚಿಸಲು ಸಾಧ್ಯವಾಗುತ್ತಿಲ್ಲ.",
+  trustSsl: "🔒 256-ಬಿಟ್ SSL ಎನ್‌ಕ್ರಿಪ್ಟ್ ಆಗಿದೆ",
+  trustPlating: "✨ 1.5μ ಆಂಟಿ-ಟಾರ್ನಿಶ್ ಪ್ರಮಾಣೀಕೃತ",
+  trustExchange: "🔄 7-ದಿನದ ಸುಲಭ ಬದಲಾವಣೆ",
+};
+
+const KN_AUTH: StorefrontTranslation["auth"] = {
+  memberAccess: "ಸದಸ್ಯ ಪ್ರವೇಶ",
+  signInHeading: "ತ್ರಿಶೂಸ್ ಆರ್ನಮೆಂಟ್ಸ್‌ಗೆ ಮತ್ತೆ ಸ್ವಾಗತ",
+  signInBadge: "ಗ್ರಾಹಕ ಸೈನ್ ಇನ್",
+  signInLead: "ನಿಮ್ಮ ಉಳಿಸಿದ ಪ್ರೊಫೈಲ್, ಡೆಲಿವರಿ ವಿಳಾಸಗಳು ಮತ್ತು ವಿಶ್‌ಲಿಸ್ಟ್ ಪ್ರವೇಶಿಸಿ.",
+  signUpHeading: "ತ್ರಿಶೂಸ್ ಆರ್ನಮೆಂಟ್ಸ್‌ಗೆ ಸೇರಿ",
+  signUpBadge: "ಖಾತೆ ರಚಿಸಿ",
+  signUpLead: "ಡೆಲಿವರಿ ವಿಳಾಸಗಳನ್ನು ಉಳಿಸಿ ಮತ್ತು ಎಲ್ಲಾ ಸಾಧನಗಳಲ್ಲಿ ವಿಶ್‌ಲಿಸ್ಟ್ ಸಿಂಕ್ ಮಾಡಿ.",
+  privilegeWishlistTitle: "ಉಳಿಸಿದ ವಿಶ್‌ಲಿಸ್ಟ್",
+  privilegeWishlistDesc: "ಎಲ್ಲಾ ಸಾಧನಗಳಲ್ಲಿ ಬ್ರೈಡಲ್ ಸೆಟ್‌ಗಳನ್ನು ಉಳಿಸಿ.",
+  privilegeTrackingTitle: "ನೇರ ಆರ್ಡರ್ ಟ್ರ್ಯಾಕಿಂಗ್",
+  privilegeTrackingDesc: "ಪ್ಯಾಕಿಂಗ್ ಮತ್ತು ವೆಲ್ವೆಟ್ ಬಾಕ್ಸ್ ಡೆಲಿವರಿ ನವೀಕರಣಗಳನ್ನು ನೋಡಿ.",
+  privilegeCheckoutTitle: "ವೇಗದ ಚೆಕ್‌ಔಟ್",
+  privilegeCheckoutDesc: "ಪರಿಶೀಲಿಸಿದ ವಿಳಾಸಗಳನ್ನು ಒಂದೇ ಟ್ಯಾಪ್‌ನಲ್ಲಿ ಬಳಸಿ.",
+  sessionExpiredAlert: "ನಿಮ್ಮ ಸೆಶನ್ ಅವಧಿ ಮುಗಿದಿದೆ. ಮುಂದುವರಿಯಲು ಮತ್ತೆ ಸೈನ್ ಇನ್ ಮಾಡಿ.",
+  callbackFailedAlert: "ಪರಿಶೀಲನೆ ಲಿಂಕ್ ಅವಧಿ ಮುಗಿದಿದೆ ಅಥವಾ ಅಮಾನ್ಯವಾಗಿದೆ. ಮತ್ತೆ ಸೈನ್ ಇನ್ ಮಾಡಿ.",
+  signInMethodLabel: "ಸೈನ್ ಇನ್ ವಿಧಾನ",
+  phoneOtpTab: "ಫೋನ್ OTP (+91)",
+  emailTab: "ಇಮೇಲ್",
+  mobileLabel: "ಮೊಬೈಲ್ ಸಂಖ್ಯೆ (+91)",
+  sendPhoneOtp: "ಫೋನ್ OTP ಕಳುಹಿಸಿ",
+  sendingOtp: "OTP ಕಳುಹಿಸಲಾಗುತ್ತಿದೆ...",
+  emailLabel: "ಇಮೇಲ್ ವಿಳಾಸ",
+  passwordLabel: "ಪಾಸ್‌ವರ್ಡ್",
+  forgotPassword: "ಪಾಸ್‌ವರ್ಡ್ ಮರೆತಿರಾ?",
+  sending: "ಕಳುಹಿಸಲಾಗುತ್ತಿದೆ...",
+  showPassword: "ಪಾಸ್‌ವರ್ಡ್ ತೋರಿಸಿ",
+  hidePassword: "ಪಾಸ್‌ವರ್ಡ್ ಮರೆಮಾಡಿ",
+  signInBtn: "ಸೈನ್ ಇನ್",
+  signingIn: "ಸೈನ್ ಇನ್ ಆಗುತ್ತಿದೆ...",
+  signInEmailOtp: "ಇಮೇಲ್ OTP ಮೂಲಕ ಸೈನ್ ಇನ್ ಮಾಡಿ",
+  orSignInEmail: "ಅಥವಾ ಇಮೇಲ್ ಮೂಲಕ ಸೈನ್ ಇನ್ ಮಾಡಿ",
+  orUsePhoneOtp: "ಅಥವಾ ವೇಗದ ಫೋನ್ OTP ಬಳಸಿ",
+  newCustomer: "ಹೊಸ ಗ್ರಾಹಕರೇ?",
+  createAccountLink: "ಖಾತೆ ರಚಿಸಿ",
+  fullNameLabel: "ಪೂರ್ಣ ಹೆಸರು",
+  verificationMethod: "ಪರಿಶೀಲನಾ ವಿಧಾನ",
+  verifyPhonePrimary: "ಫೋನ್ OTP ಮೂಲಕ ಪರಿಶೀಲಿಸಿ (ಪ್ರಮುಖ)",
+  verifyEmailOption: "ಇಮೇಲ್ ಮೂಲಕ ಪರಿಶೀಲಿಸಿ (ಲಿಂಕ್ / OTP)",
+  agreeWith: "ನಾನು",
+  termsLink: "ನಿಯಮಗಳು ಮತ್ತು ಷರತ್ತುಗಳು",
+  andText: "ಮತ್ತು",
+  privacyLink: "ಗೌಪ್ಯತಾ ನೀತಿ",
+  switchToEmail: "ಇಮೇಲ್ ಪರಿಶೀಲನೆಗೆ ಬದಲಾಯಿಸಿ",
+  createAccountBtn: "ಖಾತೆ ರಚಿಸಿ",
+  creatingAccount: "ಖಾತೆ ರಚಿಸಲಾಗುತ್ತಿದೆ...",
+  alreadyAccount: "ಈಗಾಗಲೇ ಖಾತೆ ಇದೆಯೇ?",
+  signInLink: "ಸೈನ್ ಇನ್",
+  verifyCodeTitle: "ಖಾತೆಯನ್ನು ಪರಿಶೀಲಿಸಿ",
+  verifyCodeSubtitle: "ಕಳುಹಿಸಲಾದ 6 ಅಂಕಿಯ OTP ಕೋಡ್ ನಮೂದಿಸಿ:",
+  emailLinkHint:
+    "6 ಅಂಕಿಯ ಕೋಡ್ ಬದಲಿಗೆ ಪರಿಶೀಲನೆ ಲಿಂಕ್ ಇಮೇಲ್ ಬಂದಿದೆಯೇ? ನಿಮ್ಮ ಖಾತೆಯನ್ನು ಸಕ್ರಿಯಗೊಳಿಸಲು ಇನ್‌ಬಾಕ್ಸ್ ಅಥವಾ ಸ್ಪ್ಯಾಮ್ ಫೋಲ್ಡರ್‌ನಲ್ಲಿರುವ ಲಿಂಕ್ ಕ್ಲಿಕ್ ಮಾಡಿ.",
+  verifyBtn: "ಪರಿಶೀಲಿಸಿ",
+  verifying: "ಪರಿಶೀಲಿಸುತ್ತಿದೆ...",
+  didntReceiveOtp: "ಕೋಡ್ ಬಂದಿಲ್ಲವೇ?",
+  resendCode: "ಮತ್ತೆ ಕಳುಹಿಸಿ",
+  editContactLabel: "ಮೊಬೈಲ್ ಸಂಖ್ಯೆ ಅಥವಾ ಇಮೇಲ್ ತಿದ್ದುಪಡಿ",
+  errInvalidPhone: "ಮಾನ್ಯವಾದ 10 ಅಂಕಿಯ ಭಾರತೀಯ ಮೊಬೈಲ್ ಸಂಖ್ಯೆ ನಮೂದಿಸಿ.",
+  errInvalidEmail: "ದಯವಿಟ್ಟು ಮಾನ್ಯವಾದ ಇಮೇಲ್ ವಿಳಾಸ ನಮೂದಿಸಿ.",
+  errInvalidName: "ದಯವಿಟ್ಟು ನಿಮ್ಮ ಪೂರ್ಣ ಹೆಸರು ನಮೂದಿಸಿ.",
+  errPasswordMin: "ಪಾಸ್‌ವರ್ಡ್ ಕನಿಷ್ಠ 8 ಅಕ್ಷರಗಳಿರಬೇಕು.",
+  errAgreeTerms: "ನಿಯಮಗಳು & ಷರತ್ತುಗಳು ಮತ್ತು ಗೌಪ್ಯತಾ ನೀತಿಯನ್ನು ಒಪ್ಪಿಕೊಳ್ಳಿ.",
+  errEnterEmailOtp: "ಇಮೇಲ್ OTP ಪಡೆಯಲು ಮೊದಲು ಇಮೇಲ್ ವಿಳಾಸ ನಮೂದಿಸಿ.",
+  errEnterEmailReset: "ಪಾಸ್‌ವರ್ಡ್ ಮರುಹೊಂದಿಸುವ ಲಿಂಕ್ ಪಡೆಯಲು ಮೇಲೆ ಇಮೇಲ್ ವಿಳಾಸ ನಮೂದಿಸಿ.",
+  errNotConfigured: "ಈ ಪರಿಸರದಲ್ಲಿ ದೃಢೀಕರಣ ಸೇವೆ ಕಾನ್ಫಿಗರ್ ಆಗಿಲ್ಲ.",
+  errOtpLength: "ಪರಿಶೀಲನಾ ಕೋಡ್‌ನ ಎಲ್ಲಾ 6 ಅಂಕಿಗಳನ್ನು ನಮೂದಿಸಿ.",
+  errEmailAlreadyExists:
+    "ಈ ಇಮೇಲ್‌ನಲ್ಲಿ ಈಗಾಗಲೇ ಪರಿಶೀಲಿಸಿದ ಖಾತೆ ಇದೆ. ದಯವಿಟ್ಟು ಸೈನ್ ಇನ್ ಮಾಡಿ ಅಥವಾ ಪಾಸ್‌ವರ್ಡ್ ಮರೆತಿರಾ ಬಳಸಿ.",
+  msgResetSent: "ಪಾಸ್‌ವರ್ಡ್ ಮರುಹೊಂದಿಸುವ ಲಿಂಕ್ ನಿಮ್ಮ ಇಮೇಲ್‌ಗೆ ಕಳುಹಿಸಲಾಗಿದೆ.",
+  msgOtpResent: "ಹೊಸ ಪರಿಶೀಲನಾ ಕೋಡ್ / ಲಿಂಕ್ ಇಮೇಲ್ ಕಳುಹಿಸಲಾಗಿದೆ.",
+};
+
 const TA_CATALOG: StorefrontTranslation["catalog"] = {
   filters: "வடிகட்டிகள்",
   sortLabel: "பொருட்களை வரிசைப்படுத்து",
@@ -899,6 +1085,62 @@ const TRANSLATIONS: Record<SupportedLanguage, StorefrontTranslation> = {
     checkout: EN_CHECKOUT,
     auth: EN_AUTH,
   },
+  kn: {
+    announcement: {
+      text: "ಭಾರತದಾದ್ಯಂತ ಶಿಪ್‌ರಾಕೆಟ್ ಡೆಲಿವರಿ • ತ್ರಿಶೂಸ್ ಆರ್ನಮೆಂಟ್ಸ್ ಕರಕುಶಲ ಆಭರಣಗಳು",
+      changeLanguageLabel: "ಭಾಷೆ ಬದಲಾಯಿಸಿ",
+    },
+    modal: {
+      title: "ನಿಮ್ಮ ಭಾಷೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ",
+      subtitle: "ಆದ್ಯತೆಯ ಪ್ರದರ್ಶನ ಭಾಷೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ",
+      apply: "ಅನ್ವಯಿಸಿ",
+      closeLabel: "ಭಾಷೆ ಆಯ್ಕೆಯನ್ನು ಮುಚ್ಚಿ",
+    },
+    nav: {
+      newArrivals: "ಹೊಸ ಆಗಮನಗಳು",
+      bridalSets: "ಬ್ರೈಡಲ್ ಸೆಟ್‌ಗಳು",
+      necklaces: "ನೆಕ್ಲೇಸ್‌ಗಳು",
+      earrings: "ಕಿವಿಯೋಲೆಗಳು",
+      bangles: "ಬಳೆಗಳು",
+      home: "ಮುಖಪುಟ",
+      shop: "ಶಾಪ್",
+      search: "ಹುಡುಕಿ",
+      wishlist: "ವಿಶ್‌ಲಿಸ್ಟ್",
+      account: "ಖಾತೆ",
+    },
+    hero: {
+      pill: "ಹಬ್ಬದ ಸಂಗ್ರಹ",
+      title: "ಪ್ರತಿ ಕ್ಷಣವನ್ನು ನಿಮ್ಮದಾಗಿಸುವ ಆಭರಣಗಳು",
+      subtitle:
+        "ಆಧುನಿಕ ಆಚರಣೆಗಳಿಗಾಗಿ ಜೈಪುರದ ಕಲಾವಿದರು ಕೈಯಿಂದ ತಯಾರಿಸಿದ ಕುಂದನ್ ಚೋಕರ್‌ಗಳು ಮತ್ತು ಟೆಂಪಲ್ ಹಾರಗಳು.",
+      primaryCta: "ಹಬ್ಬದ ಸಂಗ್ರಹ ನೋಡಿ",
+      secondaryCta: "ಬ್ರೈಡಲ್ ಸಂಗ್ರಹ",
+    },
+    trust: {
+      shipping: "ಭಾರತದಾದ್ಯಂತ ಡೆಲಿವರಿ",
+      cod: "ಕ್ಯಾಶ್ ಆನ್ ಡೆಲಿವರಿ",
+      returns: "ಸುಲಭ ರಿಟರ್ನ್",
+      velvetBox: "ಸುರಕ್ಷಿತ ಪ್ಯಾಕೇಜಿಂಗ್",
+    },
+    footer: {
+      vaultEyebrow: "ರಾಯಲ್ ವಾಲ್ಟ್",
+      vaultTitle: "ರಾಯಲ್ ವಾಲ್ಟ್‌ಗೆ ಸೇರಿ",
+      vaultDesc:
+        "ವಿಶೇಷ ಬ್ರೈಡಲ್ ಸಂಗ್ರಹಗಳು, ಮುಂಚಿತ ಪ್ರವೇಶ ಮತ್ತು ಋತುಮಾನದ ವಿನ್ಯಾಸಗಳು.",
+      vaultPlaceholder: "ನಿಮ್ಮ ಇಮೇಲ್ ವಿಳಾಸವನ್ನು ನಮೂದಿಸಿ",
+      vaultCta: "ವಿಶೇಷ ಸೌಲಭ್ಯ ಪಡೆಯಿರಿ",
+      brandCopy:
+        "ಭಾರತದಾದ್ಯಂತ ವಿವಾಹ ಸಮಾರಂಭಗಳು ಮತ್ತು ಹಬ್ಬಗಳಿಗಾಗಿ ವಿನ್ಯಾಸಗೊಳಿಸಲಾದ ರಾಜ ಆಭರಣಗಳು.",
+      bridalInquiry: "ಬ್ರೈಡಲ್ ಸ್ಟೈಲಿಂಗ್ ವಿಚಾರಣೆ",
+      collections: "ಸಂಗ್ರಹಗಳು",
+      careAndPolicies: "ಆರೈಕೆ ಮತ್ತು ನೀತಿಗಳು",
+      languageLabel: "ಭಾಷೆ:",
+    },
+    catalog: KN_CATALOG,
+    cart: KN_CART,
+    checkout: KN_CHECKOUT,
+    auth: KN_AUTH,
+  },
 };
 
 export function isSupportedLanguage(value: unknown): value is SupportedLanguage {
@@ -907,7 +1149,8 @@ export function isSupportedLanguage(value: unknown): value is SupportedLanguage 
     value === "ta" ||
     value === "hi" ||
     value === "te" ||
-    value === "ml"
+    value === "ml" ||
+    value === "kn"
   );
 }
 

@@ -18,7 +18,7 @@ export interface LanguageSelectorModalProps {
 
 /**
  * Bottom-sheet modal matching the reference "Choose your language" UI,
- * offering English, Tamil, Hindi, Telugu, and Malayalam display options.
+ * offering English, Tamil, Hindi, Telugu, Malayalam, and Kannada display options.
  */
 export function LanguageSelectorModal({
   open,
